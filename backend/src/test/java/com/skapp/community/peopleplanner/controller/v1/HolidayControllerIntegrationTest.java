@@ -159,7 +159,7 @@ class HolidayControllerIntegrationTest {
 
 			holidayDtoList.add(createHolidayDto(String.format("%d-11-30", nextYear), "Poya day"));
 
-			holidayDtoList.add(createHolidayDto(String.format("%d-11-29", nextYear), "Christmas Day"));
+			holidayDtoList.add(createHolidayDto(String.format("%d-12-25", nextYear), "Christmas Day"));
 
 			HolidayBulkRequestDto holidayBulkRequestDto = new HolidayBulkRequestDto();
 			holidayBulkRequestDto.setYear(nextYear);
