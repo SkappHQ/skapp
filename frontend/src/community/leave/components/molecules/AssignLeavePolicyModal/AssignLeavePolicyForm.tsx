@@ -114,13 +114,13 @@ const AssignLeavePolicyForm: FC<Props> = ({
           <div
             role="radiogroup"
             aria-label={translateText(["assignModal", "effectiveDateLabel"])}
+            aria-invalid={isJoinDateErrorVisible}
             className="flex flex-col gap-2"
           >
             <button
               type="button"
               role="radio"
               aria-checked={effectiveDateType === EffectiveDateType.JOIN_DATE}
-              aria-invalid={isJoinDateErrorVisible}
               aria-describedby={
                 isJoinDateErrorVisible ? JOIN_DATE_ERROR_ID : undefined
               }
