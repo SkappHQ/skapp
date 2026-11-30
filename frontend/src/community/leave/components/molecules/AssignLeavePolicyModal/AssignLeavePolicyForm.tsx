@@ -108,10 +108,7 @@ const AssignLeavePolicyForm: FC<Props> = ({
         )}
 
         <div className="flex flex-col gap-2">
-          <p
-            id={EFFECTIVE_DATE_LABEL_ID}
-            className="body2 text-secondary-text"
-          >
+          <p id={EFFECTIVE_DATE_LABEL_ID} className="body2 text-secondary-text">
             {translateText(["assignModal", "effectiveDateLabel"])}
           </p>
           {joinDateWarning && (
