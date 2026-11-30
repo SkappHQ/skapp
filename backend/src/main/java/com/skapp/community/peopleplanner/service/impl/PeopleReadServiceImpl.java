@@ -311,7 +311,7 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 		dto.setWorkTimeZone(employee.getTimeZone());
 		dto.setEmploymentAllocation(employee.getEmploymentAllocation());
 
-		if (accessLevel.canSeeSensitiveData()) {
+		if (accessLevel.canSeeSensitiveData() || hasRole(userService.getCurrentUserRoles(), Role.LEAVE_ADMIN)) {
 			dto.setJoinedDate(employee.getJoinDate());
 		}
 
