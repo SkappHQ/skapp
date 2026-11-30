@@ -19,7 +19,8 @@ public enum EmployeeProfileViewAccessLevel {
 
 	/**
 	 * Regular employee viewing another employee's profile. Sensitive personal,
-	 * employment, and system permission details are hidden.
+	 * employment, and system permission details are hidden. Leave Admins still see the
+	 * joined date, which they need to assign leave policies.
 	 */
 	RESTRICTED;
 
