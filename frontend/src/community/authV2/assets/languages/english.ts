@@ -2,6 +2,7 @@ export const authV2English = {
   authV2: {
     common: {
       logoAlt: "Skapp",
+      loading: "Loading",
       workspaceSuffix: ".skapp.com",
       termsAndConditions: "Terms & Conditions",
       privacyPolicy: "Privacy Policy",
@@ -90,8 +91,8 @@ export const authV2English = {
     verifyEmail: {
       pageHead: "Verify your email",
       heading: "Verify your email",
-      subheading: "We sent a 6-digit code to {{email}}. Enter it below.",
-      digitLabel: "Digit {{position}} of 6",
+      subheading: "We sent a 6-character code to {{email}}. Enter it below.",
+      digitLabel: "Character {{position}} of 6",
       noCodePrompt: "Didn’t get the code?",
       resend: "Resend code",
       resendIn: "Resend in {{seconds}}s",
