@@ -154,15 +154,15 @@ class HolidayControllerIntegrationTest {
 		@Test
 		@DisplayName("Save bulk holidays - Returns Created")
 		void saveBulkHolidays_ReturnsCreated() throws Exception {
-			int currentYear = DateTimeUtils.currentDateAt(ZoneOffset.UTC).getYear();
+			int nextYear = DateTimeUtils.currentDateAt(ZoneOffset.UTC).getYear() + 1;
 			List<HolidayRequestDto> holidayDtoList = new ArrayList<>();
 
-			holidayDtoList.add(createHolidayDto(String.format("%d-11-30", currentYear), "Poya day"));
+			holidayDtoList.add(createHolidayDto(String.format("%d-11-30", nextYear), "Poya day"));
 
-			holidayDtoList.add(createHolidayDto(String.format("%d-11-29", currentYear), "Christmas Day"));
+			holidayDtoList.add(createHolidayDto(String.format("%d-12-25", nextYear), "Christmas Day"));
 
 			HolidayBulkRequestDto holidayBulkRequestDto = new HolidayBulkRequestDto();
-			holidayBulkRequestDto.setYear(currentYear);
+			holidayBulkRequestDto.setYear(nextYear);
 			holidayBulkRequestDto.setHolidayDtoList(holidayDtoList);
 
 			performPostRequest(holidayBulkRequestDto).andDo(print())
