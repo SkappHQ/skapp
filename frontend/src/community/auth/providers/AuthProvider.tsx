@@ -10,9 +10,21 @@ import React, {
 } from "react";
 import { useShallow } from "zustand/react/shallow";
 
-import { internalApiEndpoints } from "~community/common/api/utils/ApiEndpoints";
-import { HttpMethods } from "~community/common/constants/stringConstants";
+import {
+  internalApiEndpoints,
+  organizationCreateEndpoints
+} from "~community/common/api/utils/ApiEndpoints";
+import {
+  HttpMethods,
+  ORGANIZATION_THEME_COLOR_KEY
+} from "~community/common/constants/stringConstants";
 import { useCommonStore } from "~community/common/stores/commonStore";
+import { OrganizationQueryResponse } from "~community/common/types/OrganizationCreateTypes";
+import {
+  removeDataFromLocalStorage,
+  setDataToLocalStorage
+} from "~community/common/utils/accessLocalStorage";
+import authFetch from "~community/common/utils/axiosInterceptor";
 import {
   EnterpriseSignInParams,
   EnterpriseSignUpParams
@@ -111,6 +123,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     [checkAuth, accessToken, setAccessToken, clearAccessToken]
   );
 
+  const saveOrganizationThemeColor = async (): Promise<void> => {
+    try {
+      const { data } = await authFetch.get<OrganizationQueryResponse>(
+        organizationCreateEndpoints.CREATE_ORGANIZATION
+      );
+      const themeColor = data?.results?.[0]?.themeColor;
+
+      if (themeColor) {
+        await setDataToLocalStorage(ORGANIZATION_THEME_COLOR_KEY, themeColor);
+        return;
+      }
+
+      await removeDataFromLocalStorage(ORGANIZATION_THEME_COLOR_KEY);
+    } catch {
+      return;
+    }
+  };
+
   // Sign In function
   const signIn = useCallback(
     async (params: EnterpriseSignInParams): Promise<AuthResponseType> => {
@@ -134,6 +164,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
           if (params.redirect) {
             if (userData) {
+              await saveOrganizationThemeColor();
               window.location.href = resolvePostSignInPath(
                 router.query.callback,
                 router.asPath.split("?")[0]

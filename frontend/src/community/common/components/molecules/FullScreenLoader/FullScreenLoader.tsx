@@ -35,7 +35,7 @@ const FullScreenLoader = ({
       aria-label={translateAria(["loading"])}
     >
       <CircularProgress
-        sx={{ color: theme.palette.primary.light }}
+        sx={{ color: theme.palette.primary.main }}
         aria-hidden="true"
       />
     </Box>
