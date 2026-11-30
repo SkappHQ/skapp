@@ -7,6 +7,7 @@ import Document, {
   NextScript
 } from "next/document";
 
+import { THEME_INIT_SCRIPT } from "~community/common/theme/themeSelector";
 import { NONCE_HEADER_NAME } from "~community/common/utils/cspUtils";
 
 interface SkappDocumentProps extends DocumentInitialProps {
@@ -30,6 +31,10 @@ class SkappDocument extends Document<SkappDocumentProps> {
     return (
       <Html lang="en">
         <Head nonce={nonce}>
+          <script
+            nonce={nonce}
+            dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+          />
           <meta name="referrer" content="no-referrer" />
           <meta name="apple-itunes-app" content="app-id=6743853274" />
           <link

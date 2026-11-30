@@ -5,6 +5,7 @@ import {
   createTheme
 } from "@mui/material/styles";
 
+import { ORGANIZATION_THEME_COLOR_KEY } from "~community/common/constants/stringConstants";
 import { ThemeTypes } from "~community/common/types/AvailableThemeColors";
 
 import { theme } from "./theme";
@@ -14,8 +15,40 @@ import {
   ORANGE_THEME,
   PURPLE_THEME,
   ROSE_THEME,
-  YELLOW_THEME
+  YELLOW_THEME,
+  allThemes
 } from "./themesData";
+
+const themeCssVariables = Object.fromEntries(
+  Object.values(allThemes).map((themeData) => {
+    const primary = themeData.primary as SimplePaletteColorOptions;
+    const secondary = themeData.secondary as SimplePaletteColorOptions;
+
+    return [
+      primary.main.toUpperCase(),
+      {
+        "--color-primary": primary.main,
+        "--color-primary-accent": secondary.dark,
+        "--color-primary-text": primary.dark,
+        "--color-primary-background": secondary.main
+      }
+    ];
+  })
+);
+
+export const THEME_INIT_SCRIPT = `(function () {
+  try {
+    var themeCssVariables = ${JSON.stringify(themeCssVariables)};
+    var savedThemeColor = localStorage.getItem("${ORGANIZATION_THEME_COLOR_KEY}");
+    var cssVariables = savedThemeColor && themeCssVariables[String(JSON.parse(savedThemeColor)).toUpperCase()];
+    if (!cssVariables) return;
+    Object.keys(cssVariables).forEach(function (name) {
+      document.documentElement.style.setProperty(name, cssVariables[name]);
+    });
+  } catch (error) {
+    return;
+  }
+})();`;
 
 function setTailwindPrimary(
   main: string,
