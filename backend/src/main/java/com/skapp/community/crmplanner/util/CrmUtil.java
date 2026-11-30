@@ -6,10 +6,8 @@ import com.skapp.community.crmplanner.mapper.CrmMapper;
 import com.skapp.community.crmplanner.model.CrmCompany;
 import com.skapp.community.crmplanner.model.CrmContact;
 import com.skapp.community.crmplanner.model.CrmDeal;
-import com.skapp.community.crmplanner.model.CrmTask;
 import com.skapp.community.crmplanner.payload.response.CrmDealResponseDto;
 import com.skapp.community.crmplanner.payload.response.board.CrmDealByStageItemResponseDto;
-import com.skapp.community.crmplanner.payload.response.CrmTaskResponseDto;
 
 import lombok.experimental.UtilityClass;
 
@@ -43,14 +41,6 @@ public class CrmUtil {
 	public CrmDealByStageItemResponseDto toDealByStageItemDto(CrmMapper crmMapper, CrmDeal deal) {
 		CrmDealByStageItemResponseDto dto = crmMapper.crmDealToCrmDealByStageItemResponseDto(deal);
 		if (hasDeletedCompany(deal)) {
-			dto.setCompanyId(null);
-		}
-		return dto;
-	}
-
-	public CrmTaskResponseDto toTaskResponseDto(CrmMapper crmMapper, CrmTask task) {
-		CrmTaskResponseDto dto = crmMapper.crmTaskToCrmTaskResponseDto(task);
-		if (isCompanyDeleted(task.getCompany())) {
 			dto.setCompanyId(null);
 		}
 		return dto;

@@ -12,7 +12,6 @@ import com.skapp.community.crmplanner.mapper.CrmMapper;
 import com.skapp.community.crmplanner.model.CrmCompany;
 import com.skapp.community.crmplanner.model.CrmContact;
 import com.skapp.community.crmplanner.model.CrmDeal;
-import com.skapp.community.crmplanner.model.CrmTask;
 import com.skapp.community.crmplanner.payload.request.CrmContactCreateRequestDto;
 import com.skapp.community.crmplanner.payload.request.CrmContactEditRequestDto;
 import com.skapp.community.crmplanner.payload.request.CrmContactFilterDto;
@@ -26,7 +25,6 @@ import com.skapp.community.crmplanner.repository.CrmCompanyDao;
 import com.skapp.community.crmplanner.repository.CrmContactDao;
 import com.skapp.community.crmplanner.repository.CrmContactOwnerRepository;
 import com.skapp.community.crmplanner.repository.CrmDealDao;
-import com.skapp.community.crmplanner.repository.CrmTaskDao;
 import com.skapp.community.crmplanner.service.CrmCompanyService;
 import com.skapp.community.crmplanner.service.CrmContactService;
 import com.skapp.community.crmplanner.type.CrmContactMetrics;
@@ -41,10 +39,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Service
 @Slf4j
@@ -56,8 +52,6 @@ public class CrmContactServiceImpl implements CrmContactService {
 	private final CrmCompanyDao crmCompanyDao;
 
 	private final CrmDealDao crmDealDao;
-
-	private final CrmTaskDao crmTaskDao;
 
 	private final CrmContactOwnerRepository crmContactOwnerRepository;
 
@@ -238,12 +232,6 @@ public class CrmContactServiceImpl implements CrmContactService {
 		CrmContact contact = crmContactDao.findByIdAndIsDeletedFalse(id)
 			.orElseThrow(() -> new ModuleException(CrmMessageConstant.CRM_ERROR_CONTACT_NOT_FOUND));
 
-		Set<CrmTask> tasks = new HashSet<>();
-		tasks.addAll(crmTaskDao.findByContact_IdAndIsDeletedFalse(id));
-		tasks.addAll(crmTaskDao.findByDeal_Contact_IdAndIsDeletedFalse(id));
-		tasks.forEach(task -> task.setIsDeleted(true));
-		crmTaskDao.saveAll(tasks);
-
 		List<CrmDeal> deals = crmDealDao.findByContact_IdAndIsDeletedFalse(id);
 		deals.forEach(deal -> deal.setIsDeleted(true));
 		crmDealDao.saveAll(deals);
@@ -338,12 +326,6 @@ public class CrmContactServiceImpl implements CrmContactService {
 	}
 
 	private void cascadeCompanyToContactAssociations(Long contactId, CrmCompany company) {
-		List<CrmTask> tasks = crmTaskDao.findByContact_IdAndIsDeletedFalse(contactId);
-		if (!tasks.isEmpty()) {
-			tasks.forEach(task -> task.setCompany(company));
-			crmTaskDao.saveAll(tasks);
-		}
-
 		List<CrmDeal> deals = crmDealDao.findByContact_IdAndIsDeletedFalse(contactId);
 		if (!deals.isEmpty()) {
 			deals.forEach(deal -> deal.setCompany(company));

@@ -137,10 +137,6 @@ describe("useInitializeCrmData", () => {
     expect(state.contacts).toEqual({
       3: { id: 3, firstName: "John", lastName: "Smith", companyId: 9 }
     });
-    expect(state.taskTypes).toEqual({
-      4: { id: 4, name: "EMAIL", orderIndex: 0 },
-      5: { id: 5, name: "CALL", orderIndex: 1 }
-    });
     expect(state.industries).toEqual({
       1: { id: 1, name: "EDUCATION" },
       2: { id: 2, name: "RETAIL" }
