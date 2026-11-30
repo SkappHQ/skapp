@@ -42,10 +42,6 @@ const initData: CrmBoardInitDataResponse = {
     { employeeId: 7, firstName: "Jane", lastName: "Doe", authPic: null }
   ],
   contacts: [{ id: 3, firstName: "John", lastName: "Smith", companyId: 9 }],
-  taskTypes: [
-    { id: 5, name: "CALL", orderIndex: 1 },
-    { id: 4, name: "EMAIL", orderIndex: 0 }
-  ],
   industries: [
     { id: 2, name: "RETAIL" },
     { id: 1, name: "EDUCATION" }

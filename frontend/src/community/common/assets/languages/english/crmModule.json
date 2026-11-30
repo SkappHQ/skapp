@@ -520,12 +520,6 @@
         "taskOwner": "Select task owner",
         "notes": "Add message"
       },
-      "taskTypes": {
-        "call": "Call",
-        "email": "Email",
-        "meeting": "Meeting",
-        "other": "Other"
-      },
       "buttons": {
         "save": "Save",
         "cancel": "Cancel"

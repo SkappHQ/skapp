@@ -21,7 +21,6 @@ export interface CrmCompanyEntity {
   metrics?: CrmCompanyMetrics;
   contactIds?: number[];
   dealIds?: number[];
-  taskIds?: number[];
 }
 
 export interface CrmCompanyMetrics {
@@ -49,7 +48,6 @@ export interface CrmContactEntity {
   ownerId?: number;
   metrics?: CrmContactMetrics;
   dealIds?: number[];
-  taskIds?: number[];
 }
 
 export interface CrmContactMetrics {
@@ -84,7 +82,6 @@ export interface CrmDealEntity {
   contactId?: number;
   ownerId?: number;
   taskCount?: number;
-  taskIds?: number[];
 }
 
 export interface CrmStageEntity {
@@ -103,23 +100,6 @@ export interface CrmBoardColumn {
   hasNextPage: boolean;
 }
 
-export interface CrmTaskEntity {
-  id?: number;
-  name?: string;
-  priority?: CrmPriorityEnum;
-  isCompleted?: boolean;
-  dueAt?: string;
-  notes?: string;
-  typeId?: number;
-  ownerId?: number;
-  contactId?: number;
-  isContactRemoved?: boolean;
-  companyId?: number;
-  dealId?: number;
-  isDealRemoved?: boolean;
-  relatedTaskIds?: number[];
-}
-
 export interface CrmCallEntity {
   id: number;
   subject: string;
@@ -130,12 +110,6 @@ export interface CrmCallEntity {
   contact?: CrmContactEntity;
   deal?: CrmDealEntity;
   company?: CrmCompanyEntity;
-}
-
-export interface CrmTaskTypeEntity {
-  id: number;
-  name: string;
-  orderIndex: number;
 }
 
 export interface CrmIndustryEntity {
@@ -149,8 +123,6 @@ export type CrmOwnerRecord = Record<number, CrmOwnerEntity>;
 export type CrmDealRecord = Record<number, CrmDealEntity>;
 export type CrmStageRecord = Record<number, CrmStageEntity>;
 export type CrmBoardRecord = Record<number, CrmBoardColumn>;
-export type CrmTaskRecord = Record<number, CrmTaskEntity>;
-export type CrmTaskTypeRecord = Record<number, CrmTaskTypeEntity>;
 export type CrmIndustryRecord = Record<number, CrmIndustryEntity>;
 
 export interface UseScheduleMeetingResult {

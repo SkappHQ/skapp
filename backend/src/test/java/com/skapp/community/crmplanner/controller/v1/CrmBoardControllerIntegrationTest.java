@@ -560,6 +560,22 @@ class CrmBoardControllerIntegrationTest {
 	}
 
 	@Test
+	@DisplayName("Board init data - returns stages, contacts, owners and CRM roles")
+	void getBoardInitData_ReturnsCoreCollections() throws Exception {
+		mvc.perform(get("/v1/crm/board/init-data").accept(MediaType.APPLICATION_JSON)
+			.with(SecurityTestUtils.bearerToken(repToken)))
+			.andDo(print())
+			.andExpect(status().isOk())
+			.andExpect(jsonPath(STATUS_PATH).value(STATUS_SUCCESSFUL))
+			.andExpect(jsonPath(RESULTS_0_PATH + "['stages']").isArray())
+			.andExpect(jsonPath(RESULTS_0_PATH + "['stages']").isNotEmpty())
+			.andExpect(jsonPath(RESULTS_0_PATH + "['contacts']").isArray())
+			.andExpect(jsonPath(RESULTS_0_PATH + "['contacts']").isNotEmpty())
+			.andExpect(jsonPath(RESULTS_0_PATH + "['owners']").isArray())
+			.andExpect(jsonPath(RESULTS_0_PATH + "['crmRoles']").isArray());
+	}
+
+	@Test
 	@DisplayName("Board init data - Returns industries as id and name pairs ordered by name")
 	void getBoardInitData_IndustriesAreOrderedIdNamePairs() throws Exception {
 		createIndustry("RETAIL", false);

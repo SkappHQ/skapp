@@ -11,7 +11,6 @@ import DealSidePanel from "~community/crm/components/organisms/DealSidePanel/Dea
 import DealsKanbanBoardSkeleton from "~community/crm/components/organisms/DealsKanbanBoard/DealsKanbanBoardSkeleton";
 import DealsSection from "~community/crm/components/organisms/DealsSection/DealsSection";
 import RecordActivityModalController from "~community/crm/components/organisms/RecordActivityModalController/RecordActivityModalController";
-import TaskModalController from "~community/crm/components/organisms/TaskModalController/TaskModalController";
 import SidePanelWrapper from "~community/crm/components/templates/SidePanelWrapper/SidePanelWrapper";
 import { useInitializeCrmData } from "~community/crm/hooks/useInitializeCrmData";
 import { useCrmStore } from "~community/crm/store/store";
@@ -58,7 +57,6 @@ const Deals: NextPage = () => {
           {selectedDealId !== null && <DealSidePanel />}
           <AddDealSidePanel />
         </SidePanelWrapper>
-        <TaskModalController />
         <RecordActivityModalController />
         <ActivitySidePanels />
         {isCrmInitialDataLoading ? (

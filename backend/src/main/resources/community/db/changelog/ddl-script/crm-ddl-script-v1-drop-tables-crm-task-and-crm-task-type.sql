@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
--- changeset UmeshaLiyanage:crm-ddl-script-v1-drop-table-crm-task
+-- changeset UmeshaLiyanage:crm-ddl-script-v1-drop-tables-crm-task-and-crm-task-type
 DROP TABLE IF EXISTS `crm_task`;
 DROP TABLE IF EXISTS `crm_task_type`;
 

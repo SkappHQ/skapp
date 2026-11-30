@@ -115,4 +115,4 @@ databaseChangeLog:
   - include:
       file: classpath:community/db/changelog/ddl-script/leave-ddl-script-v1-alter-table-lv-leave-request-add-column-primary-reviewer-id.sql
   - include:
-      file: classpath:community/db/changelog/ddl-script/crm-ddl-script-v1-drop-table-crm-task.sql
+      file: classpath:community/db/changelog/ddl-script/crm-ddl-script-v1-drop-tables-crm-task-and-crm-task-type.sql
