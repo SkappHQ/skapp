@@ -4,8 +4,7 @@ import {
   Dropdown,
   InfoTipBanner,
   InputField,
-  RadioButton,
-  Tooltip
+  RadioButton
 } from "@rootcodelabs/skapp-ui";
 import { DateTime } from "luxon";
 import { FC, useMemo } from "react";
@@ -134,20 +133,15 @@ const AssignLeavePolicyForm: FC<Props> = ({
                 isSelected={effectiveDateType === EffectiveDateType.JOIN_DATE}
                 variant="dot"
               />
-              <Tooltip
-                content={translateText([
-                  "assignModal",
-                  "joinDateOptionTooltip"
-                ])}
-                position="bottom"
+              <span
+                title={translateText(["assignModal", "joinDateOptionTooltip"])}
+                className="body1 flex items-center gap-1.5 text-black"
               >
-                <span className="body1 flex items-center gap-1.5 text-black">
-                  {translateText(["assignModal", "joinDateOption"])}
-                  {joinDateLabel && (
-                    <span className="body2 text-black">({joinDateLabel})</span>
-                  )}
-                </span>
-              </Tooltip>
+                {translateText(["assignModal", "joinDateOption"])}
+                {joinDateLabel && (
+                  <span className="body2 text-black">({joinDateLabel})</span>
+                )}
+              </span>
             </button>
             {isJoinDateErrorVisible && (
               <p
@@ -231,14 +225,12 @@ const AssignLeavePolicyForm: FC<Props> = ({
 
         {accrualPreview.length > 0 && (
           <div className="flex flex-col gap-2">
-            <Tooltip
-              content={translateText(["assignModal", "accrualPreviewTooltip"])}
-              position="top"
+            <p
+              title={translateText(["assignModal", "accrualPreviewTooltip"])}
+              className="body2 w-fit text-secondary-text"
             >
-              <p className="body2 text-secondary-text">
-                {translateText(["assignModal", "accrualPreviewTitle"])}
-              </p>
-            </Tooltip>
+              {translateText(["assignModal", "accrualPreviewTitle"])}
+            </p>
             <TableView
               ariaLabel={{
                 regionAriaLabel: translateText([
