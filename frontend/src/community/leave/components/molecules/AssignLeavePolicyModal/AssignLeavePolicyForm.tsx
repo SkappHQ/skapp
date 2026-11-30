@@ -16,7 +16,10 @@ import type {
 } from "~community/common/components/organisms/TableView/types";
 import { useCalendarPopperPlacement } from "~community/common/hooks/useCalendarPopperPlacement";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { JOIN_DATE_ERROR_ID } from "~community/leave/constants/leavePolicyConstants";
+import {
+  EFFECTIVE_DATE_LABEL_ID,
+  JOIN_DATE_ERROR_ID
+} from "~community/leave/constants/leavePolicyConstants";
 import {
   AccrualPreviewRow,
   EffectiveDateType
@@ -105,7 +108,10 @@ const AssignLeavePolicyForm: FC<Props> = ({
         )}
 
         <div className="flex flex-col gap-2">
-          <p className="body2 text-secondary-text">
+          <p
+            id={EFFECTIVE_DATE_LABEL_ID}
+            className="body2 text-secondary-text"
+          >
             {translateText(["assignModal", "effectiveDateLabel"])}
           </p>
           {joinDateWarning && (
@@ -113,17 +119,18 @@ const AssignLeavePolicyForm: FC<Props> = ({
           )}
           <div
             role="radiogroup"
-            aria-label={translateText(["assignModal", "effectiveDateLabel"])}
-            aria-invalid={isJoinDateErrorVisible}
+            aria-labelledby={EFFECTIVE_DATE_LABEL_ID}
+            aria-invalid={isJoinDateErrorVisible || undefined}
+            aria-describedby={
+              isJoinDateErrorVisible ? JOIN_DATE_ERROR_ID : undefined
+            }
             className="flex flex-col gap-2"
           >
             <button
               type="button"
               role="radio"
               aria-checked={effectiveDateType === EffectiveDateType.JOIN_DATE}
-              aria-describedby={
-                isJoinDateErrorVisible ? JOIN_DATE_ERROR_ID : undefined
-              }
+              title={translateText(["assignModal", "joinDateOptionTooltip"])}
               onClick={() =>
                 onEffectiveDateTypeChange(EffectiveDateType.JOIN_DATE)
               }
@@ -133,10 +140,7 @@ const AssignLeavePolicyForm: FC<Props> = ({
                 isSelected={effectiveDateType === EffectiveDateType.JOIN_DATE}
                 variant="dot"
               />
-              <span
-                title={translateText(["assignModal", "joinDateOptionTooltip"])}
-                className="body1 flex items-center gap-1.5 text-black"
-              >
+              <span className="body1 flex items-center gap-1.5 text-black">
                 {translateText(["assignModal", "joinDateOption"])}
                 {joinDateLabel && (
                   <span className="body2 text-black">({joinDateLabel})</span>
