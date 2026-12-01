@@ -8,7 +8,6 @@ import { useShallow } from "zustand/react/shallow";
 import { useAuth } from "~community/auth/providers/AuthProvider";
 import ContentLayout from "~community/common/components/templates/ContentLayout/ContentLayout";
 import { appModes } from "~community/common/constants/configs";
-import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
 import UnsavedConfigChangesModal from "~community/configurations/components/molecules/UnsavedConfigChangesModal/UnsavedConfigChangesModal";
@@ -26,10 +25,7 @@ const Configurations: NextPage = () => {
   const environment = useGetEnvironment();
   const isEnterprise = environment === appModes.ENTERPRISE;
   const canManageLeavePolicies = useCanManageLeavePolicies();
-  const { isLeaveEmployee } = useSessionData();
-  const { isLeavePoliciesEnabled } = useLeavePoliciesEnabled(
-    Boolean(isLeaveEmployee)
-  );
+  const { isLeavePoliciesEnabled } = useLeavePoliciesEnabled();
 
   const allTabs = useMemo(
     () =>
@@ -60,7 +56,7 @@ const Configurations: NextPage = () => {
     if (tabParam && visibleTabs.some((tab) => tab.id === tabParam)) {
       setActiveTab(tabParam);
     }
-  }, [router.isReady, router.query.tab, visibleTabs]);
+  }, [router.isReady, router.query.tab]);
 
   const { hasUnsavedChanges, setHasUnsavedChanges } = useConfigurationStore(
     useShallow((state) => ({
