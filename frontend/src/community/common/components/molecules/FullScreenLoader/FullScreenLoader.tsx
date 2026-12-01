@@ -35,7 +35,7 @@ const FullScreenLoader = ({
       aria-live="polite"
       aria-label={translateAria(["loading"])}
     >
-      <Spinner size={40} color="var(--color-blue-mid)" />
+      <Spinner size={40} color="text-[var(--color-blue-mid)]" />
     </Box>
   );
 };
