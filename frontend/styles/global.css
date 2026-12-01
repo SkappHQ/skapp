@@ -8,7 +8,6 @@
   --color-blue-mid: #408ce4;
   --color-blue-text: #2a61a0;
   --color-blue-light: #dbeafe;
-  --color-full-screen-loader: var(--color-blue-mid);
 }
 
 @theme {
