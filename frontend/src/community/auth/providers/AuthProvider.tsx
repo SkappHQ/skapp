@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState
 } from "react";
@@ -19,8 +20,10 @@ import {
   ORGANIZATION_THEME_COLOR_KEY
 } from "~community/common/constants/stringConstants";
 import { useCommonStore } from "~community/common/stores/commonStore";
+import { themeSelector } from "~community/common/theme/themeSelector";
 import { OrganizationQueryResponse } from "~community/common/types/OrganizationCreateTypes";
 import {
+  getDataFromLocalStorage,
   removeDataFromLocalStorage,
   setDataToLocalStorage
 } from "~community/common/utils/accessLocalStorage";
@@ -56,6 +59,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [hasCompletedInitialCheck, setHasCompletedInitialCheck] =
     useState<boolean>(false);
   const router = useRouter();
+
+  useLayoutEffect(() => {
+    themeSelector(getDataFromLocalStorage(ORGANIZATION_THEME_COLOR_KEY));
+  }, []);
 
   const { accessToken, setAccessToken, clearAccessToken } = useCommonStore(
     useShallow((state) => ({
