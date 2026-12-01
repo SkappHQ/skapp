@@ -1,9 +1,4 @@
-import {
-  CalendarIcon,
-  Chip,
-  DatePicker,
-  InputField
-} from "@skapp/skapp-ui";
+import { CalendarIcon, Chip, DatePicker, InputField } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

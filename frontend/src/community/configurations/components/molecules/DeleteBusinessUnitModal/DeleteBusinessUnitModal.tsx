@@ -1,8 +1,4 @@
-import {
-  CloseIcon,
-  DeleteButtonIcon,
-  SmallModal
-} from "@skapp/skapp-ui";
+import { CloseIcon, DeleteButtonIcon, SmallModal } from "@skapp/skapp-ui";
 import { FC, useState } from "react";
 
 import {

@@ -1,9 +1,4 @@
-import {
-  CloseIcon,
-  SmallModal,
-  TickIcon,
-  Toggle
-} from "@skapp/skapp-ui";
+import { CloseIcon, SmallModal, TickIcon, Toggle } from "@skapp/skapp-ui";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
 import { FC, useState } from "react";

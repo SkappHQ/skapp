@@ -1,9 +1,4 @@
-import {
-  CloseIcon,
-  IconButton,
-  InputField,
-  TickIcon
-} from "@skapp/skapp-ui";
+import { CloseIcon, IconButton, InputField, TickIcon } from "@skapp/skapp-ui";
 import { FC, KeyboardEventHandler } from "react";
 
 import useDebounce from "~community/common/hooks/useDebounce";

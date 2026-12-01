@@ -1,9 +1,4 @@
-import {
-  ButtonV2,
-  CloseIcon,
-  PlusIcon,
-  SaveIcon
-} from "@skapp/skapp-ui";
+import { ButtonV2, CloseIcon, PlusIcon, SaveIcon } from "@skapp/skapp-ui";
 import { FC, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
