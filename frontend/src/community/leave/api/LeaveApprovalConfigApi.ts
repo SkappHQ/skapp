@@ -10,6 +10,7 @@ import { AxiosError, AxiosResponse } from "axios";
 import authFetch from "~community/common/utils/axiosInterceptor";
 import { leaveApprovalConfigEndPoints } from "~community/leave/api/utils/ApiEndpoints";
 import { leaveApprovalConfigQueryKeys } from "~community/leave/api/utils/QueryKeys";
+import { peopleQueryKeys } from "~community/people/api/utils/QueryKeys";
 import {
   LeaveApprovalConfigResponse,
   LeaveApprovalConfigType
@@ -48,12 +49,26 @@ export const useUpdateLeaveApprovalConfig = (
 > => {
   const queryClient = useQueryClient();
 
+  const invalidateSupervisorQueries = (): void => {
+    [
+      [peopleQueryKeys.EMPLOYEE_BY_ID()[0]],
+      peopleQueryKeys.EMPLOYEE_DATA_TABLE(),
+      peopleQueryKeys.ALL_EMPLOYEE_DATA(),
+      peopleQueryKeys.MY_MANAGERS,
+      peopleQueryKeys.CHECK_IF_CURRENT_USER_HAS_MANAGERS,
+      peopleQueryKeys.GET_ME
+    ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+  };
+
   return useMutation({
     mutationFn: updateLeaveApprovalConfig,
-    onSuccess: () => {
+    onSuccess: (_response, config) => {
       queryClient.invalidateQueries({
         queryKey: leaveApprovalConfigQueryKeys.GET_LEAVE_APPROVAL_CONFIG
       });
+      if (config.isMultiLevelApprovalEnabled) {
+        invalidateSupervisorQueries();
+      }
       onSuccess();
     },
     onError
