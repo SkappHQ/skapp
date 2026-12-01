@@ -9,20 +9,9 @@ import {
 } from "@rootcodelabs/skapp-ui";
 import { ComponentType, FC, SVGProps } from "react";
 
-import { CrmPriorityEnum, CrmTaskTabEnum } from "~community/crm/enums/common";
-
-export const TASK_PAGE_SIZE = 12;
+import { CrmPriorityEnum } from "~community/crm/enums/common";
 
 export const TASK_DETAIL_ICON_SIZE = 24;
-
-export const TASK_SKELETON_CONFIG = {
-  COMPLETED: { rowCount: TASK_PAGE_SIZE, groupCount: 1 },
-  OPEN: { rowCount: 4, groupCount: 4 }
-};
-
-export const SALES_REP_RESTRICTED_TASK_TABS: CrmTaskTabEnum[] = [
-  CrmTaskTabEnum.ALL_TASKS
-];
 
 export const PRIORITY_OPTIONS = [
   {

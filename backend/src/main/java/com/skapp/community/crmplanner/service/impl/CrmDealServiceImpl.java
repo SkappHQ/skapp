@@ -15,7 +15,6 @@ import com.skapp.community.crmplanner.model.CrmCompany;
 import com.skapp.community.crmplanner.model.CrmContact;
 import com.skapp.community.crmplanner.model.CrmDeal;
 import com.skapp.community.crmplanner.model.CrmDealStage;
-import com.skapp.community.crmplanner.model.CrmTask;
 import com.skapp.community.crmplanner.payload.request.CrmDealCreateRequestDto;
 import com.skapp.community.crmplanner.payload.request.CrmDealEditRequestDto;
 import com.skapp.community.crmplanner.payload.request.CrmDealIdsRequestDto;
@@ -27,7 +26,6 @@ import com.skapp.community.crmplanner.payload.request.board.CrmDealsByStagesRequ
 import com.skapp.community.crmplanner.payload.response.CrmExistsResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmDealResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmIndustryResponseDto;
-import com.skapp.community.crmplanner.payload.response.CrmTaskTypeResponseDto;
 import com.skapp.community.crmplanner.payload.response.board.CrmBoardContactResponseDto;
 import com.skapp.community.crmplanner.payload.response.board.CrmBoardInitDataResponseDto;
 import com.skapp.community.crmplanner.payload.response.board.CrmBoardOwnerResponseDto;
@@ -41,8 +39,6 @@ import com.skapp.community.crmplanner.repository.CrmContactOwnerRepository;
 import com.skapp.community.crmplanner.repository.CrmDealDao;
 import com.skapp.community.crmplanner.repository.CrmDealStageDao;
 import com.skapp.community.crmplanner.repository.CrmIndustryDao;
-import com.skapp.community.crmplanner.repository.CrmTaskDao;
-import com.skapp.community.crmplanner.repository.CrmTaskTypeDao;
 import com.skapp.community.crmplanner.service.CrmDealOrderIndexService;
 import com.skapp.community.crmplanner.service.CrmDealService;
 import com.skapp.community.crmplanner.service.CrmOwnerResolverService;
@@ -85,11 +81,7 @@ public class CrmDealServiceImpl implements CrmDealService {
 
 	private final CrmOwnerResolverService crmOwnerResolver;
 
-	private final CrmTaskDao crmTaskDao;
-
 	private final CrmActivityTaskDao crmActivityTaskDao;
-
-	private final CrmTaskTypeDao crmTaskTypeDao;
 
 	private final MessageUtil messageUtil;
 
@@ -279,9 +271,6 @@ public class CrmDealServiceImpl implements CrmDealService {
 
 		List<CrmBoardOwnerResponseDto> owners = crmContactOwnerRepository.findAllOwners();
 
-		List<CrmTaskTypeResponseDto> taskTypes = crmMapper
-			.crmTaskTypesToCrmTaskTypeResponseDtos(crmTaskTypeDao.findAllByOrderByOrderIndexAscIdAsc());
-
 		List<CrmIndustryResponseDto> industries = crmMapper
 			.crmIndustriesToCrmIndustryResponseDtos(crmIndustryDao.findAllByIsDeletedFalseOrderByNameAsc());
 
@@ -290,7 +279,6 @@ public class CrmDealServiceImpl implements CrmDealService {
 		responseDto.setContacts(contacts);
 		responseDto.setCrmRoles(CrmConstants.ASSIGNABLE_CRM_ROLES.stream().map(Enum::name).sorted().toList());
 		responseDto.setOwners(owners);
-		responseDto.setTaskTypes(taskTypes);
 		responseDto.setIndustries(industries);
 
 		log.info("getBoardInitData: execution ended");
@@ -584,10 +572,6 @@ public class CrmDealServiceImpl implements CrmDealService {
 		if (CrmValidations.isOwnerRestrictedForRepresentative(currentUser, deal.getOwner().getEmployeeId())) {
 			throw new ModuleException(CrmMessageConstant.CRM_ERROR_DEAL_EDIT_DENIED);
 		}
-
-		List<CrmTask> linkedTasks = crmTaskDao.findByDeal_IdAndIsDeletedFalse(id);
-		linkedTasks.forEach(task -> task.setIsDeleted(true));
-		crmTaskDao.saveAll(linkedTasks);
 
 		deal.setIsDeleted(true);
 		crmDealDao.save(deal);

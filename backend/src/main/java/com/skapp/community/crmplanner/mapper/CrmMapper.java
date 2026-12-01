@@ -10,8 +10,6 @@ import com.skapp.community.crmplanner.model.CrmContact;
 import com.skapp.community.crmplanner.model.CrmDeal;
 import com.skapp.community.crmplanner.model.CrmDealStage;
 import com.skapp.community.crmplanner.model.CrmIndustry;
-import com.skapp.community.crmplanner.model.CrmTask;
-import com.skapp.community.crmplanner.model.CrmTaskType;
 import com.skapp.community.crmplanner.payload.request.CrmCompanyCreateDto;
 import com.skapp.community.crmplanner.payload.response.CrmActivityCallDetailResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmActivityCallResponseDto;
@@ -28,12 +26,9 @@ import com.skapp.community.crmplanner.payload.response.CrmDealDetailResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmDealResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmDealStageResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmIndustryResponseDto;
-import com.skapp.community.crmplanner.payload.response.CrmTaskResponseDto;
-import com.skapp.community.crmplanner.payload.response.CrmTaskTypeResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmOwnerResponseDto;
 import com.skapp.community.crmplanner.payload.response.board.CrmBoardOwnerResponseDto;
 import com.skapp.community.crmplanner.payload.response.board.CrmBoardStageResponseDto;
-import com.skapp.community.crmplanner.payload.response.CrmTaskDetailResponseDto;
 import com.skapp.community.peopleplanner.model.Employee;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -79,20 +74,11 @@ public interface CrmMapper {
 	@Mapping(target = "ownerId", source = "owner.employeeId")
 	CrmContactResponseDto crmContactToCrmContactResponseDto(CrmContact contact);
 
-	@Mapping(target = "typeId", source = "type.id")
-	@Mapping(target = "ownerId", source = "owner.employeeId")
-	@Mapping(target = "contactId", source = "contact.id")
-	@Mapping(target = "companyId", source = "company.id")
-	@Mapping(target = "dealId", source = "deal.id")
-	CrmTaskResponseDto crmTaskToCrmTaskResponseDto(CrmTask crmTask);
-
 	@Mapping(target = "ownerId", source = "owner.employeeId")
 	@Mapping(target = "contactId", source = "contact.id")
 	@Mapping(target = "dealId", source = "deal.id")
 	@Mapping(target = "companyId", source = "company.id")
 	CrmActivityCallResponseDto crmActivityCallToCrmActivityCallResponseDto(CrmActivityCall crmActivityCall);
-
-	List<CrmTaskTypeResponseDto> crmTaskTypesToCrmTaskTypeResponseDtos(List<CrmTaskType> crmTaskTypes);
 
 	List<CrmIndustryResponseDto> crmIndustriesToCrmIndustryResponseDtos(List<CrmIndustry> crmIndustries);
 
@@ -103,9 +89,6 @@ public interface CrmMapper {
 	CrmBoardOwnerResponseDto employeeToCrmBoardOwnerResponseDto(Employee employee);
 
 	CrmDealDetailResponseDto crmDealToCrmDealDetailResponseDto(CrmDeal deal);
-
-	@Mapping(target = "typeName", source = "type.name")
-	CrmTaskDetailResponseDto crmTaskToCrmTaskDetailResponseDto(CrmTask task);
 
 	@Mapping(target = "companyId", source = "company.id")
 	CrmContactLookupResponseDto crmContactToCrmContactLookupResponseDto(CrmContact contact);

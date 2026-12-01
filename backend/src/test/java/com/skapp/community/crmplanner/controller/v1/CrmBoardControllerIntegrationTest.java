@@ -10,7 +10,6 @@ import com.skapp.community.crmplanner.model.CrmDeal;
 import com.skapp.community.crmplanner.model.CrmDealStage;
 import com.skapp.community.crmplanner.model.CrmIndustry;
 import com.skapp.community.crmplanner.model.CrmActivityTask;
-import com.skapp.community.crmplanner.model.CrmTaskType;
 import com.skapp.community.crmplanner.payload.request.CrmDealUpdateStageRequestDto;
 import com.skapp.community.crmplanner.payload.request.board.CrmDealsByStagesRequestDto;
 import com.skapp.community.crmplanner.repository.CrmCompanyDao;
@@ -19,7 +18,6 @@ import com.skapp.community.crmplanner.repository.CrmDealDao;
 import com.skapp.community.crmplanner.repository.CrmDealStageDao;
 import com.skapp.community.crmplanner.repository.CrmIndustryDao;
 import com.skapp.community.crmplanner.repository.CrmActivityTaskDao;
-import com.skapp.community.crmplanner.repository.CrmTaskTypeDao;
 import com.skapp.community.crmplanner.type.CrmDealPriority;
 import com.skapp.community.crmplanner.type.CrmDealStageType;
 import com.skapp.community.crmplanner.type.CrmActivityTaskPriority;
@@ -96,8 +94,6 @@ class CrmBoardControllerIntegrationTest {
 
 	private final CrmActivityTaskDao crmActivityTaskDao;
 
-	private final CrmTaskTypeDao crmTaskTypeDao;
-
 	private final CrmIndustryDao crmIndustryDao;
 
 	private String adminToken;
@@ -113,10 +109,6 @@ class CrmBoardControllerIntegrationTest {
 	private CrmCompany company;
 
 	private CrmContact contact;
-
-	private CrmTaskType taskType;
-
-	private CrmTaskType emailTaskType;
 
 	@BeforeEach
 	void setup() {
@@ -145,16 +137,6 @@ class CrmBoardControllerIntegrationTest {
 		contact.setCompany(company);
 		contact.setOwner(employeeDao.getReferenceById(1L));
 		crmContactDao.save(contact);
-
-		emailTaskType = new CrmTaskType();
-		emailTaskType.setName("Email");
-		emailTaskType.setOrderIndex(1);
-		emailTaskType = crmTaskTypeDao.save(emailTaskType);
-
-		taskType = new CrmTaskType();
-		taskType.setName("Call");
-		taskType.setOrderIndex(2);
-		taskType = crmTaskTypeDao.save(taskType);
 	}
 
 	private ResultActions performPatchRequest(CrmDealUpdateStageRequestDto dto, String token) throws Exception {
@@ -578,8 +560,8 @@ class CrmBoardControllerIntegrationTest {
 	}
 
 	@Test
-	@DisplayName("Board init data - returns task types ordered by orderIndex")
-	void getBoardInitData_ReturnsTaskTypes() throws Exception {
+	@DisplayName("Board init data - returns stages, contacts, owners and CRM roles")
+	void getBoardInitData_ReturnsCoreCollections() throws Exception {
 		mvc.perform(get("/v1/crm/board/init-data").accept(MediaType.APPLICATION_JSON)
 			.with(SecurityTestUtils.bearerToken(repToken)))
 			.andDo(print())
@@ -590,14 +572,7 @@ class CrmBoardControllerIntegrationTest {
 			.andExpect(jsonPath(RESULTS_0_PATH + "['contacts']").isArray())
 			.andExpect(jsonPath(RESULTS_0_PATH + "['contacts']").isNotEmpty())
 			.andExpect(jsonPath(RESULTS_0_PATH + "['owners']").isArray())
-			.andExpect(jsonPath(RESULTS_0_PATH + "['crmRoles']").isArray())
-			.andExpect(jsonPath(RESULTS_0_PATH + "['taskTypes']").isArray())
-			.andExpect(jsonPath(RESULTS_0_PATH + "['taskTypes'][0]['id']").value(emailTaskType.getId()))
-			.andExpect(jsonPath(RESULTS_0_PATH + "['taskTypes'][0]['name']").value("Email"))
-			.andExpect(jsonPath(RESULTS_0_PATH + "['taskTypes'][0]['orderIndex']").value(1))
-			.andExpect(jsonPath(RESULTS_0_PATH + "['taskTypes'][1]['id']").value(taskType.getId()))
-			.andExpect(jsonPath(RESULTS_0_PATH + "['taskTypes'][1]['name']").value("Call"))
-			.andExpect(jsonPath(RESULTS_0_PATH + "['taskTypes'][1]['orderIndex']").value(2));
+			.andExpect(jsonPath(RESULTS_0_PATH + "['crmRoles']").isArray());
 	}
 
 	@Test

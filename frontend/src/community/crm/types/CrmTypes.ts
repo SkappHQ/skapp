@@ -5,9 +5,7 @@ import { SortOrderTypes } from "~community/common/types/CommonTypes";
 import {
   CrmDealSortEnum,
   CrmKanbanDragType,
-  CrmPriorityEnum,
-  CrmTaskSortEnum,
-  CrmTaskTabEnum
+  CrmPriorityEnum
 } from "../enums/common";
 import {
   CrmCompanyEntity,
@@ -15,9 +13,7 @@ import {
   CrmDealEntity,
   CrmIndustryEntity,
   CrmOwnerEntity,
-  CrmStageEntity,
-  CrmTaskEntity,
-  CrmTaskTypeEntity
+  CrmStageEntity
 } from "./CrmCommonTypes";
 
 export enum CrmModalTypes {
@@ -25,20 +21,16 @@ export enum CrmModalTypes {
   ADD_CONTACT_MODAL = "ADD_CONTACT_MODAL",
   EDIT_COMPANY_MODAL = "EDIT_COMPANY_MODAL",
   EDIT_CONTACT_MODAL = "EDIT_CONTACT_MODAL",
-  ADD_TASK_MODAL = "ADD_TASK_MODAL",
-  EDIT_TASK_MODAL = "EDIT_TASK_MODAL",
   DELETE_COMPANY_MODAL = "DELETE_COMPANY_MODAL",
   DELETE_CONTACT_MODAL = "DELETE_CONTACT_MODAL",
   ADD_DEAL_STAGE_MODAL = "ADD_DEAL_STAGE_MODAL",
   EDIT_DEAL_STAGE_MODAL = "EDIT_DEAL_STAGE_MODAL",
-  DELETE_DEAL_STAGE_MODAL = "DELETE_DEAL_STAGE_MODAL",
-  DELETE_TASK_MODAL = "DELETE_TASK_MODAL"
+  DELETE_DEAL_STAGE_MODAL = "DELETE_DEAL_STAGE_MODAL"
 }
 
 export enum CrmSidePanelTypes {
   CONTACT_SIDE_PANEL = "CONTACT_SIDE_PANEL",
   COMPANY_SIDE_PANEL = "COMPANY_SIDE_PANEL",
-  TASK_SIDE_PANEL = "TASK_SIDE_PANEL",
   ADD_DEAL_SIDE_PANEL = "ADD_DEAL_SIDE_PANEL",
   DEAL_DETAIL_SIDE_PANEL = "DEAL_DETAIL_SIDE_PANEL",
   CALL_SIDE_PANEL = "CALL_SIDE_PANEL",
@@ -103,7 +95,6 @@ export interface CrmBoardInitDataResponse {
   stages: CrmStageEntity[];
   contacts: CrmContactEntity[];
   owners: CrmOwnerEntity[];
-  taskTypes: CrmTaskTypeEntity[];
   industries: CrmIndustryEntity[];
 }
 
@@ -129,17 +120,6 @@ export interface CrmDealListResponse {
   currentPage: number;
   totalItems: number;
   totalPages: number;
-}
-
-export interface CrmTaskListResponse {
-  items: CrmTaskEntity[];
-  currentPage: number;
-  totalItems: number;
-  totalPages: number;
-}
-
-export interface CrmTaskTypeListResponse {
-  taskTypes: CrmTaskTypeEntity[];
 }
 
 export interface CrmExistsResponse {
@@ -203,63 +183,15 @@ export interface CrmDealsByStagesRequest {
   limit?: number;
 }
 
-export interface TaskDueDateInfo {
-  textKey: string;
-  dateValue?: string;
-  dayCount?: number;
-  textColorClass: string;
-}
-
-export interface GroupedTasks {
-  overdue: CrmTaskEntity[];
-  dueToday: CrmTaskEntity[];
-  dueTomorrow: CrmTaskEntity[];
-  upcoming: CrmTaskEntity[];
-  isOpenTasksEmpty: boolean;
-}
-
 export interface CrmPriorityOption {
   id: string;
   value: string;
   label: ReactNode;
 }
 
-export interface CrmTaskTypeOption {
-  id: string;
-  value: string;
-  label: string;
-}
-
 export interface CrmIndustryOption {
   id: string;
   name: string;
-}
-
-export interface CrmTaskTab {
-  id: CrmTaskTabEnum;
-  label: string;
-}
-
-export interface CrmTaskFilterRequest {
-  searchKeyword?: string;
-  contactId?: number;
-  dealId?: number;
-  companyId?: number;
-  isCompleted?: boolean;
-  sortKey?: CrmTaskSortEnum;
-  sortOrder?: SortOrderTypes;
-  page?: number;
-  size?: number;
-}
-
-export interface CrmRelatedTasksFilter {
-  page?: number;
-  size?: number;
-}
-
-export interface CrmTaskUpdateRequest {
-  id: number;
-  task: CrmTaskEntity;
 }
 
 export interface CrmContactUpdateRequest {

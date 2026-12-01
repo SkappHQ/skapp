@@ -1,6 +1,7 @@
 import { FC, Fragment } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import { isOverdue } from "~community/common/utils/dateTimeUtils";
 import { MAX_VISIBLE_ACTIVITY_ROW_CONTACTS } from "~community/crm/activities/constants/activityConstants";
 import {
   ActivityRow,
@@ -10,7 +11,6 @@ import {
 import { getRowSubtitle } from "~community/crm/activities/utils/activityFeedUtil";
 import { useCrmStore } from "~community/crm/store/store";
 import { getContactDisplayName } from "~community/crm/utils/contactUtil";
-import { isOverdue } from "~community/crm/utils/taskValidations";
 
 interface ActivityRowSubtitleProps {
   id: string;

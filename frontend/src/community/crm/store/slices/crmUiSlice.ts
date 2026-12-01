@@ -18,15 +18,12 @@ const CrmUiSlice: StateCreator<
   companyIds: [],
   contactIds: [],
   dealIds: [],
-  taskIds: [],
   stageIds: [],
 
   isCompanyModalOpen: false,
   companyModalType: CrmModalTypes.ADD_COMPANY_MODAL,
   isContactModalOpen: false,
   contactModalType: CrmModalTypes.ADD_CONTACT_MODAL,
-  isTaskModalOpen: false,
-  taskModalType: CrmModalTypes.ADD_TASK_MODAL,
   isRecordActivityModalOpen: false,
   recordActivityModalType: ActivityType.TASK,
   recordActivityPrefill: { contactId: null, dealId: null, companyId: null },
@@ -36,7 +33,6 @@ const CrmUiSlice: StateCreator<
   selectedCompanyId: null,
   selectedContactId: null,
   selectedDealId: null,
-  selectedTaskId: null,
   selectedDealStageId: null,
   selectedCallId: null,
   selectedMeetingId: null,
@@ -53,7 +49,6 @@ const CrmUiSlice: StateCreator<
   setCompanyIds: (companyIds: number[]) => set({ companyIds }),
   setContactIds: (contactIds: number[]) => set({ contactIds }),
   setDealIds: (dealIds: number[]) => set({ dealIds }),
-  setTaskIds: (taskIds: number[]) => set({ taskIds }),
   setStageIds: (stageIds: number[]) => set({ stageIds }),
 
   setIsCompanyModalOpen: (isCompanyModalOpen: boolean) =>
@@ -64,8 +59,6 @@ const CrmUiSlice: StateCreator<
     set({ isContactModalOpen }),
   setContactModalType: (contactModalType: CrmModalTypes) =>
     set({ contactModalType }),
-  setIsTaskModalOpen: (isTaskModalOpen: boolean) => set({ isTaskModalOpen }),
-  setTaskModalType: (taskModalType: CrmModalTypes) => set({ taskModalType }),
   setIsRecordActivityModalOpen: (isRecordActivityModalOpen: boolean) =>
     set({ isRecordActivityModalOpen }),
   setRecordActivityModalType: (recordActivityModalType: ActivityType) =>
@@ -84,7 +77,6 @@ const CrmUiSlice: StateCreator<
   setSelectedContactId: (selectedContactId: number | null) =>
     set({ selectedContactId }),
   setSelectedDealId: (selectedDealId: number | null) => set({ selectedDealId }),
-  setSelectedTaskId: (selectedTaskId: number | null) => set({ selectedTaskId }),
   setSelectedDealStageId: (selectedDealStageId: number | null) =>
     set({ selectedDealStageId }),
   setSelectedCallId: (selectedCallId: number | null) => set({ selectedCallId }),

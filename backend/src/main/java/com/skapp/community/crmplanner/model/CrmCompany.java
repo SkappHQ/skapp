@@ -52,10 +52,6 @@ public class CrmCompany extends Auditable<String> {
 
 	@JsonIgnore
 	@OneToMany(mappedBy = "company")
-	private List<CrmTask> tasks;
-
-	@JsonIgnore
-	@OneToMany(mappedBy = "company")
 	private List<CrmDeal> deals;
 
 }

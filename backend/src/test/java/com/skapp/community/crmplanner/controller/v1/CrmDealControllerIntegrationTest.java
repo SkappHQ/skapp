@@ -8,8 +8,6 @@ import com.skapp.community.crmplanner.model.CrmCompany;
 import com.skapp.community.crmplanner.model.CrmContact;
 import com.skapp.community.crmplanner.model.CrmDeal;
 import com.skapp.community.crmplanner.model.CrmDealStage;
-import com.skapp.community.crmplanner.model.CrmTask;
-import com.skapp.community.crmplanner.model.CrmTaskType;
 import com.skapp.community.crmplanner.payload.request.CrmDealCreateRequestDto;
 import com.skapp.community.crmplanner.payload.request.CrmDealEditRequestDto;
 import com.skapp.community.crmplanner.payload.request.CrmDealIdsRequestDto;
@@ -19,12 +17,9 @@ import com.skapp.community.crmplanner.repository.CrmContactDao;
 import com.skapp.community.crmplanner.repository.CrmDealDao;
 import com.skapp.community.crmplanner.repository.CrmDealOrderIndexDao;
 import com.skapp.community.crmplanner.repository.CrmDealStageDao;
-import com.skapp.community.crmplanner.repository.CrmTaskDao;
-import com.skapp.community.crmplanner.repository.CrmTaskTypeDao;
 import com.skapp.community.crmplanner.service.CrmDealOrderIndexService;
 import com.skapp.community.crmplanner.type.CrmDealPriority;
 import com.skapp.community.crmplanner.type.CrmDealStageType;
-import com.skapp.community.crmplanner.type.CrmTaskPriority;
 import com.skapp.community.peopleplanner.repository.EmployeeDao;
 import com.skapp.community.peopleplanner.repository.EmployeeRoleDao;
 import com.skapp.support.SecurityTestUtils;
@@ -98,10 +93,6 @@ class CrmDealControllerIntegrationTest {
 	private final CrmDealStageDao crmDealStageDao;
 
 	private final CrmDealDao crmDealDao;
-
-	private final CrmTaskDao crmTaskDao;
-
-	private final CrmTaskTypeDao crmTaskTypeDao;
 
 	private final EmployeeDao employeeDao;
 
@@ -1004,8 +995,8 @@ class CrmDealControllerIntegrationTest {
 	// --- Delete deal tests ---
 
 	@Test
-	@DisplayName("Delete active deal - Soft deletes deal and all associated tasks")
-	void deleteDeal_ActiveDeal_SoftDeletesDealAndTasks() throws Exception {
+	@DisplayName("Delete active deal - Soft deletes deal")
+	void deleteDeal_ActiveDeal_SoftDeletesDeal() throws Exception {
 		CrmDealStage stage = savedStage();
 		CrmContact contact = savedContact(null);
 
@@ -1019,31 +1010,6 @@ class CrmDealControllerIntegrationTest {
 		deal.setOrderIndex("a0");
 		deal = crmDealDao.save(deal);
 
-		// Create a task type first
-		CrmTaskType taskType = new CrmTaskType();
-		taskType.setName("Meeting");
-		taskType.setOrderIndex(1);
-		taskType = crmTaskTypeDao.save(taskType);
-
-		// Create two tasks linked to deal with required fields populated
-		CrmTask task1 = new CrmTask();
-		task1.setName("Task 1");
-		task1.setType(taskType);
-		task1.setPriority(CrmTaskPriority.MEDIUM);
-		task1.setOwner(employeeDao.getReferenceById(1L));
-		task1.setDeal(deal);
-		task1.setIsDeleted(false);
-		crmTaskDao.save(task1);
-
-		CrmTask task2 = new CrmTask();
-		task2.setName("Task 2");
-		task2.setType(taskType);
-		task2.setPriority(CrmTaskPriority.MEDIUM);
-		task2.setOwner(employeeDao.getReferenceById(1L));
-		task2.setDeal(deal);
-		task2.setIsDeleted(false);
-		crmTaskDao.save(task2);
-
 		// Perform delete
 		performDeleteRequest(deal.getId()).andDo(print())
 			.andExpect(status().isOk())
@@ -1054,10 +1020,6 @@ class CrmDealControllerIntegrationTest {
 		// Verify deal is soft-deleted
 		CrmDeal deletedDeal = crmDealDao.findById(deal.getId()).orElseThrow();
 		assertTrue(deletedDeal.getIsDeleted());
-
-		// Verify tasks are soft-deleted
-		List<CrmTask> tasks = crmTaskDao.findByDeal_IdAndIsDeletedFalse(deal.getId());
-		assertThat(tasks).isEmpty();
 	}
 
 	@Test
