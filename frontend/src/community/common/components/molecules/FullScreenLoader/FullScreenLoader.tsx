@@ -29,14 +29,13 @@ const FullScreenLoader = ({
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: theme.palette.background.default,
-        zIndex: zIndex,
-        "--color-primary-accent": "var(--color-blue-mid)"
+        zIndex: zIndex
       }}
       role="status"
       aria-live="polite"
       aria-label={translateAria(["loading"])}
     >
-      <Spinner size={40} />
+      <Spinner size={40} color="var(--color-blue-mid)" />
     </Box>
   );
 };
