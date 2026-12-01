@@ -10,7 +10,6 @@ const ROUTES = {
     ERROR: "/_error",
     FORGOT_PASSWORD: "/forgot-password",
     VERIFY: "/verify/email",
-    VERIFY_SUCCESS: "/verify/success",
     VERIFY_RESET_PASSWORD: "/verify/reset-password",
     VERIFY_FORGOT_OTP: "/verify/reset-password",
     VERIFY_GUEST: "/verify/guest",

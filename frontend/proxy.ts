@@ -80,7 +80,6 @@ const superAdminRoutes = {
     ROUTES.SIGN.CREATE_TEMPLATE,
     ROUTES.SIGN.TEMPLATE,
     ROUTES.AUTH.VERIFY,
-    ROUTES.AUTH.VERIFY_SUCCESS,
     ROUTES.SETTINGS.MODULES,
     ROUTES.SETTINGS.PAYMENT,
     ROUTES.REMOVE_PEOPLE,
@@ -650,7 +649,6 @@ export const config = {
     "/reset-password",
     "/unauthorized",
     "/verify/email",
-    "/verify/success",
     // Module routes
     "/leave/:path*",
     "/people/:path*",
