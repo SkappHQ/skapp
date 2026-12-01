@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, CloseIcon, SmallModal } from "@rootcodelabs/skapp-ui";
+import { ArrowLeftIcon, CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

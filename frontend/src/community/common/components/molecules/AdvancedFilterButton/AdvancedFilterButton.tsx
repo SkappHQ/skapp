@@ -4,7 +4,7 @@ import {
   SelectableItemList,
   SelectableList,
   SelectedFiltersDisplay
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { JSX, MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import {

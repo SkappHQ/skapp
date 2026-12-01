@@ -4,7 +4,7 @@ import {
   ColorSelector,
   InputField,
   TextArea
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import { FC } from "react";
 import { useShallow } from "zustand/react/shallow";

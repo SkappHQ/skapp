@@ -1,5 +1,5 @@
 import { Stack, Theme, useTheme } from "@mui/material";
-import { ArrowRightIcon, ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import Link from "next/link";
 import { ChangeEvent, useEffect, useRef } from "react";

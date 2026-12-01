@@ -1,4 +1,4 @@
-import { ButtonV2, SmallModal } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, SmallModal } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

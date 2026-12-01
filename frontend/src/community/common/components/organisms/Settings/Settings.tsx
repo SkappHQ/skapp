@@ -8,7 +8,7 @@ import {
   useMediaQuery,
   useTheme
 } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { FC, ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 

@@ -1,4 +1,4 @@
-import { SmallModal } from "@rootcodelabs/skapp-ui";
+import { SmallModal } from "@skapp/skapp-ui";
 import { FC, ReactNode, useCallback, useEffect, useState } from "react";
 
 import { ToastType } from "~community/common/enums/ComponentEnums";

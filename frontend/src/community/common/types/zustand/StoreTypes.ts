@@ -1,4 +1,4 @@
-import { BreadcrumbItem } from "@rootcodelabs/skapp-ui";
+import { BreadcrumbItem } from "@skapp/skapp-ui";
 
 import { CommonModalType } from "../../enums/CommonModalEnums";
 import { CommonModalData } from "../CommonModalTypes";

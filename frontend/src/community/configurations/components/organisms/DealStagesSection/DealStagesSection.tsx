@@ -3,7 +3,7 @@ import {
   CloseIcon,
   PlusIcon,
   SaveIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

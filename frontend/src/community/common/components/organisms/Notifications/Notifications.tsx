@@ -1,4 +1,4 @@
-import { EmptyDataView } from "@rootcodelabs/skapp-ui";
+import { EmptyDataView } from "@skapp/skapp-ui";
 import { useRouter } from "next/navigation";
 import { JSX, useMemo } from "react";
 

@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { DragIcon, StatusCard } from "@rootcodelabs/skapp-ui";
+import { DragIcon, StatusCard } from "@skapp/skapp-ui";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { useTranslator } from "~community/common/hooks/useTranslator";

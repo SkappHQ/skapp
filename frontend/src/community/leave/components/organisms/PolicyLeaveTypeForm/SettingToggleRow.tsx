@@ -1,4 +1,4 @@
-import { Toggle } from "@rootcodelabs/skapp-ui";
+import { Toggle } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 interface Props {

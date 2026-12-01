@@ -5,7 +5,7 @@ import {
   Typography,
   useTheme
 } from "@mui/material";
-import { SelectableItemList } from "@rootcodelabs/skapp-ui";
+import { SelectableItemList } from "@skapp/skapp-ui";
 import { FC, useCallback, useEffect, useMemo, useState } from "react";
 
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";

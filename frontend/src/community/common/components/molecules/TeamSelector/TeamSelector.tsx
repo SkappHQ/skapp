@@ -4,7 +4,7 @@ import {
   DropdownValue,
   DropdownWithSearchablePopup,
   TriggerProps
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { JSX, useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "~community/auth/providers/AuthProvider";

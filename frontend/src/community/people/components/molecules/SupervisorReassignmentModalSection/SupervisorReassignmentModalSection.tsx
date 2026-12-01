@@ -1,4 +1,4 @@
-import { AvatarChip, CloseIcon, InputField } from "@rootcodelabs/skapp-ui";
+import { AvatarChip, CloseIcon, InputField } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, ReactNode, useState } from "react";
 
 import SearchableDropdown, {

@@ -1,4 +1,4 @@
-import { AvatarChip, DropdownOption } from "@rootcodelabs/skapp-ui";
+import { AvatarChip, DropdownOption } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import useGetImageUrl from "~community/common/hooks/useGetImageUrl";

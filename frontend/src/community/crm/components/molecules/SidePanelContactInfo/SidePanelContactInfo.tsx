@@ -2,7 +2,7 @@ import {
   BuildingIcon,
   EmailOutlineIcon,
   PhoneIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC } from "react";
 import { useShallow } from "zustand/react/shallow";
 

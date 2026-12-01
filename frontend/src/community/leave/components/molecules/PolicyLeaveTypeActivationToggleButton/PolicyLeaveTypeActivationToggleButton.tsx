@@ -3,7 +3,7 @@ import {
   SmallModal,
   TickIcon,
   Toggle
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
 import { FC, useState } from "react";

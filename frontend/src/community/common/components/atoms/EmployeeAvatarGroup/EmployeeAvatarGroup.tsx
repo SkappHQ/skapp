@@ -1,4 +1,4 @@
-import { AvatarGroup, AvatarSize } from "@rootcodelabs/skapp-ui";
+import { AvatarGroup, AvatarSize } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import useGetImageUrl from "~community/common/hooks/useGetImageUrl";

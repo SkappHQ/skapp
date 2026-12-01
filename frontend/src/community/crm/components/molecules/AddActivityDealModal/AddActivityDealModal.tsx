@@ -1,4 +1,4 @@
-import { CloseIcon, SmallModal } from "@rootcodelabs/skapp-ui";
+import { CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import { FC } from "react";
 

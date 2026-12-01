@@ -3,7 +3,7 @@ import {
   IconButton,
   InputField,
   TickIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, KeyboardEventHandler } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

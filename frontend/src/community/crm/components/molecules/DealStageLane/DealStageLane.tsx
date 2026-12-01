@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from "@dnd-kit/sortable";
-import { ButtonV2, PlusIcon } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, PlusIcon } from "@skapp/skapp-ui";
 import { FC, useCallback, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 

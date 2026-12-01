@@ -1,4 +1,4 @@
-import { BasicFilterStructure, Popper } from "@rootcodelabs/skapp-ui";
+import { BasicFilterStructure, Popper } from "@skapp/skapp-ui";
 import { JSX, MouseEvent, useState } from "react";
 
 import FilterIconButton from "~community/common/components/atoms/FilterIconButton/FilterIconButton";

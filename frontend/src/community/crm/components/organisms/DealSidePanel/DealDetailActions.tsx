@@ -5,7 +5,7 @@ import {
   KebabMenu,
   Popover,
   TickIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, useEffect, useState } from "react";
 
 import ROUTES from "~community/common/constants/routes";

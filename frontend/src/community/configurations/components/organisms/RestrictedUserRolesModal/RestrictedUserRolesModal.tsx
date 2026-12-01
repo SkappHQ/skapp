@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from "@mui/material";
-import { ButtonV2, Checkbox, SmallModal } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, Checkbox, SmallModal } from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

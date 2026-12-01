@@ -1,5 +1,5 @@
 import { Badge, Box, Skeleton, Stack } from "@mui/material";
-import { Breadcrumb, PageHeader } from "@rootcodelabs/skapp-ui";
+import { Breadcrumb, PageHeader } from "@skapp/skapp-ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";

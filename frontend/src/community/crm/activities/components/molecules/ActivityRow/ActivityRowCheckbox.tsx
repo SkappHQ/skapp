@@ -1,4 +1,4 @@
-import { CheckTask } from "@rootcodelabs/skapp-ui";
+import { CheckTask } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

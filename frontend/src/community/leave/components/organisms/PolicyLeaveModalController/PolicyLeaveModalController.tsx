@@ -1,4 +1,4 @@
-import { LargeModal, SmallModal } from "@rootcodelabs/skapp-ui";
+import { LargeModal, SmallModal } from "@skapp/skapp-ui";
 import { ReactNode, useMemo } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

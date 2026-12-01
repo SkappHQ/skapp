@@ -1,4 +1,4 @@
-import { ButtonV2Props } from "@rootcodelabs/skapp-ui";
+import { ButtonV2Props } from "@skapp/skapp-ui";
 import { ReactNode } from "react";
 
 import { CrmMeetingVenueDetails } from "~enterprise/crm/types/ScheduleMeetingTypes";

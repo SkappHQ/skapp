@@ -1,4 +1,4 @@
-import { ButtonV2, CloseIcon, InputField } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, CloseIcon, InputField } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, useState } from "react";
 
 import SearchableDropdown, {

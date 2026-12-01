@@ -1,4 +1,4 @@
-import { InfinityIcon, Card, KebabMenu } from "@rootcodelabs/skapp-ui";
+import { InfinityIcon, Card, KebabMenu } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

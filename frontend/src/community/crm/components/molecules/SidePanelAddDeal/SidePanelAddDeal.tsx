@@ -1,4 +1,4 @@
-import { SubTaskInput } from "@rootcodelabs/skapp-ui";
+import { SubTaskInput } from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import { FC, useState } from "react";
 

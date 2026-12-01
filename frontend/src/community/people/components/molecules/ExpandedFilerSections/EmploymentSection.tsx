@@ -1,4 +1,4 @@
-import { SelectableItemList } from "@rootcodelabs/skapp-ui";
+import { SelectableItemList } from "@skapp/skapp-ui";
 import { RefObject } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

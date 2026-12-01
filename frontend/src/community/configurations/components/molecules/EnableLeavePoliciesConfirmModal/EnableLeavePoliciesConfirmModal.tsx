@@ -2,7 +2,7 @@ import {
   CloseIcon,
   SmallModal,
   YellowWarningIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

@@ -1,5 +1,5 @@
 import { Tooltip } from "@mui/material";
-import { Toggle } from "@rootcodelabs/skapp-ui";
+import { Toggle } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { FC, useState } from "react";
 

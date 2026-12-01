@@ -1,4 +1,4 @@
-import { Popper } from "@rootcodelabs/skapp-ui";
+import { Popper } from "@skapp/skapp-ui";
 import { JSX } from "react";
 
 import { FilterButtonTypes } from "~community/common/types/CommonTypes";

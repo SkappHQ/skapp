@@ -1,6 +1,6 @@
 import { Stack, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 
 import { useAddManualTimeEntry } from "~community/attendance/api/AttendanceEmployeeApi";
 import { holidayDurationSelector } from "~community/attendance/constants/constants";

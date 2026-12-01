@@ -1,4 +1,4 @@
-import { IntegrationsIcon } from "@rootcodelabs/skapp-ui";
+import { IntegrationsIcon } from "@skapp/skapp-ui";
 
 import ROUTES from "~community/common/constants/routes";
 import {
