@@ -29,7 +29,8 @@ const FullScreenLoader = ({
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: theme.palette.background.default,
-        zIndex: zIndex
+        zIndex: zIndex,
+        "--color-primary-accent": "var(--color-blue-mid)"
       }}
       role="status"
       aria-live="polite"
