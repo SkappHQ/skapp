@@ -58,10 +58,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [hasCompletedInitialCheck, setHasCompletedInitialCheck] =
     useState<boolean>(false);
+  const [isThemeColorApplied, setIsThemeColorApplied] =
+    useState<boolean>(false);
   const router = useRouter();
 
   useLayoutEffect(() => {
     themeSelector(getDataFromLocalStorage(ORGANIZATION_THEME_COLOR_KEY));
+    setIsThemeColorApplied(true);
   }, []);
 
   const { accessToken, setAccessToken, clearAccessToken } = useCommonStore(
@@ -210,7 +213,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   if (!hasCompletedInitialCheck) {
-    return <FullScreenLoader />;
+    return <FullScreenLoader isSpinnerHidden={!isThemeColorApplied} />;
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
