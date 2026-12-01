@@ -7,9 +7,7 @@ import {
   CrmDealRecord,
   CrmIndustryRecord,
   CrmOwnerRecord,
-  CrmStageRecord,
-  CrmTaskRecord,
-  CrmTaskTypeRecord
+  CrmStageRecord
 } from "~community/crm/types/CrmCommonTypes";
 import {
   CrmModalTypes,
@@ -21,20 +19,16 @@ export interface CrmDataSliceTypes {
   contacts: CrmContactRecord;
   deals: CrmDealRecord;
   board: CrmBoardRecord;
-  tasks: CrmTaskRecord;
   owners: CrmOwnerRecord;
   stages: CrmStageRecord;
-  taskTypes: CrmTaskTypeRecord;
   industries: CrmIndustryRecord;
 
   setCompanies: (companies: CrmCompanyRecord) => void;
   setContacts: (contacts: CrmContactRecord) => void;
   setDeals: (deals: CrmDealRecord) => void;
   setBoardColumn: (board: CrmBoardRecord) => void;
-  setTasks: (tasks: CrmTaskRecord) => void;
   setOwners: (owners: CrmOwnerRecord) => void;
   setStages: (stages: CrmStageRecord) => void;
-  setTaskTypes: (taskTypes: CrmTaskTypeRecord) => void;
   setIndustries: (industries: CrmIndustryRecord) => void;
 }
 
@@ -42,15 +36,12 @@ export interface CrmUiSliceTypes {
   companyIds: number[];
   contactIds: number[];
   dealIds: number[];
-  taskIds: number[];
   stageIds: number[];
 
   isCompanyModalOpen: boolean;
   companyModalType: CrmModalTypes;
   isContactModalOpen: boolean;
   contactModalType: CrmModalTypes;
-  isTaskModalOpen: boolean;
-  taskModalType: CrmModalTypes;
   isRecordActivityModalOpen: boolean;
   recordActivityModalType: ActivityType;
   recordActivityPrefill: CrmActivityPrefill;
@@ -61,7 +52,6 @@ export interface CrmUiSliceTypes {
   selectedCompanyId: number | null;
   selectedContactId: number | null;
   selectedDealId: number | null;
-  selectedTaskId: number | null;
   selectedDealStageId: number | null;
   selectedCallId: number | null;
   selectedMeetingId: number | null;
@@ -78,15 +68,12 @@ export interface CrmUiSliceTypes {
   setCompanyIds: (companyIds: number[]) => void;
   setContactIds: (contactIds: number[]) => void;
   setDealIds: (dealIds: number[]) => void;
-  setTaskIds: (taskIds: number[]) => void;
   setStageIds: (stageIds: number[]) => void;
 
   setIsCompanyModalOpen: (isCompanyModalOpen: boolean) => void;
   setCompanyModalType: (companyModalType: CrmModalTypes) => void;
   setIsContactModalOpen: (isContactModalOpen: boolean) => void;
   setContactModalType: (contactModalType: CrmModalTypes) => void;
-  setIsTaskModalOpen: (isTaskModalOpen: boolean) => void;
-  setTaskModalType: (taskModalType: CrmModalTypes) => void;
   setIsRecordActivityModalOpen: (isRecordActivityModalOpen: boolean) => void;
   setRecordActivityModalType: (recordActivityModalType: ActivityType) => void;
   setRecordActivityPrefill: (recordActivityPrefill: CrmActivityPrefill) => void;
@@ -97,7 +84,6 @@ export interface CrmUiSliceTypes {
   setSelectedCompanyId: (selectedCompanyId: number | null) => void;
   setSelectedContactId: (selectedContactId: number | null) => void;
   setSelectedDealId: (selectedDealId: number | null) => void;
-  setSelectedTaskId: (selectedTaskId: number | null) => void;
   setSelectedDealStageId: (selectedDealStageId: number | null) => void;
   setSelectedCallId: (selectedCallId: number | null) => void;
   setSelectedMeetingId: (selectedMeetingId: number | null) => void;

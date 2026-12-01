@@ -7,7 +7,6 @@ import com.skapp.community.common.model.User;
 import com.skapp.community.common.type.Role;
 import com.skapp.community.crmplanner.constant.CrmConstants;
 import com.skapp.community.crmplanner.constant.CrmMessageConstant;
-import com.skapp.community.crmplanner.model.CrmCompany;
 import com.skapp.community.crmplanner.model.CrmContact;
 import com.skapp.community.crmplanner.model.CrmDeal;
 import com.skapp.community.crmplanner.type.CrmActivityTaskPriority;
@@ -236,18 +235,6 @@ public class CrmValidations {
 		}
 	}
 
-	public static void validateTaskTypeId(Long typeId) {
-		if (typeId == null) {
-			throw new ModuleException(CrmMessageConstant.CRM_ERROR_TASK_TYPE_ID_REQUIRED);
-		}
-	}
-
-	public static void validateTaskTargets(Long contactId, Long companyId, Long dealId) {
-		if (contactId == null && companyId == null && dealId == null) {
-			throw new ModuleException(CrmMessageConstant.CRM_ERROR_TASK_TARGET_REQUIRED);
-		}
-	}
-
 	public static void validateTaskDueAt(Instant dueAt) {
 		if (dueAt == null) {
 			throw new ModuleException(CrmMessageConstant.CRM_ERROR_TASK_DUE_DATE_REQUIRED);
@@ -284,33 +271,6 @@ public class CrmValidations {
 
 		if (normalizeIndustryName(name).length() > CrmConstants.INDUSTRY_NAME_MAX_LENGTH) {
 			throw new ModuleException(CrmMessageConstant.CRM_ERROR_INDUSTRY_NAME_TOO_LONG);
-		}
-	}
-
-	public static void validateContactBelongsToCompany(CrmContact contact, CrmCompany company) {
-		if (contact == null || company == null) {
-			return;
-		}
-		if (contact.getCompany() == null || !contact.getCompany().getId().equals(company.getId())) {
-			throw new ModuleException(CrmMessageConstant.CRM_ERROR_TASK_CONTACT_COMPANY_MISMATCH);
-		}
-	}
-
-	public static void validateDealBelongsToContact(CrmDeal deal, CrmContact contact) {
-		if (deal == null || contact == null) {
-			return;
-		}
-		if (!deal.getContact().getId().equals(contact.getId())) {
-			throw new ModuleException(CrmMessageConstant.CRM_ERROR_TASK_DEAL_CONTACT_MISMATCH);
-		}
-	}
-
-	public static void validateDealBelongsToCompany(CrmDeal deal, CrmCompany company) {
-		if (deal == null || company == null) {
-			return;
-		}
-		if (deal.getCompany() == null || !deal.getCompany().getId().equals(company.getId())) {
-			throw new ModuleException(CrmMessageConstant.CRM_ERROR_TASK_DEAL_COMPANY_MISMATCH);
 		}
 	}
 

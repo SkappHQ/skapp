@@ -4,9 +4,7 @@ import {
   CrmOwnerEntity,
   CrmOwnerRecord,
   CrmStageEntity,
-  CrmStageRecord,
-  CrmTaskTypeEntity,
-  CrmTaskTypeRecord
+  CrmStageRecord
 } from "~community/crm/types/CrmCommonTypes";
 
 const isEmptyValue = (value?: string | number) =>
@@ -101,18 +99,6 @@ export const getBoardStageIds = (stages: CrmStageRecord): number[] =>
   getOrderedStages(stages)
     .map((stage) => stage.id)
     .filter((id): id is number => id != null);
-
-export const toTaskTypesRecord = (
-  taskTypes: CrmTaskTypeEntity[]
-): CrmTaskTypeRecord => {
-  const taskTypeRecord: CrmTaskTypeRecord = {};
-  for (const taskType of taskTypes) {
-    if (taskType.id != null) {
-      taskTypeRecord[taskType.id] = taskType;
-    }
-  }
-  return taskTypeRecord;
-};
 
 export const toIndustriesRecord = (
   industries: CrmIndustryEntity[]

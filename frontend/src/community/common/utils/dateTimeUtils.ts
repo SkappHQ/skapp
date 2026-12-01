@@ -222,6 +222,12 @@ export const nowInZone = (zone: string | undefined): DateTime => {
   return zoned.isValid ? zoned : DateTime.local();
 };
 
+export const isOverdue = (dueAt: string, zone?: string): boolean =>
+  instantInZone(dueAt, zone).startOf("day") < nowInZone(zone).startOf("day");
+
+export const isDueToday = (dueAt: string, zone?: string): boolean =>
+  instantInZone(dueAt, zone).hasSame(nowInZone(zone), "day");
+
 export const currentDateIn = (zone: string | undefined): string =>
   nowInZone(zone).toFormat(DATE_FORMAT);
 

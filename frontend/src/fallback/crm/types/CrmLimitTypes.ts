@@ -3,7 +3,6 @@ export enum CrmLimitResource {
   COMPANIES = "companies",
   DEALS = "deals",
   DEAL_STAGES = "dealStages",
-  TASKS = "tasks",
   ACTIVITIES = "activities"
 }
 

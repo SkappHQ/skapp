@@ -10,14 +10,11 @@ import {
   CrmDealFilterRequest,
   CrmDealsByStagesRequest,
   CrmIndustryFilterRequest,
-  CrmOwnerLookupFilterRequest,
-  CrmRelatedTasksFilter,
-  CrmTaskFilterRequest
+  CrmOwnerLookupFilterRequest
 } from "~community/crm/types/CrmTypes";
 
 const CRM_COMPANIES = "crm-companies";
 const CRM_CONTACTS = "crm-contacts";
-const CRM_TASKS = "crm-tasks";
 const CRM_INDUSTRIES = "crm-industries";
 const CRM_ACTIVITIES = "crm-activities";
 
@@ -32,21 +29,6 @@ export const crmContactQueryKeys = {
     CRM_CONTACTS,
     "owner-lookup",
     params
-  ]
-};
-
-export const crmTaskQueryKeys = {
-  LIST: (params: CrmTaskFilterRequest) => [CRM_TASKS, "list", params],
-  COMPLETED_LIST: (params: CrmTaskFilterRequest) => [
-    CRM_TASKS,
-    "completed-list",
-    params
-  ],
-  TASK_BY_ID: (id: number) => ["crm-task-by-id-v2", id],
-  RELATED_TASKS: (id: number, filter: CrmRelatedTasksFilter) => [
-    "crm-related-tasks-v2",
-    id,
-    filter
   ]
 };
 

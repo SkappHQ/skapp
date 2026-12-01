@@ -472,6 +472,15 @@ describe("getDayDifference", () => {
 });
 
 describe("formatRelativeDateTime", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(DateTime.now().set({ day: 15, hour: 12 }).toJSDate());
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   const mockTranslate: TranslatorFunctionType = (
     suffixes,
     interpolationValues

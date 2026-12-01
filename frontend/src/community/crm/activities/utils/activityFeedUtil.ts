@@ -10,6 +10,8 @@ import {
   calendarDayStartMillis,
   formatDateTimeWithOrdinalIndicatorWithoutYear,
   instantInZone,
+  isDueToday,
+  isOverdue,
   nowInZone,
   parseInstant
 } from "~community/common/utils/dateTimeUtils";
@@ -26,7 +28,6 @@ import {
   ActivityTaskResponse,
   ActivityType
 } from "~community/crm/activities/types/activityTypes";
-import { isDueToday, isOverdue } from "~community/crm/utils/taskValidations";
 
 export const getActivityRowKey = (row: ActivityRow): string =>
   `${row.type}-${row.id}`;

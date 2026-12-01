@@ -11,8 +11,6 @@ import com.skapp.community.crmplanner.model.CrmActivityTask;
 import com.skapp.community.crmplanner.model.CrmContact;
 import com.skapp.community.crmplanner.model.CrmDeal;
 import com.skapp.community.crmplanner.model.CrmDealStage;
-import com.skapp.community.crmplanner.model.CrmTask;
-import com.skapp.community.crmplanner.model.CrmTaskType;
 import com.skapp.community.crmplanner.payload.request.CrmContactCreateRequestDto;
 import com.skapp.community.crmplanner.payload.request.CrmContactEditRequestDto;
 import com.skapp.community.crmplanner.repository.CrmActivityTaskDao;
@@ -20,12 +18,9 @@ import com.skapp.community.crmplanner.repository.CrmCompanyDao;
 import com.skapp.community.crmplanner.repository.CrmContactDao;
 import com.skapp.community.crmplanner.repository.CrmDealDao;
 import com.skapp.community.crmplanner.repository.CrmDealStageDao;
-import com.skapp.community.crmplanner.repository.CrmTaskDao;
-import com.skapp.community.crmplanner.repository.CrmTaskTypeDao;
 import com.skapp.community.crmplanner.type.CrmActivityTaskPriority;
 import com.skapp.community.crmplanner.type.CrmDealPriority;
 import com.skapp.community.crmplanner.type.CrmDealStageType;
-import com.skapp.community.crmplanner.type.CrmTaskPriority;
 import com.skapp.community.common.type.Role;
 import com.skapp.community.peopleplanner.repository.EmployeeDao;
 import com.skapp.community.peopleplanner.repository.EmployeeRoleDao;
@@ -100,11 +95,7 @@ class CrmContactControllerIntegrationTest {
 
 	private final CrmDealStageDao crmDealStageDao;
 
-	private final CrmTaskDao crmTaskDao;
-
 	private final CrmActivityTaskDao crmActivityTaskDao;
-
-	private final CrmTaskTypeDao crmTaskTypeDao;
 
 	private final EmployeeDao employeeDao;
 
@@ -197,38 +188,6 @@ class CrmContactControllerIntegrationTest {
 		deal.setAmount(amount);
 		deal.setOrderIndex("a0");
 		return crmDealDao.save(deal);
-	}
-
-	private CrmTask savedTask(Long contactId, boolean completed, Instant dueAt) {
-		CrmTaskType type = new CrmTaskType();
-		type.setName("Call");
-		crmTaskTypeDao.save(type);
-
-		CrmTask task = new CrmTask();
-		task.setName("Test Task");
-		task.setType(type);
-		task.setPriority(CrmTaskPriority.MEDIUM);
-		task.setIsCompleted(completed);
-		task.setDueAt(dueAt);
-		task.setContact(crmContactDao.getReferenceById(contactId));
-		task.setOwner(employeeDao.getReferenceById(1L));
-		return crmTaskDao.save(task);
-	}
-
-	private CrmTask savedDealTask(Long dealId, boolean completed, Instant dueAt) {
-		CrmTaskType type = new CrmTaskType();
-		type.setName("Call");
-		crmTaskTypeDao.save(type);
-
-		CrmTask task = new CrmTask();
-		task.setName("Deal Task");
-		task.setType(type);
-		task.setPriority(CrmTaskPriority.MEDIUM);
-		task.setIsCompleted(completed);
-		task.setDueAt(dueAt);
-		task.setDeal(crmDealDao.getReferenceById(dealId));
-		task.setOwner(employeeDao.getReferenceById(1L));
-		return crmTaskDao.save(task);
 	}
 
 	private CrmActivityTask savedActivityTask(Long contactId, boolean completed, Instant dueAt) {
@@ -739,28 +698,23 @@ class CrmContactControllerIntegrationTest {
 	}
 
 	@Test
-	@DisplayName("Edit contact companyId - Cascades to linked deal and task, and clears on unlink")
-	void editContact_CompanyId_CascadesToDealAndTask() throws Exception {
+	@DisplayName("Edit contact companyId - Cascades to linked deal, and clears on unlink")
+	void editContact_CompanyId_CascadesToDeal() throws Exception {
 		Long companyAId = savedCompany("Company A").getId();
 		Long companyBId = savedCompany("Company B").getId();
 		Long contactId = savedContact(companyAId, "cascade@example.com").getId();
 
 		CrmDeal deal = savedDeal(contactId, companyAId, savedStage(CrmDealStageType.OPEN), "1000");
-		CrmTask task = savedTask(contactId, false, Instant.now().plus(3, ChronoUnit.DAYS));
-		task.setCompany(crmCompanyDao.getReferenceById(companyAId));
-		crmTaskDao.save(task);
 
 		performPatchRawRequest(contactId, "{\"companyId\": " + companyBId + "}").andDo(print())
 			.andExpect(status().isOk())
 			.andExpect(jsonPath(STATUS_PATH).value(STATUS_SUCCESSFUL));
 
 		assertEquals(companyBId, crmDealDao.findById(deal.getId()).orElseThrow().getCompany().getId());
-		assertEquals(companyBId, crmTaskDao.findById(task.getId()).orElseThrow().getCompany().getId());
 
 		performPatchRawRequest(contactId, "{\"isCompanyRemoved\": true}").andDo(print()).andExpect(status().isOk());
 
 		assertNull(crmDealDao.findById(deal.getId()).orElseThrow().getCompany());
-		assertNull(crmTaskDao.findById(task.getId()).orElseThrow().getCompany());
 	}
 
 	@Test
