@@ -7,13 +7,11 @@ import { useTranslator } from "~community/common/hooks/useTranslator";
 interface Props {
   fullPage?: boolean;
   zIndex?: number;
-  isSpinnerHidden?: boolean;
 }
 
 const FullScreenLoader = ({
   fullPage = true,
-  zIndex = ZIndexEnums.MAX,
-  isSpinnerHidden
+  zIndex = ZIndexEnums.MAX
 }: Props) => {
   const theme = useTheme();
   const translateAria = useTranslator(
@@ -37,7 +35,7 @@ const FullScreenLoader = ({
       aria-live="polite"
       aria-label={translateAria(["loading"])}
     >
-      {!isSpinnerHidden && <Spinner size={40} />}
+      <Spinner size={40} />
     </Box>
   );
 };
