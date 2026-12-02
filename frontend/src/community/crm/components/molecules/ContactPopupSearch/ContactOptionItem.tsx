@@ -1,4 +1,4 @@
-import { DropdownOption } from "@rootcodelabs/skapp-ui";
+import { DropdownOption } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { CrmContactEntity } from "~community/crm/types/CrmCommonTypes";

@@ -1,4 +1,4 @@
-import { Dropdown } from "@rootcodelabs/skapp-ui";
+import { Dropdown } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { BUSINESS_UNIT_TRANSFER_UNASSIGN_VALUE } from "~community/common/constants/commonConstants";

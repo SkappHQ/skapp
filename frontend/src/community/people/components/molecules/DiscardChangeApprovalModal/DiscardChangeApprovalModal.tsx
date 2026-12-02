@@ -1,5 +1,5 @@
 import { Box, Divider, type Theme, Typography, useTheme } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { Dispatch, SetStateAction, useEffect } from "react";
 

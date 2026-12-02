@@ -1,4 +1,4 @@
-import { Dropdown } from "@rootcodelabs/skapp-ui";
+import { Dropdown } from "@skapp/skapp-ui";
 import { FC, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

@@ -1,4 +1,4 @@
-import { FilterIcon, IconButton } from "@rootcodelabs/skapp-ui";
+import { FilterIcon, IconButton } from "@skapp/skapp-ui";
 import { ComponentProps, FC } from "react";
 
 type IconButtonProps = ComponentProps<typeof IconButton>;

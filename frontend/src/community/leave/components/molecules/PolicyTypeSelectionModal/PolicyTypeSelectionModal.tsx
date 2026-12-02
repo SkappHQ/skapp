@@ -1,4 +1,4 @@
-import { CalendarIcon, LargeModal, RefreshIcon } from "@rootcodelabs/skapp-ui";
+import { CalendarIcon, LargeModal, RefreshIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

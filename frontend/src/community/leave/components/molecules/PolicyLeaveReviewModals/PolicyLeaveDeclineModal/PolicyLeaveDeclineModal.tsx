@@ -1,4 +1,4 @@
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { FC, useState } from "react";
 
 import CloseIcon from "~community/common/assets/Icons/CloseIcon";

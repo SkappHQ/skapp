@@ -2,7 +2,7 @@ import {
   BasicFilterStructure,
   DateRangePicker,
   SelectableItemList
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { useShallow } from "zustand/react/shallow";

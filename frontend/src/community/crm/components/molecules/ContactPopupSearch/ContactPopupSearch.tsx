@@ -3,7 +3,7 @@ import {
   DropdownValue,
   DropdownWithSearchablePopup,
   TriggerProps
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, useMemo } from "react";
 
 import {

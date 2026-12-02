@@ -1,4 +1,4 @@
-import { BaseRowData } from "@rootcodelabs/skapp-ui";
+import { BaseRowData } from "@skapp/skapp-ui";
 import { ReactNode } from "react";
 
 import { SortOrderTypes } from "~community/common/types/CommonTypes";

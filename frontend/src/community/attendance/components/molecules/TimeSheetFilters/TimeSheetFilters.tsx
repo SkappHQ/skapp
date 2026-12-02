@@ -1,6 +1,6 @@
 import { Box, Stack, type SxProps, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 

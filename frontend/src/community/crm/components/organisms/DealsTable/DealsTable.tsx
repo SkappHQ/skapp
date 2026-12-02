@@ -5,7 +5,7 @@ import {
   ListTable,
   ProjectTableSkeletonLoader,
   SortConfig
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, useCallback, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 

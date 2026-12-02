@@ -1,4 +1,4 @@
-import { DropdownArrowIcon, TriggerProps } from "@rootcodelabs/skapp-ui";
+import { DropdownArrowIcon, TriggerProps } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 interface Props {

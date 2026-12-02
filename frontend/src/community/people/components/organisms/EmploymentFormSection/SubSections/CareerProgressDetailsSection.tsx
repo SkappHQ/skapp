@@ -1,5 +1,5 @@
 import { Grid2 as Grid } from "@mui/material";
-import { ButtonV2, Checkbox } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, Checkbox } from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import { DateTime } from "luxon";
 

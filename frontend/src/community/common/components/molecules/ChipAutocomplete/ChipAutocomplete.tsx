@@ -1,4 +1,4 @@
-import { Chip, Popper, PopperPosition } from "@rootcodelabs/skapp-ui";
+import { Chip, Popper, PopperPosition } from "@skapp/skapp-ui";
 import {
   ChangeEvent,
   FC,

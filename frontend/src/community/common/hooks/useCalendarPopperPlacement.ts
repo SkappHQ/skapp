@@ -1,4 +1,4 @@
-import { type PopperProps } from "@rootcodelabs/skapp-ui";
+import { type PopperProps } from "@skapp/skapp-ui";
 import {
   RefObject,
   useCallback,

@@ -1,4 +1,4 @@
-import { LargeModal, SmallModal } from "@rootcodelabs/skapp-ui";
+import { LargeModal, SmallModal } from "@skapp/skapp-ui";
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

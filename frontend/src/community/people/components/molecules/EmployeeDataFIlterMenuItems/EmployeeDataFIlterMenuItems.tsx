@@ -2,7 +2,7 @@ import {
   AdvancedFilterStructure,
   SelectableList,
   SelectedFiltersDisplay
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { JSX, useCallback, useMemo, useRef, useState } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { ArrowRightIcon, ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
 import { JSX } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

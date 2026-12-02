@@ -1,4 +1,4 @@
-import { ButtonV2, EmptyDataView, SearchIcon } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, EmptyDataView, SearchIcon } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, useEffect, useState } from "react";
 
 import Pagination from "~community/common/components/atoms/Pagination/Pagination";

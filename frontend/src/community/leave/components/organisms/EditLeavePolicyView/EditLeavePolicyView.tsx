@@ -6,7 +6,7 @@ import {
   IconButton,
   InputField,
   SaveIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { AxiosError } from "axios";
 import { FormikProps, useFormik } from "formik";
 import { ChangeEvent, FC, useEffect, useRef } from "react";

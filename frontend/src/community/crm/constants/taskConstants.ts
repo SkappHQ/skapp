@@ -6,7 +6,7 @@ import {
   MediumPriorityIcon,
   MeetingFilledIcon,
   PhoneFilledIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { ComponentType, FC, SVGProps } from "react";
 
 import { CrmPriorityEnum } from "~community/crm/enums/common";

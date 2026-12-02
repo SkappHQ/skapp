@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { useEffect, useState } from "react";
 
 import SwitchRow from "~community/common/components/atoms/SwitchRow/SwitchRow";

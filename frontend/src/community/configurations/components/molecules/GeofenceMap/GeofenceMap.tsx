@@ -1,4 +1,4 @@
-import { IconButton, PlusIcon } from "@rootcodelabs/skapp-ui";
+import { IconButton, PlusIcon } from "@skapp/skapp-ui";
 import { FormikProps } from "formik";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

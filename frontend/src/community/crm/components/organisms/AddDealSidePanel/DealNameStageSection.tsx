@@ -1,4 +1,4 @@
-import { Dropdown, InputField } from "@rootcodelabs/skapp-ui";
+import { Dropdown, InputField } from "@skapp/skapp-ui";
 import { FormikProps } from "formik";
 import { FC, useEffect, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";

@@ -1,7 +1,4 @@
-import {
-  BasicFilterStructure,
-  SelectableItemList
-} from "@rootcodelabs/skapp-ui";
+import { BasicFilterStructure, SelectableItemList } from "@skapp/skapp-ui";
 import { FC, useState } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

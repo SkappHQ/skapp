@@ -3,7 +3,7 @@ import {
   DropdownValue,
   DropdownWithSearchablePopup,
   TriggerProps
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, useMemo, useState } from "react";
 
 import useDebounce from "~community/common/hooks/useDebounce";

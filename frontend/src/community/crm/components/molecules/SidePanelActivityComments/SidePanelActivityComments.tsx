@@ -1,4 +1,4 @@
-import { ButtonV2, TextArea } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, TextArea } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

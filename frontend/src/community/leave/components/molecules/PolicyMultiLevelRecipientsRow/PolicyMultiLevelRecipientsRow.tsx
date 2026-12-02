@@ -1,4 +1,4 @@
-import { AvatarChip } from "@rootcodelabs/skapp-ui";
+import { AvatarChip } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

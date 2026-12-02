@@ -1,4 +1,4 @@
-import { ArrowRightIcon, LargeModal } from "@rootcodelabs/skapp-ui";
+import { ArrowRightIcon, LargeModal } from "@skapp/skapp-ui";
 import Image from "next/image";
 import React from "react";
 

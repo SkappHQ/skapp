@@ -1,4 +1,4 @@
-import { Dropdown, InputField } from "@rootcodelabs/skapp-ui";
+import { Dropdown, InputField } from "@skapp/skapp-ui";
 import { FormikErrors, FormikTouched } from "formik";
 import { DateTime } from "luxon";
 import { ChangeEvent, FC, useState } from "react";

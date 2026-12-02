@@ -1,6 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { FC, useEffect } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

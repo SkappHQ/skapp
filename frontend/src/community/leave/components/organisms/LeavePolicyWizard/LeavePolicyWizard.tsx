@@ -4,7 +4,7 @@ import {
   ButtonV2,
   CloseIcon,
   IconButton
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { AxiosError } from "axios";
 import { FormikProps, useFormik } from "formik";
 import { useRouter } from "next/router";

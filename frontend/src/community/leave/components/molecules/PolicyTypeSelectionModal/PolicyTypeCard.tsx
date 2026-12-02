@@ -1,4 +1,4 @@
-import { Card } from "@rootcodelabs/skapp-ui";
+import { Card } from "@skapp/skapp-ui";
 import { FC, KeyboardEvent, ReactNode } from "react";
 
 interface Props {

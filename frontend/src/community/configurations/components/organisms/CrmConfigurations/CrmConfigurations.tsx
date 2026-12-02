@@ -1,4 +1,4 @@
-import { Dropdown, InfoIcon } from "@rootcodelabs/skapp-ui";
+import { Dropdown, InfoIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { appModes } from "~community/common/constants/configs";

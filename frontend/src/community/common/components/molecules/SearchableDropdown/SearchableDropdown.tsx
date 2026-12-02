@@ -1,4 +1,4 @@
-import { InputField, Popper, SearchIcon } from "@rootcodelabs/skapp-ui";
+import { InputField, Popper, SearchIcon } from "@skapp/skapp-ui";
 import React, {
   ChangeEvent,
   FC,

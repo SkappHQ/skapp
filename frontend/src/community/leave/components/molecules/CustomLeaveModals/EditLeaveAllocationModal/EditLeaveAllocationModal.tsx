@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import React, { Dispatch, SetStateAction, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";

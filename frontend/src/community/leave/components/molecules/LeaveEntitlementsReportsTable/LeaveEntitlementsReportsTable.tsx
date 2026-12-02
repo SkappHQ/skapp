@@ -6,7 +6,7 @@ import {
   Theme,
   useTheme
 } from "@mui/material";
-import { ButtonV2, SelectableItemList } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, SelectableItemList } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

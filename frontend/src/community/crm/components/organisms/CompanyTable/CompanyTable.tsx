@@ -1,8 +1,4 @@
-import {
-  Label,
-  ProjectTableSkeletonLoader,
-  SearchIcon
-} from "@rootcodelabs/skapp-ui";
+import { Label, ProjectTableSkeletonLoader, SearchIcon } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

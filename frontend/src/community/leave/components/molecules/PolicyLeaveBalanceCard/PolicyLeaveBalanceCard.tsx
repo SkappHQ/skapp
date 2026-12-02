@@ -1,4 +1,4 @@
-import { InfinityIcon } from "@rootcodelabs/skapp-ui";
+import { InfinityIcon } from "@skapp/skapp-ui";
 import { useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

@@ -1,7 +1,4 @@
-import {
-  BasicFilterStructure,
-  SelectableItemList
-} from "@rootcodelabs/skapp-ui";
+import { BasicFilterStructure, SelectableItemList } from "@skapp/skapp-ui";
 import { JSX, useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

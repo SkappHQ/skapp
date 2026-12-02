@@ -1,6 +1,6 @@
 import { Box, Stack, SxProps } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { Chip } from "@rootcodelabs/skapp-ui";
+import { Chip } from "@skapp/skapp-ui";
 import { JSX, MouseEvent, useCallback, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

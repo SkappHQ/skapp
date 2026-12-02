@@ -1,5 +1,5 @@
 import { Box, Stack, Typography, useTheme } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useRecordAttendance } from "~community/attendance/hooks/useRecordAttendance";

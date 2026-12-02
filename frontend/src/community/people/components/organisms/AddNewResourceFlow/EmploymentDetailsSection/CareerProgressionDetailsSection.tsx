@@ -4,7 +4,7 @@ import {
   type SelectChangeEvent,
   Stack
 } from "@mui/material";
-import { ButtonV2, Checkbox } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, Checkbox } from "@skapp/skapp-ui";
 import { rejects } from "assert";
 import { useFormik } from "formik";
 import { DateTime } from "luxon";

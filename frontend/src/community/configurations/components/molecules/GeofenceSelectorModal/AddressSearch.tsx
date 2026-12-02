@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { InputField } from "@rootcodelabs/skapp-ui";
+import { InputField } from "@skapp/skapp-ui";
 import { useMap } from "@vis.gl/react-google-maps";
 import { useCallback, useState } from "react";
 

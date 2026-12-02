@@ -1,4 +1,4 @@
-import { TriggerProps } from "@rootcodelabs/skapp-ui";
+import { TriggerProps } from "@skapp/skapp-ui";
 import { FC, RefObject } from "react";
 
 export interface ContactTriggerContentProps {
