@@ -3,7 +3,7 @@ import {
   EmployeeTypes,
   ManagerTypes
 } from "~community/common/types/AuthTypes";
-import { SettingsTabIds } from "~community/settings/enums/settingsTabEnums";
+import { SettingsTabIds } from "~community/settings/enums/SettingsTabEnums";
 import { SettingsTab } from "~community/settings/types/SettingsTabTypes";
 
 import AccountSettings from "../components/organisms/AccountSettings/AccountSettings";

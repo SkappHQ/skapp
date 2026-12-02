@@ -16,7 +16,7 @@ import {
   ManagerTypes
 } from "~community/common/types/AuthTypes";
 import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
-import { SettingsTabIds } from "~community/settings/enums/settingsTabEnums";
+import { SettingsTabIds } from "~community/settings/enums/SettingsTabEnums";
 import { getSettingsTabs } from "~community/settings/utils/settingsTabsUtil";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import { getTenantId } from "~enterprise/common/utils/tenantUtil";
@@ -70,7 +70,9 @@ const Settings: NextPage = () => {
     });
   }, [allTabs, user?.roles, isIntegrationsTabVisible]);
 
-  const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id);
+  const [activeTab, setActiveTab] = useState<string | undefined>(
+    visibleTabs[0]?.id
+  );
 
   useEffect(() => {
     if (!router.isReady || isIntegrationsTabLoading) return;

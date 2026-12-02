@@ -1,13 +1,13 @@
-import { ReactNode } from "react";
-
 import {
   AdminTypes,
   EmployeeTypes,
   ManagerTypes
 } from "~community/common/types/AuthTypes";
+import { SettingsTabIds } from "~community/settings/enums/SettingsTabEnums";
+import { SettingsTabIds } from "~community/settings/enums/SettingsTabEnums";
 
 export interface SettingsTab {
-  id: string;
+  id: SettingsTabIds;
   label: string;
   requiredRoles: (AdminTypes | ManagerTypes | EmployeeTypes)[];
   component: ReactNode;
