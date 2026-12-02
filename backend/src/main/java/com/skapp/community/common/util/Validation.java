@@ -13,6 +13,7 @@ import javax.naming.directory.Attributes;
 import javax.naming.directory.InitialDirContext;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -103,7 +104,15 @@ public class Validation {
 		}
 	}
 
-	public static boolean ssoTypeMatches(String domainName) {
+	public static boolean ssoTypeMatches(List<String> mxProviderLabels) {
+		return mxProviderLabels.contains(LoginMethod.GOOGLE.name().toLowerCase());
+	}
+
+	public static boolean isMicrosoftDomain(List<String> mxProviderLabels) {
+		return !Collections.disjoint(mxProviderLabels, ValidationConstant.MICROSOFT_MAIL_PROVIDERS);
+	}
+
+	public static List<String> getMxProviderLabels(String domainName) {
 		ArrayList<String> dnsArr = new ArrayList<>();
 		try {
 			InitialDirContext iDirC = new InitialDirContext();
@@ -130,9 +139,9 @@ public class Validation {
 			}
 		}
 		catch (NamingException e) {
-			return false;
+			return List.of();
 		}
-		return dnsArr.contains(LoginMethod.GOOGLE.name().toLowerCase());
+		return dnsArr;
 	}
 
 }

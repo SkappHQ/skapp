@@ -43,4 +43,6 @@ public class ValidationConstant {
 			Pattern.compile("[A-Z]"), Pattern.compile("[0-9]"),
 			Pattern.compile("[!@#$%^&*(),.?\":{}|<>~'`\\-_=+\\\\\\[\\];]"));
 
+	public static final List<String> MICROSOFT_MAIL_PROVIDERS = List.of("outlook", "mx", "office365");
+
 }

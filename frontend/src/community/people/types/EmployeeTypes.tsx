@@ -459,6 +459,7 @@ export interface EmployeeDataExists {
   isIdentificationNoExists: boolean;
   isWorkEmailExists: boolean;
   isGoogleDomain: boolean;
+  isMicrosoftDomain: boolean;
   isGuestUser: boolean;
 }
 

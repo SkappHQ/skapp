@@ -1554,7 +1554,9 @@ public class PeopleServiceImpl implements PeopleService {
 			.map(u -> u.getEmployee() != null && u.getEmployee().getAccountStatus() == AccountStatus.TERMINATED)
 			.orElse(false));
 		String userDomain = workEmailCheck.substring(workEmailCheck.indexOf("@") + 1);
-		employeeDataValidationResponseDto.setIsGoogleDomain(Validation.ssoTypeMatches(userDomain));
+		List<String> mxProviderLabels = Validation.getMxProviderLabels(userDomain);
+		employeeDataValidationResponseDto.setIsGoogleDomain(Validation.ssoTypeMatches(mxProviderLabels));
+		employeeDataValidationResponseDto.setIsMicrosoftDomain(Validation.isMicrosoftDomain(mxProviderLabels));
 
 		if (!newEmployees.isEmpty()) {
 			employeeDataValidationResponseDto.setIsIdentificationNoExists(true);
