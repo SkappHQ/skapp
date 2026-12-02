@@ -7,7 +7,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "~community/auth/providers/AuthProvider";
 import ContentLayout from "~community/common/components/templates/ContentLayout/ContentLayout";
 import { appModes } from "~community/common/constants/configs";
-import { GlobalLoginMethod } from "~community/common/enums/CommonEnums";
+import {
+  GlobalLoginMethod,
+  SettingsTabIds
+} from "~community/common/enums/CommonEnums";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import {
@@ -16,7 +19,6 @@ import {
   ManagerTypes
 } from "~community/common/types/AuthTypes";
 import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
-import { SettingsTabIds } from "~community/settings/enums/SettingsTabEnums";
 import { getSettingsTabs } from "~community/settings/utils/settingsTabsUtil";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import { getTenantId } from "~enterprise/common/utils/tenantUtil";

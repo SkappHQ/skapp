@@ -1,9 +1,9 @@
+import { SettingsTabIds } from "~community/common/enums/CommonEnums";
 import {
   AdminTypes,
   EmployeeTypes,
   ManagerTypes
 } from "~community/common/types/AuthTypes";
-import { SettingsTabIds } from "~community/settings/enums/SettingsTabEnums";
 import { SettingsTab } from "~community/settings/types/SettingsTabTypes";
 
 import AccountSettings from "../components/organisms/AccountSettings/AccountSettings";
