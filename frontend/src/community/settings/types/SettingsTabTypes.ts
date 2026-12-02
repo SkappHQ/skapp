@@ -13,3 +13,8 @@ export interface SettingsTab {
   component: ReactNode;
   position?: number;
 }
+
+export interface IntegrationsTabVisibility {
+  isIntegrationsTabVisible: boolean;
+  isLoading: boolean;
+}
