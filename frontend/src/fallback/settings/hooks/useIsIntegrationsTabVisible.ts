@@ -1,3 +1,3 @@
-export const useIsIntegrationsTabVisible = (): boolean => {
-  return false;
+export const useIsIntegrationsTabVisible = () => {
+  return { isIntegrationsTabVisible: false, isLoading: false };
 };

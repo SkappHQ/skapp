@@ -3,7 +3,6 @@ import { Tabs } from "@skapp/skapp-ui";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useState } from "react";
-import { useShallow } from "zustand/react/shallow";
 
 import { useAuth } from "~community/auth/providers/AuthProvider";
 import ContentLayout from "~community/common/components/templates/ContentLayout/ContentLayout";
@@ -17,9 +16,11 @@ import {
   ManagerTypes
 } from "~community/common/types/AuthTypes";
 import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
+import { SettingsTabIds } from "~community/settings/enums/settingsTabEnums";
 import { getSettingsTabs } from "~community/settings/utils/settingsTabsUtil";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
-import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
+import { getTenantId } from "~enterprise/common/utils/tenantUtil";
+import { useGetGlobalLoginMethod } from "~enterprise/people/api/GlobalLoginMethodApi";
 import { useIsIntegrationsTabVisible } from "~enterprise/settings/hooks/useIsIntegrationsTabVisible";
 import { getEnterpriseSettingsTabs } from "~enterprise/settings/utils/settingsTabsUtil";
 
@@ -30,12 +31,12 @@ const Settings: NextPage = () => {
   const environment = useGetEnvironment();
   const isEnterprise = environment === appModes.ENTERPRISE;
   const { isEmployee } = useSessionData();
-  const isIntegrationsTabVisible = useIsIntegrationsTabVisible();
+  const { isIntegrationsTabVisible, isLoading: isIntegrationsTabLoading } =
+    useIsIntegrationsTabVisible();
 
-  const { globalLoginMethod } = useCommonEnterpriseStore(
-    useShallow((state) => ({
-      globalLoginMethod: state.globalLoginMethod
-    }))
+  const { data: globalLoginMethod } = useGetGlobalLoginMethod(
+    isEnterprise,
+    getTenantId()
   );
 
   const shouldShowIntegrationsTitle =
@@ -58,7 +59,7 @@ const Settings: NextPage = () => {
   const visibleTabs = useMemo(() => {
     const userRoles = user?.roles || [];
     return allTabs.filter((tab) => {
-      if (tab.id === "integrations" && !isIntegrationsTabVisible) {
+      if (tab.id === SettingsTabIds.INTEGRATIONS && !isIntegrationsTabVisible) {
         return false;
       }
       return userRoles.some((role) =>
@@ -72,7 +73,7 @@ const Settings: NextPage = () => {
   const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id);
 
   useEffect(() => {
-    if (!router.isReady) return;
+    if (!router.isReady || isIntegrationsTabLoading) return;
     const tabParam = router.query.tab as string | undefined;
     if (!tabParam) return;
     if (visibleTabs.some((tab) => tab.id === tabParam)) {
@@ -80,7 +81,7 @@ const Settings: NextPage = () => {
     } else if (visibleTabs[0]) {
       replaceTabQueryParam(router.asPath, visibleTabs[0].id);
     }
-  }, [router.isReady]);
+  }, [router.isReady, isIntegrationsTabLoading]);
 
   const currentTab =
     visibleTabs.find((tab) => tab.id === activeTab) ?? visibleTabs[0];

@@ -3,6 +3,7 @@ import {
   EmployeeTypes,
   ManagerTypes
 } from "~community/common/types/AuthTypes";
+import { SettingsTabIds } from "~community/settings/enums/settingsTabEnums";
 import { SettingsTab } from "~community/settings/types/SettingsTabTypes";
 
 import AccountSettings from "../components/organisms/AccountSettings/AccountSettings";
@@ -13,7 +14,7 @@ export const getSettingsTabs = (
 ): SettingsTab[] => {
   return [
     {
-      id: "account",
+      id: SettingsTabIds.ACCOUNT,
       label: translateText(["tabs", "account"]),
       requiredRoles: [
         AdminTypes.SUPER_ADMIN,
@@ -31,7 +32,7 @@ export const getSettingsTabs = (
       position: 1
     },
     {
-      id: "organization",
+      id: SettingsTabIds.ORGANIZATION,
       label: translateText(["tabs", "organization"]),
       requiredRoles: [AdminTypes.SUPER_ADMIN],
       component: <OrganizationSettings />,
