@@ -166,6 +166,10 @@ const AddNewResourceModal = () => {
         setFieldError("email", translateText(["workEmailGoogle"]));
         return false;
       }
+      if (globalLogin == "MICROSOFT" && !updatedData?.isMicrosoftDomain) {
+        setFieldError("email", translateText(["workEmailMicrosoft"]));
+        return false;
+      }
     }
     return true;
   };

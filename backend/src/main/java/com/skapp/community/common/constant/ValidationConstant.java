@@ -19,6 +19,8 @@ public class ValidationConstant {
 	 * a-f and numbers 0-9 with length 6 to 8
 	 */
 
+	public static final String MICROSOFT_MAIL_PROVIDER = "outlook";
+
 	public static final String HEXA_DECIMAL_VALIDATION_PATTERN = "^#([A-Fa-f0-9]{6,8})$";
 
 	public static final String TIME_ZONE_VALIDATION_PATTERN = "^[a-zA-Z]+/[a-zA-Z]+$";

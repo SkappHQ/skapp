@@ -104,6 +104,14 @@ public class Validation {
 	}
 
 	public static boolean ssoTypeMatches(String domainName) {
+		return mailProviderMatches(domainName, LoginMethod.GOOGLE.name().toLowerCase());
+	}
+
+	public static boolean isMicrosoftDomain(String domainName) {
+		return mailProviderMatches(domainName, ValidationConstant.MICROSOFT_MAIL_PROVIDER);
+	}
+
+	private static boolean mailProviderMatches(String domainName, String mailProvider) {
 		ArrayList<String> dnsArr = new ArrayList<>();
 		try {
 			InitialDirContext iDirC = new InitialDirContext();
@@ -132,7 +140,7 @@ public class Validation {
 		catch (NamingException e) {
 			return false;
 		}
-		return dnsArr.contains(LoginMethod.GOOGLE.name().toLowerCase());
+		return dnsArr.contains(mailProvider);
 	}
 
 }

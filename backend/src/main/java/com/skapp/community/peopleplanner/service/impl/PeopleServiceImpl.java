@@ -1555,6 +1555,7 @@ public class PeopleServiceImpl implements PeopleService {
 			.orElse(false));
 		String userDomain = workEmailCheck.substring(workEmailCheck.indexOf("@") + 1);
 		employeeDataValidationResponseDto.setIsGoogleDomain(Validation.ssoTypeMatches(userDomain));
+		employeeDataValidationResponseDto.setIsMicrosoftDomain(Validation.isMicrosoftDomain(userDomain));
 
 		if (!newEmployees.isEmpty()) {
 			employeeDataValidationResponseDto.setIsIdentificationNoExists(true);
