@@ -74,10 +74,16 @@ const Settings: NextPage = () => {
   useEffect(() => {
     if (!router.isReady) return;
     const tabParam = router.query.tab as string | undefined;
-    if (tabParam && visibleTabs.some((tab) => tab.id === tabParam)) {
+    if (!tabParam) return;
+    if (visibleTabs.some((tab) => tab.id === tabParam)) {
       setActiveTab(tabParam);
+    } else if (visibleTabs[0]) {
+      replaceTabQueryParam(router.asPath, visibleTabs[0].id);
     }
   }, [router.isReady]);
+
+  const currentTab =
+    visibleTabs.find((tab) => tab.id === activeTab) ?? visibleTabs[0];
 
   const handleTabChange = (id: string) => {
     setActiveTab(id);
@@ -96,13 +102,13 @@ const Settings: NextPage = () => {
         {visibleTabs.length > 1 && (
           <Tabs
             tabs={visibleTabs}
-            activeTabId={activeTab}
+            activeTabId={currentTab?.id}
             onTabChange={handleTabChange}
             size="lg"
           />
         )}
         <Divider />
-        {visibleTabs.find((tab) => tab.id === activeTab)?.component}
+        {currentTab?.component}
       </Box>
     </ContentLayout>
   );
