@@ -51,12 +51,14 @@ const SettingsSection: FC<SettingsSectionProps> = ({
 
   const { data: config } = useGetEmailServerConfig(isEnterpriseMode);
 
-  const notificationManagerRoles: string[] = Object.values(ManagerTypes).filter(
-    (role) => role !== ManagerTypes.INVOICE_MANAGER
+  const notificationManagerRoles = new Set<string>(
+    Object.values(ManagerTypes).filter(
+      (role) => role !== ManagerTypes.INVOICE_MANAGER
+    )
   );
 
   const hasManagerRole = user?.roles?.some((role) =>
-    notificationManagerRoles.includes(role)
+    notificationManagerRoles.has(role)
   );
 
   const { globalLoginMethod } = useCommonEnterpriseStore(
