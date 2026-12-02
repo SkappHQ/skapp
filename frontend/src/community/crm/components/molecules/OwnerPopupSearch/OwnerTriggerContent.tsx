@@ -1,4 +1,4 @@
-import { AvatarChip, TriggerProps } from "@rootcodelabs/skapp-ui";
+import { AvatarChip, TriggerProps } from "@skapp/skapp-ui";
 import { FC, RefObject } from "react";
 
 import useGetImageUrl from "~community/common/hooks/useGetImageUrl";

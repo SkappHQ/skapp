@@ -1,7 +1,7 @@
 import { Typography } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import { Box } from "@mui/system";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { useRouter } from "next/router";
 import { JSX, useMemo, useState } from "react";

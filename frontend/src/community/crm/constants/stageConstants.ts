@@ -1,4 +1,4 @@
-import { ColorOption } from "@rootcodelabs/skapp-ui";
+import { ColorOption } from "@skapp/skapp-ui";
 
 import { CrmDealStageColorsEnum } from "~community/crm/enums/common";
 

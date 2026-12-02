@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { JSX, MouseEvent, useState } from "react";
 
 import DropDownArrow from "~community/common/assets/Icons/DropdownArrow";

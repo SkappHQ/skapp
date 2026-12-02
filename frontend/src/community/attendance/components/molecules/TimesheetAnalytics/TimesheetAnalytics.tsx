@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { LeaveIcon, TimesheetIcon } from "@rootcodelabs/skapp-ui";
+import { LeaveIcon, TimesheetIcon } from "@skapp/skapp-ui";
 import { JSX, useState } from "react";
 
 import { TimesheetAnalyticsTabTypes } from "~community/attendance/enums/timesheetEnums";

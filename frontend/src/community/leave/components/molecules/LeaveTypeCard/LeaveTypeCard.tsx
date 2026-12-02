@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { ArrowRightIcon, ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
 import { forwardRef, useMemo, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

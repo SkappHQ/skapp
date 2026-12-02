@@ -4,7 +4,7 @@ import {
   TableToolBar,
   type TableToolBarProps,
   TableV2
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, MouseEvent, useState } from "react";
 
 import { TableViewFilter, TableViewProps } from "./types";

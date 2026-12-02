@@ -1,6 +1,6 @@
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { IconButton, InputAdornment, Stack } from "@mui/material";
-import { ButtonV2, SmallModal } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, SmallModal } from "@skapp/skapp-ui";
 import { FormikHelpers, useFormik } from "formik";
 import React, { FocusEvent, useState } from "react";
 

@@ -4,7 +4,7 @@ import {
   ClipboardCheckIcon,
   DealValueIcon,
   HandshakeIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import useGetImageUrl from "~community/common/hooks/useGetImageUrl";

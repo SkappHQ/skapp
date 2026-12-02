@@ -1,6 +1,6 @@
 import { Stack, Typography } from "@mui/material";
 import { SxProps, type Theme, useTheme } from "@mui/material/styles";
-import { Toggle } from "@rootcodelabs/skapp-ui";
+import { Toggle } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

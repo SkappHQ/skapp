@@ -7,7 +7,7 @@ import {
   StaticDatePicker
 } from "@mui/x-date-pickers";
 import { AdapterLuxon } from "@mui/x-date-pickers/AdapterLuxon";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import {
   Dispatch,

@@ -1,4 +1,4 @@
-import { KebabMenu, MenuItemProps } from "@rootcodelabs/skapp-ui";
+import { KebabMenu, MenuItemProps } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

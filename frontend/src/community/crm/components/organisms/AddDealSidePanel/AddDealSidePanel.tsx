@@ -1,4 +1,4 @@
-import { ButtonV2, SidePanel, TextArea } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, SidePanel, TextArea } from "@skapp/skapp-ui";
 import { FormikHelpers, useFormik } from "formik";
 import { ChangeEvent, FC, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";

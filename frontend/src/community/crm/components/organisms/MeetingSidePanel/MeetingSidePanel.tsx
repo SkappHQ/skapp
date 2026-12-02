@@ -1,4 +1,4 @@
-import { MeetingFilledIcon } from "@rootcodelabs/skapp-ui";
+import { MeetingFilledIcon } from "@skapp/skapp-ui";
 import { FC, ReactNode } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

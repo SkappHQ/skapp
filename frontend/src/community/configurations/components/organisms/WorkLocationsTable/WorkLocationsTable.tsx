@@ -7,7 +7,7 @@ import {
   SearchIcon,
   Table,
   TableColumn
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { ChangeEvent, useMemo, useState } from "react";
 

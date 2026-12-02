@@ -1,4 +1,4 @@
-import { Tabs } from "@rootcodelabs/skapp-ui";
+import { Tabs } from "@skapp/skapp-ui";
 import { JSX } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

@@ -1,4 +1,4 @@
-import { Dropdown } from "@rootcodelabs/skapp-ui";
+import { Dropdown } from "@skapp/skapp-ui";
 import { FC, ReactNode, useEffect, useMemo, useState } from "react";
 
 import { ToastType } from "~community/common/enums/ComponentEnums";

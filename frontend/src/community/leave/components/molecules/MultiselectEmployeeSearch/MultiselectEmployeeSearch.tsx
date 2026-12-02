@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 import { Box, type Theme, useTheme } from "@mui/system";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import {
   Dispatch,
   JSX,

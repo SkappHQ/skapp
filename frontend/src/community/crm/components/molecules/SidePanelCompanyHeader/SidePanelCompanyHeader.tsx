@@ -3,7 +3,7 @@ import {
   LocationIcon,
   OfficeIcon,
   PhoneIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { IconName } from "~community/common/types/IconTypes";

@@ -1,6 +1,6 @@
 import { CircularProgress, Stack } from "@mui/material";
 import { Box, type Theme, useTheme } from "@mui/system";
-import { Checkbox } from "@rootcodelabs/skapp-ui";
+import { Checkbox } from "@skapp/skapp-ui";
 import {
   ChangeEvent,
   Dispatch,

@@ -1,5 +1,5 @@
 import { Stack } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { useRouter } from "next/navigation";
 import { useShallow } from "zustand/react/shallow";
 

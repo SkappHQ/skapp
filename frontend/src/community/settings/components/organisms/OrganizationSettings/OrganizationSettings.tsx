@@ -1,5 +1,5 @@
 import { Box, Divider, Stack } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import { JSX, useEffect, useState } from "react";
 

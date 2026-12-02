@@ -1,5 +1,5 @@
 import { CircularProgress } from "@mui/material";
-import { Avatar, AvatarChip, Checkbox } from "@rootcodelabs/skapp-ui";
+import { Avatar, AvatarChip, Checkbox } from "@skapp/skapp-ui";
 import { FormikProps } from "formik";
 import {
   MouseEvent,

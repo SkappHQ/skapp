@@ -1,7 +1,7 @@
 import {
   DropdownOption,
   MultiSelectSearchDropdownOption
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 
 import { characterLengths } from "~community/common/constants/stringConstants";
 import { TranslatorFunctionType } from "~community/common/types/CommonTypes";

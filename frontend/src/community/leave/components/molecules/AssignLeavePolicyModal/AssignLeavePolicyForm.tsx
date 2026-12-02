@@ -5,7 +5,7 @@ import {
   InfoTipBanner,
   InputField,
   RadioButton
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { FC, useMemo } from "react";
 

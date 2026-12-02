@@ -1,4 +1,4 @@
-import { InputField } from "@rootcodelabs/skapp-ui";
+import { InputField } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, KeyboardEvent } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

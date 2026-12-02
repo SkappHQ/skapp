@@ -3,7 +3,7 @@ import {
   ButtonV2,
   CloseIcon,
   InputField
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import { useRouter } from "next/router";
 import { ChangeEvent, FC, useEffect, useMemo, useRef } from "react";

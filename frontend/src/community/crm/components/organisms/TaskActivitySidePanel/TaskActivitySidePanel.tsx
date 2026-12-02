@@ -2,7 +2,7 @@ import {
   ButtonV2,
   ChecklistVerificationFilledIcon,
   UndoIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, ReactNode } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

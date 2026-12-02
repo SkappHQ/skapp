@@ -1,5 +1,5 @@
 import { Grid2 as Grid } from "@mui/material";
-import { SearchIcon } from "@rootcodelabs/skapp-ui";
+import { SearchIcon } from "@skapp/skapp-ui";
 import { forwardRef, useImperativeHandle } from "react";
 
 import ChipAutocomplete from "~community/common/components/molecules/ChipAutocomplete/ChipAutocomplete";

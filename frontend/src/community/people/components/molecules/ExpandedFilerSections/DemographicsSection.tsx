@@ -1,5 +1,5 @@
 import { useTheme } from "@mui/material";
-import { Chip, SelectableItemList } from "@rootcodelabs/skapp-ui";
+import { Chip, SelectableItemList } from "@skapp/skapp-ui";
 import { RefObject, SyntheticEvent } from "react";
 
 import DropdownAutocomplete from "~community/common/components/molecules/DropdownAutocomplete/DropdownAutocomplete";

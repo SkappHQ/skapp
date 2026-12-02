@@ -1,4 +1,4 @@
-import { ButtonV2, Card } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, Card } from "@skapp/skapp-ui";
 import { FC, ReactNode } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

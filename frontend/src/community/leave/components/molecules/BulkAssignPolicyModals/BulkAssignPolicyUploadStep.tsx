@@ -1,4 +1,4 @@
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { ParseResult, parse } from "papaparse";
 import { FC, useState } from "react";
 

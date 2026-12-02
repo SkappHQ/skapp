@@ -1,5 +1,5 @@
 import { Stack, SxProps, useTheme } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, JSX } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

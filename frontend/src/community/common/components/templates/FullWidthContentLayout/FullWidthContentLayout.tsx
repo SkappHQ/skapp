@@ -1,4 +1,4 @@
-import { ButtonV2, ButtonV2Props } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, ButtonV2Props } from "@skapp/skapp-ui";
 import { JSX } from "react";
 
 interface Props {

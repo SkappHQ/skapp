@@ -1,7 +1,7 @@
 import { Stack } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
 import { Box, type SxProps } from "@mui/system";
-import { Chip } from "@rootcodelabs/skapp-ui";
+import { Chip } from "@skapp/skapp-ui";
 import { JSX, MouseEvent, useCallback, useState } from "react";
 
 import DropDownArrow from "~community/common/assets/Icons/DropdownArrow";

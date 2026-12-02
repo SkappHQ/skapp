@@ -1,4 +1,4 @@
-import { ButtonV2, EmptyDataView, SearchIcon } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, EmptyDataView, SearchIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

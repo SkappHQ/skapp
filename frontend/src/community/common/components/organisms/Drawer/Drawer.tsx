@@ -12,11 +12,7 @@ import {
   Theme,
   useTheme
 } from "@mui/material";
-import {
-  ButtonV2,
-  SidebarCloseIcon,
-  SidebarOpenIcon
-} from "@rootcodelabs/skapp-ui";
+import { ButtonV2, SidebarCloseIcon, SidebarOpenIcon } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { JSX, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";

@@ -1,4 +1,4 @@
-import { SmallModal } from "@rootcodelabs/skapp-ui";
+import { SmallModal } from "@skapp/skapp-ui";
 import { JSX, useEffect, useState } from "react";
 
 import AddEditTimeEntry from "~community/attendance/components/molecules/AttendanceModals/AddEditTimeEntry/AddEditTimeEntry";

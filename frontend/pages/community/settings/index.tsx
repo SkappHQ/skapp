@@ -1,5 +1,5 @@
 import { Box, Divider } from "@mui/material";
-import { Tabs } from "@rootcodelabs/skapp-ui";
+import { Tabs } from "@skapp/skapp-ui";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useState } from "react";
