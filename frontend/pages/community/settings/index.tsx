@@ -20,6 +20,7 @@ import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
 import { getSettingsTabs } from "~community/settings/utils/settingsTabsUtil";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
+import { useIsIntegrationsTabVisible } from "~enterprise/settings/hooks/useIsIntegrationsTabVisible";
 import { getEnterpriseSettingsTabs } from "~enterprise/settings/utils/settingsTabsUtil";
 
 const Settings: NextPage = () => {
@@ -29,6 +30,7 @@ const Settings: NextPage = () => {
   const environment = useGetEnvironment();
   const isEnterprise = environment === appModes.ENTERPRISE;
   const { isEmployee } = useSessionData();
+  const isIntegrationsTabVisible = useIsIntegrationsTabVisible();
 
   const { globalLoginMethod } = useCommonEnterpriseStore(
     useShallow((state) => ({
@@ -56,13 +58,16 @@ const Settings: NextPage = () => {
   const visibleTabs = useMemo(() => {
     const userRoles = user?.roles || [];
     return allTabs.filter((tab) => {
+      if (tab.id === "integrations" && !isIntegrationsTabVisible) {
+        return false;
+      }
       return userRoles.some((role) =>
         tab.requiredRoles.includes(
           role as AdminTypes | ManagerTypes | EmployeeTypes
         )
       );
     });
-  }, [allTabs, user?.roles]);
+  }, [allTabs, user?.roles, isIntegrationsTabVisible]);
 
   const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id);
 
