@@ -23,7 +23,10 @@ import { usePeopleStore } from "~community/people/store/store";
 import { QuickAddEmployeePayload } from "~community/people/types/EmployeeTypes";
 import { DirectoryModalTypes } from "~community/people/types/ModalTypes";
 import { quickAddEmployeeValidations } from "~community/people/utils/peopleValidations";
-import { QuickSetupModalTypeEnums } from "~enterprise/common/enums/Common";
+import {
+  LoginMethodsEnums,
+  QuickSetupModalTypeEnums
+} from "~enterprise/common/enums/Common";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
 import { getTenantId } from "~enterprise/common/utils/tenantUtil";
@@ -166,7 +169,10 @@ const AddNewResourceModal = () => {
         setFieldError("email", translateText(["workEmailGoogle"]));
         return false;
       }
-      if (globalLogin == "MICROSOFT" && !updatedData?.isMicrosoftDomain) {
+      if (
+        globalLogin === LoginMethodsEnums.MICROSOFT.toString() &&
+        !updatedData?.isMicrosoftDomain
+      ) {
         setFieldError("email", translateText(["workEmailMicrosoft"]));
         return false;
       }

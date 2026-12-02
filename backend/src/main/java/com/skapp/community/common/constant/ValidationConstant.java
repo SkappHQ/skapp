@@ -35,8 +35,6 @@ public class ValidationConstant {
 
 	public static final Pattern STORED_FILE_EXTENSION_PATTERN = Pattern.compile("^[A-Za-z0-9]{1,10}$");
 
-	public static final List<String> MICROSOFT_MAIL_PROVIDERS = List.of("outlook", "microsoft", "office365");
-
 	public static final int MIN_PASSWORD_LENGTH = 8;
 
 	public static final int MAX_SIGN_UP_PASSWORD_LENGTH = 50;
@@ -44,5 +42,7 @@ public class ValidationConstant {
 	public static final List<Pattern> PASSWORD_REQUIRED_CHARACTER_PATTERNS = List.of(Pattern.compile("[a-z]"),
 			Pattern.compile("[A-Z]"), Pattern.compile("[0-9]"),
 			Pattern.compile("[!@#$%^&*(),.?\":{}|<>~'`\\-_=+\\\\\\[\\];]"));
+
+	public static final List<String> MICROSOFT_MAIL_PROVIDERS = List.of("outlook", "mx", "office365");
 
 }
