@@ -30,6 +30,12 @@ import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
 
 import NotificationSettings from "../../molecules/NotificationSettinngs/NotificationSettinngs";
 
+const NOTIFICATION_SETTINGS_MANAGER_ROLES = new Set<ManagerTypes>([
+  ManagerTypes.PEOPLE_MANAGER,
+  ManagerTypes.LEAVE_MANAGER,
+  ManagerTypes.ATTENDANCE_MANAGER
+]);
+
 interface SettingsSectionProps {
   customSettingsComponent?: ReactNode;
 }
@@ -51,14 +57,8 @@ const SettingsSection: FC<SettingsSectionProps> = ({
 
   const { data: config } = useGetEmailServerConfig(isEnterpriseMode);
 
-  const notificationManagerRoles = new Set<string>(
-    Object.values(ManagerTypes).filter(
-      (role) => role !== ManagerTypes.INVOICE_MANAGER
-    )
-  );
-
-  const hasManagerRole = user?.roles?.some((role) =>
-    notificationManagerRoles.has(role)
+  const canManageNotificationSettings = user?.roles?.some((role) =>
+    NOTIFICATION_SETTINGS_MANAGER_ROLES.has(role as ManagerTypes)
   );
 
   const { globalLoginMethod } = useCommonEnterpriseStore(
@@ -69,7 +69,7 @@ const SettingsSection: FC<SettingsSectionProps> = ({
 
   return (
     <>
-      {hasManagerRole && (
+      {canManageNotificationSettings && (
         <>
           <NotificationSettings /> <Divider />
         </>
