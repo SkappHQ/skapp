@@ -1,6 +1,7 @@
 import { ManagerTypes } from "~community/common/types/CommonTypes";
 import { AvatarPropTypes } from "~community/common/types/MoleculeTypes";
 import { FilterButtonTypes } from "~community/common/types/filterTypes";
+import { Role as SystemRole } from "~community/people/enums/PeopleEnums";
 import { SystemPermissionInitialStateType } from "~community/people/types/AddNewResourceTypes";
 import {
   EmployeeDetails,
@@ -110,21 +111,34 @@ export const isDemoteUser = (
   return isPeopleDemoted || isLeaveDemoted || isAttendanceDemoted;
 };
 
-export const getRoleTranslationKey = (role: string): string => {
-  const roleName = role.slice(role.indexOf("_") + 1);
-
-  switch (roleName) {
-    case "ADMIN":
+export const getRoleTranslationKey = (role: SystemRole): string => {
+  switch (role) {
+    case SystemRole.PEOPLE_ADMIN:
+    case SystemRole.LEAVE_ADMIN:
+    case SystemRole.ATTENDANCE_ADMIN:
+    case SystemRole.ESIGN_ADMIN:
+    case SystemRole.PM_ADMIN:
+    case SystemRole.INVOICE_ADMIN:
+    case SystemRole.CRM_ADMIN:
       return "admin";
-    case "MANAGER":
+    case SystemRole.PEOPLE_MANAGER:
+    case SystemRole.LEAVE_MANAGER:
+    case SystemRole.ATTENDANCE_MANAGER:
+    case SystemRole.INVOICE_MANAGER:
       return "manager";
-    case "SENDER":
+    case SystemRole.PEOPLE_EMPLOYEE:
+    case SystemRole.LEAVE_EMPLOYEE:
+    case SystemRole.ATTENDANCE_EMPLOYEE:
+    case SystemRole.ESIGN_EMPLOYEE:
+    case SystemRole.PM_EMPLOYEE:
+      return "employee";
+    case SystemRole.ESIGN_SENDER:
       return "sender";
-    case "SALES_MANAGER":
+    case SystemRole.CRM_SALES_MANAGER:
       return "salesManager";
-    case "SALES_REPRESENTATIVE":
+    case SystemRole.CRM_SALES_REPRESENTATIVE:
       return "salesRepresentative";
     default:
-      return "employee";
+      return role;
   }
 };
