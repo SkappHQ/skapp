@@ -244,7 +244,7 @@ describe("handleBinIconBtnClick", () => {
     };
   };
 
-  it("should remove the unsaved job title without opening a modal when there's only one job title with null jobTitleId ", async () => {
+  it("should remove the unsaved job title without opening a modal when there's only one job title with null jobTitleId", async () => {
     const mockData = createMockData({
       jobTitlesCount: 1,
       jobTitleIdIsNull: true
