@@ -244,7 +244,7 @@ describe("handleBinIconBtnClick", () => {
     };
   };
 
-  it("should remove the unsaved job title without opening a modal when there's only one job title with null jobTitleId", async () => {
+  it("should remove the unsaved job title without opening a modal when there's only one job title with null jobTitleId in the add flow", async () => {
     const mockData = createMockData({
       jobTitlesCount: 1,
       jobTitleIdIsNull: true
@@ -255,13 +255,33 @@ describe("handleBinIconBtnClick", () => {
       mockData.jobTitle,
       mockData.setPreviousJobTitleData,
       mockData.setFieldValue,
-      mockData.values,
+      { ...mockData.values, jobFamilyId: 0 },
       mockData.allJobFamilies,
       mockData.setJobFamilyModalType
     );
 
     expect(mockData.setPreviousJobTitleData).not.toHaveBeenCalled();
     expect(mockData.setFieldValue).toHaveBeenCalledWith("jobTitles", []);
+    expect(mockData.setJobFamilyModalType).not.toHaveBeenCalled();
+  });
+
+  it("should remove a newly added job title without opening a modal when the family has one saved job title", async () => {
+    const mockData = createMockData();
+    const newJobTitle = { jobTitleId: null, name: "New Job Title" };
+    const savedJobTitle = { jobTitleId: 1, name: "Saved Job Title" };
+
+    await handleBinIconBtnClick(
+      newJobTitle,
+      mockData.setPreviousJobTitleData,
+      mockData.setFieldValue,
+      { ...mockData.values, jobTitles: [savedJobTitle, newJobTitle] },
+      mockData.allJobFamilies,
+      mockData.setJobFamilyModalType
+    );
+
+    expect(mockData.setFieldValue).toHaveBeenCalledWith("jobTitles", [
+      savedJobTitle
+    ]);
     expect(mockData.setJobFamilyModalType).not.toHaveBeenCalled();
   });
 

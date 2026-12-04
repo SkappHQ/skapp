@@ -138,9 +138,7 @@ export const handleBinIconBtnClick = async (
   allJobFamilies: AllJobFamilyType[] | null = null,
   setJobFamilyModalType: (value: JobFamilyActionModalEnums) => void = () => {}
 ) => {
-  const noOfJobTitles = values?.jobTitles?.length ?? 0;
-
-  if (noOfJobTitles === 1) {
+  if (values.jobFamilyId && values.jobTitles.length === 1) {
     setJobFamilyModalType(JobFamilyActionModalEnums.ADD_NEW_JOB_TITLE);
     return;
   }
