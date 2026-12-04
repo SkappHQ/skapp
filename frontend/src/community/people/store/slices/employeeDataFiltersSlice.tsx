@@ -109,7 +109,8 @@ export const employeeDataFiltersSlice = (
         searchKeyword: "",
         accountStatus: EmploymentStatusTypes?.ACTIVE,
         employmentTypes: "",
-        gender: null
+        gender: null,
+        nationality: ""
       },
       menuItems: [] as MenuitemsDataTypes[],
       searchedItems: [] as string[]

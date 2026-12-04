@@ -1430,6 +1430,11 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		boolean hasPermissionsFilter = employeeFilterDto.getPermissions() != null
 				&& !employeeFilterDto.getPermissions().isEmpty();
 
+		if (employeeFilterDto.getRole() != null && !employeeFilterDto.getRole().isEmpty()) {
+			predicates
+				.add(root.get(Employee_.JOB_FAMILY).get(JobFamily_.JOB_FAMILY_ID).in(employeeFilterDto.getRole()));
+		}
+
 		if (employeeFilterDto.getTeam() != null && !employeeFilterDto.getTeam().isEmpty()) {
 			Subquery<Long> teamSubquery = criteriaQuery.subquery(Long.class);
 			Root<EmployeeTeam> teamRoot = teamSubquery.from(EmployeeTeam.class);
