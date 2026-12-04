@@ -7,6 +7,7 @@ import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
 import InputField from "~community/common/components/molecules/InputField/InputField";
 import { characterLengths } from "~community/common/constants/stringConstants";
+import { KeyboardKeys } from "~community/common/enums/KeyboardEnums";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
@@ -89,16 +90,19 @@ const JobTitleField = ({ formik }: Props): JSX.Element => {
             error={errors.jobTitleInput}
             value={values.jobTitleInput}
             isDisabled={!values.name}
-            onKeyDown={(event) =>
-              !errors.jobTitleInput
-                ? handleJobTitleFieldKeyDown(
-                    event,
-                    values,
-                    setFieldValue,
-                    setFieldError
-                  )
-                : undefined
-            }
+            onKeyDown={(event) => {
+              if (event.key === KeyboardKeys.ENTER) {
+                event.preventDefault();
+              }
+              if (!errors.jobTitleInput) {
+                handleJobTitleFieldKeyDown(
+                  event,
+                  values,
+                  setFieldValue,
+                  setFieldError
+                );
+              }
+            }}
             onChange={(event) =>
               handleJobTitleInputChange(event, setFieldValue)
             }
@@ -165,6 +169,11 @@ const JobTitleField = ({ formik }: Props): JSX.Element => {
                         setFieldError
                       )
                     }
+                    onKeyDown={(event) => {
+                      if (event.key === KeyboardKeys.ENTER) {
+                        event.preventDefault();
+                      }
+                    }}
                     inputStyle={classes.inputFieldComponent}
                     maxLength={characterLengths.JOB_TITLE_LENGTH}
                     onMouseEnter={() => setHoveredInputField(index)}
