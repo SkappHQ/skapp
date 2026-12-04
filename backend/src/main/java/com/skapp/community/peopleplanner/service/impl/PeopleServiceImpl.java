@@ -2546,6 +2546,7 @@ public class PeopleServiceImpl implements PeopleService {
 		if (successCount == 0) {
 			return;
 		}
+
 		try {
 			updateSubscriptionQuantity(successCount, true, false);
 		}
