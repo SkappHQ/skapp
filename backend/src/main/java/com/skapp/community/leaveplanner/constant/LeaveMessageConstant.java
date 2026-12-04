@@ -83,7 +83,6 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_LEAVE_POLICY_NOT_FOUND("api.error.leave.leave-policy-not-found"),
 	LEAVE_ERROR_LEAVE_POLICY_NOT_ACTIVE("api.error.leave.leave-policy-not-active"),
 	LEAVE_ERROR_EMPLOYEE_NOT_FOUND("api.error.leave.employee-not-found"),
-	LEAVE_ERROR_EMPLOYEE_NOT_ELIGIBLE_FOR_POLICY("api.error.leave.employee-not-eligible-for-policy"),
 	LEAVE_ERROR_LEAVE_POLICY_EMPLOYEE_ID_REQUIRED("api.error.leave.leave-policy-employee-id-required"),
 	LEAVE_ERROR_LEAVE_POLICY_POLICY_ID_REQUIRED("api.error.leave.leave-policy-policy-id-required"),
 	LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_TYPE_REQUIRED("api.error.leave.leave-policy-effective-date-type-required"),
@@ -95,7 +94,6 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ACTIVE("api.error.leave.leave-policy-already-active"),
 	LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND("api.error.leave.bulk-employee-not-found"),
 	LEAVE_ERROR_BULK_EMPLOYEE_MULTIPLE_FOUND("api.error.leave.bulk-employee-multiple-found"),
-	LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE("api.error.leave.bulk-employee-not-eligible"),
 	LEAVE_ERROR_BULK_POLICY_NOT_FOUND("api.error.leave.bulk-policy-not-found"),
 	LEAVE_ERROR_BULK_POLICY_MULTIPLE_FOUND("api.error.leave.bulk-policy-multiple-found"),
 	LEAVE_ERROR_BULK_INVALID_DATE("api.error.leave.bulk-invalid-date"),
@@ -152,7 +150,9 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_POLICY_LEAVE_INVALID_YEAR("api.error.leave.policy-leave-invalid-year"),
 	LEAVE_ERROR_POLICY_LEAVE_INVALID_PAGE_SIZE("api.error.leave.policy-leave-invalid-page-size"),
 	LEAVE_ERROR_POLICY_LEAVE_SEARCH_KEYWORD_MAX_LENGTH("api.error.leave.policy-leave-search-keyword-max-length"),
-	LEAVE_ERROR_POLICY_LEAVE_NOT_CURRENT_APPROVER("api.error.leave.policy-leave-not-current-approver");
+	LEAVE_ERROR_POLICY_LEAVE_NOT_CURRENT_APPROVER("api.error.leave.policy-leave-not-current-approver"),
+	LEAVE_ERROR_EMPLOYEE_NOT_ELIGIBLE_FOR_POLICY("api.error.leave.employee-not-eligible-for-policy"),
+	LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE("api.error.leave.bulk-employee-not-eligible");
 
 	private final String messageKey;
 

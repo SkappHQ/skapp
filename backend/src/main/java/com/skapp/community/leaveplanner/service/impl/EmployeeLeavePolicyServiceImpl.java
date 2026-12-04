@@ -252,24 +252,24 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			Map<String, List<LeavePolicy>> policiesByName,
 			Map<EmployeeLeaveTypeKey, EmployeeLeavePolicy> activeAssignments,
 			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes) {
-		List<Employee> namedEmployees = employeesByName.getOrDefault(StringUtils.normalizeName(row.getEmployeeName()),
-				List.of());
-		if (namedEmployees.isEmpty()) {
+		List<Employee> matchingEmployees = employeesByName
+			.getOrDefault(StringUtils.normalizeName(row.getEmployeeName()), List.of());
+		if (matchingEmployees.isEmpty()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND,
 					new String[] { row.getEmployeeName() });
 		}
-		List<Employee> employees = namedEmployees.stream()
+		List<Employee> eligibleEmployees = matchingEmployees.stream()
 			.filter(EmployeeLeavePolicyUtil::isEligibleForPolicyAssignment)
 			.toList();
-		if (employees.isEmpty()) {
+		if (eligibleEmployees.isEmpty()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE,
 					new String[] { row.getEmployeeName() });
 		}
-		if (employees.size() > 1) {
+		if (eligibleEmployees.size() > 1) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_MULTIPLE_FOUND,
 					new String[] { row.getEmployeeName() });
 		}
-		Employee employee = employees.getFirst();
+		Employee employee = eligibleEmployees.getFirst();
 
 		List<LeavePolicy> policies = policiesByName.getOrDefault(StringUtils.normalizeName(row.getPolicyName()),
 				List.of());

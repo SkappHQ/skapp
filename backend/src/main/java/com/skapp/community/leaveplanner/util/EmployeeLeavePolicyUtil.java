@@ -52,8 +52,7 @@ public class EmployeeLeavePolicyUtil {
 	}
 
 	public static boolean isEligibleForPolicyAssignment(Employee employee) {
-		return employee.getUser() != null && !Boolean.FALSE.equals(employee.getUser().getIsActive())
-				&& !CommonModuleUtils.isGuestEmployee(employee);
+		return Boolean.TRUE.equals(employee.getUser().getIsActive()) && !CommonModuleUtils.isGuestEmployee(employee);
 	}
 
 	public static EmailBodyTemplates getPolicyAssignedTemplate(PolicyType policyType) {
