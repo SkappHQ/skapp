@@ -157,28 +157,26 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 
 		for (int rowIndex = 0; rowIndex < assignmentRows.size(); rowIndex++) {
 			BulkAssignPolicyRowDto row = assignmentRows.get(rowIndex);
-			BulkAssignRowOutcome outcome;
+			String error;
 			try {
-				outcome = transactionTemplate.execute(status -> validateAndAssignRow(row, employeesByName,
-						policiesByName, activeAssignments, processedEmployeeLeaveTypes));
+				error = transactionTemplate.execute(status -> validateAndAssignRow(row, employeesByName, policiesByName,
+						activeAssignments, processedEmployeeLeaveTypes, assignmentRecords));
 			}
 			catch (Exception exception) {
 				log.error("bulkAssignLeavePolicies: unexpected failure for row {}", rowIndex, exception);
-				outcome = BulkAssignRowOutcome
-					.rejected(messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_ROW_FAILED));
+				error = messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_ROW_FAILED);
 			}
 
-			if (outcome.error() != null) {
+			if (error != null) {
 				BulkAssignErrorLogDto errorLog = new BulkAssignErrorLogDto();
 				errorLog.setEmployeeName(row.getEmployeeName());
 				errorLog.setPolicyName(row.getPolicyName());
 				errorLog.setEffectiveDate(row.getEffectiveDate());
-				errorLog.setError(outcome.error());
+				errorLog.setError(error);
 				errorLogs.add(errorLog);
 				summary.incrementFailedCount();
 			}
 			else {
-				assignmentRecords.add(buildBulkAssignRecord(row, outcome.assignment()));
 				summary.incrementSuccessCount();
 			}
 		}
@@ -249,50 +247,47 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		return responseDto;
 	}
 
-	private BulkAssignRowOutcome validateAndAssignRow(BulkAssignPolicyRowDto row,
-			Map<String, List<Employee>> employeesByName, Map<String, List<LeavePolicy>> policiesByName,
+	private String validateAndAssignRow(BulkAssignPolicyRowDto row, Map<String, List<Employee>> employeesByName,
+			Map<String, List<LeavePolicy>> policiesByName,
 			Map<EmployeeLeaveTypeKey, EmployeeLeavePolicy> activeAssignments,
-			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes) {
+			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes, List<BulkAssignRecordDto> assignmentRecords) {
 		List<Employee> employees = employeesByName.getOrDefault(StringUtils.normalizeName(row.getEmployeeName()),
 				List.of());
 		if (employees.isEmpty()) {
-			return BulkAssignRowOutcome.rejected(messageUtil.getMessage(
-					LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND, new String[] { row.getEmployeeName() }));
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND,
+					new String[] { row.getEmployeeName() });
 		}
 		if (employees.size() > 1) {
-			return BulkAssignRowOutcome
-				.rejected(messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_MULTIPLE_FOUND,
-						new String[] { row.getEmployeeName() }));
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_MULTIPLE_FOUND,
+					new String[] { row.getEmployeeName() });
 		}
 		Employee employee = employees.getFirst();
 
 		List<LeavePolicy> policies = policiesByName.getOrDefault(StringUtils.normalizeName(row.getPolicyName()),
 				List.of());
 		if (policies.isEmpty()) {
-			return BulkAssignRowOutcome.rejected(messageUtil.getMessage(
-					LeaveMessageConstant.LEAVE_ERROR_BULK_POLICY_NOT_FOUND, new String[] { row.getPolicyName() }));
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_POLICY_NOT_FOUND,
+					new String[] { row.getPolicyName() });
 		}
 		if (policies.size() > 1) {
-			return BulkAssignRowOutcome.rejected(messageUtil.getMessage(
-					LeaveMessageConstant.LEAVE_ERROR_BULK_POLICY_MULTIPLE_FOUND, new String[] { row.getPolicyName() }));
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_POLICY_MULTIPLE_FOUND,
+					new String[] { row.getPolicyName() });
 		}
 		LeavePolicy policy = policies.getFirst();
 
 		EmployeeLeaveTypeKey employeeLeaveTypeKey = new EmployeeLeaveTypeKey(employee.getEmployeeId(),
 				policy.getLeaveType().getId());
 		if (processedEmployeeLeaveTypes.contains(employeeLeaveTypeKey)) {
-			return BulkAssignRowOutcome
-				.rejected(messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_DUPLICATE_ROW,
-						new String[] { employee.getFullName(), policy.getLeaveType().getName() }));
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_DUPLICATE_ROW,
+					new String[] { employee.getFullName(), policy.getLeaveType().getName() });
 		}
 
 		EffectiveDateType effectiveDateType;
 		LocalDate effectiveFrom;
 		if (StringUtils.isNullOrBlank(row.getEffectiveDate())) {
 			if (employee.getJoinDate() == null) {
-				return BulkAssignRowOutcome
-					.rejected(messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_HIRE_DATE_UNAVAILABLE,
-							new String[] { row.getEmployeeName() }));
+				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_HIRE_DATE_UNAVAILABLE,
+						new String[] { row.getEmployeeName() });
 			}
 			effectiveDateType = EffectiveDateType.JOIN_DATE;
 			effectiveFrom = employee.getJoinDate();
@@ -300,8 +295,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		else {
 			effectiveFrom = DateTimeUtils.parseDayMonthYearDate(row.getEffectiveDate());
 			if (effectiveFrom == null) {
-				return BulkAssignRowOutcome
-					.rejected(messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_INVALID_DATE));
+				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_INVALID_DATE);
 			}
 			effectiveDateType = EffectiveDateType.SPECIFIC;
 		}
@@ -309,7 +303,8 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		EmployeeLeavePolicy assignment = assignPolicyToEmployee(employee, policy, effectiveFrom, effectiveDateType,
 				activeAssignments.get(employeeLeaveTypeKey));
 		processedEmployeeLeaveTypes.add(employeeLeaveTypeKey);
-		return BulkAssignRowOutcome.assigned(assignment);
+		assignmentRecords.add(buildBulkAssignRecord(row, assignment));
+		return null;
 	}
 
 	private EmployeeLeavePolicy assignPolicyToEmployee(Employee employee, LeavePolicy policy, LocalDate effectiveFrom,
@@ -356,7 +351,6 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		BulkAssignRecordDto assignmentRecord = new BulkAssignRecordDto();
 		assignmentRecord.setEmployeeName(row.getEmployeeName());
 		assignmentRecord.setPolicyName(row.getPolicyName());
-		assignmentRecord.setEffectiveDate(row.getEffectiveDate());
 		assignmentRecord.setEffectiveFrom(assignment.getEffectiveFrom());
 		assignmentRecord.setEffectiveDateType(assignment.getEffectiveDateType());
 		return assignmentRecord;
@@ -372,18 +366,6 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 	}
 
 	private record EmployeeLeaveTypeKey(Long employeeId, Long leaveTypeId) {
-	}
-
-	private record BulkAssignRowOutcome(String error, EmployeeLeavePolicy assignment) {
-
-		private static BulkAssignRowOutcome rejected(String error) {
-			return new BulkAssignRowOutcome(error, null);
-		}
-
-		private static BulkAssignRowOutcome assigned(EmployeeLeavePolicy assignment) {
-			return new BulkAssignRowOutcome(null, assignment);
-		}
-
 	}
 
 }

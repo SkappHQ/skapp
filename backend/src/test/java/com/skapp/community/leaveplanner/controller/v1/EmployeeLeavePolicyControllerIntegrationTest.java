@@ -589,7 +589,6 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(0)))
 				.andExpect(jsonPath("$.results[0].bulkRecordAssignments", hasSize(2)))
-				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].effectiveDate").value("01/06/2024"))
 				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].effectiveFrom").value("2024-06-01"))
 				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].effectiveDateType").value("SPECIFIC"));
 

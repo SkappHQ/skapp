@@ -14,8 +14,6 @@ public class BulkAssignRecordDto {
 
 	private String policyName;
 
-	private String effectiveDate;
-
 	private LocalDate effectiveFrom;
 
 	private EffectiveDateType effectiveDateType;
