@@ -109,3 +109,22 @@ export const isDemoteUser = (
 
   return isPeopleDemoted || isLeaveDemoted || isAttendanceDemoted;
 };
+
+export const getRoleTranslationKey = (role: string): string => {
+  const roleName = role.slice(role.indexOf("_") + 1);
+
+  switch (roleName) {
+    case "ADMIN":
+      return "admin";
+    case "MANAGER":
+      return "manager";
+    case "SENDER":
+      return "sender";
+    case "SALES_MANAGER":
+      return "salesManager";
+    case "SALES_REPRESENTATIVE":
+      return "salesRepresentative";
+    default:
+      return "employee";
+  }
+};
