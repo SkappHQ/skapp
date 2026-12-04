@@ -25,6 +25,7 @@ export enum TableNames {
   TEAM_ANALYTICS_LEAVE_HISTORY = "Team analytics leave history",
   LEAVE_REQUESTS = "Leave requests",
   CUSTOM_LEAVE_ALLOCATIONS = "Custom leave allocations",
+  BULK_ASSIGN_LEAVE_POLICIES = "Bulk assign leave policies",
   CARRY_FORWARD_BALANCES = "Carry forward balances",
   CUSTOM_ALLOCATIONS_REPORT = "Custom allocations report",
   ON_LEAVE_MODAL = "On leave modal",

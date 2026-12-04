@@ -1,5 +1,11 @@
+import { DateTime } from "luxon";
 import { ParseResult } from "papaparse";
 
+import {
+  DATE_FORMAT,
+  MEDIUM_DATE_FORMAT,
+  REVERSE_DATE_FORMAT
+} from "~community/common/constants/timeConstants";
 import { createCSV } from "~community/common/utils/bulkUploadUtils";
 import {
   CSV_DELIMITER,
@@ -10,8 +16,11 @@ import {
   BulkAssignCsvHeaders,
   BulkAssignCsvValidation,
   BulkAssignPolicyPayload,
+  BulkAssignPolicyPreviewRow,
+  BulkAssignPolicyRecord,
   BulkAssignPolicyResponse,
-  BulkAssignPolicyRow
+  BulkAssignPolicyRow,
+  EffectiveDateType
 } from "~community/leave/types/LeavePolicyTypes";
 
 // Spreadsheets evaluate a leading =, +, - or @ as a formula even inside a quoted
@@ -142,6 +151,47 @@ export const validateBulkAssignCsv = (
     payload: buildBulkAssignPayload(parseResult.data, headers)
   };
 };
+
+export const toBulkAssignPreviewRow = (
+  row: BulkAssignPolicyRow
+): BulkAssignPolicyPreviewRow => {
+  if (row.effectiveDate === "") {
+    return {
+      employeeName: row.employeeName,
+      policyName: row.policyName,
+      effectiveDate: null,
+      isEffectiveDateInvalid: false
+    };
+  }
+
+  const effectiveDate = DateTime.fromFormat(
+    row.effectiveDate,
+    REVERSE_DATE_FORMAT
+  );
+
+  return {
+    employeeName: row.employeeName,
+    policyName: row.policyName,
+    effectiveDate: effectiveDate.isValid
+      ? effectiveDate.toFormat(MEDIUM_DATE_FORMAT)
+      : row.effectiveDate,
+    isEffectiveDateInvalid: !effectiveDate.isValid
+  };
+};
+
+export const toBulkAssignRecordPreviewRow = (
+  record: BulkAssignPolicyRecord
+): BulkAssignPolicyPreviewRow => ({
+  employeeName: record.employeeName,
+  policyName: record.policyName,
+  effectiveDate:
+    record.effectiveDateType === EffectiveDateType.JOIN_DATE
+      ? null
+      : DateTime.fromFormat(record.effectiveFrom, DATE_FORMAT).toFormat(
+          MEDIUM_DATE_FORMAT
+        ),
+  isEffectiveDateInvalid: false
+});
 
 export const downloadBulkAssignPolicyTemplate = (
   headers: BulkAssignCsvHeaders,

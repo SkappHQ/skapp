@@ -1,6 +1,6 @@
 import { ButtonV2 } from "@skapp/skapp-ui";
 import { ParseResult, parse } from "papaparse";
-import { FC, useState } from "react";
+import { FC, useMemo, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import DragAndDropField from "~community/common/components/molecules/DragAndDropField/DragAndDropField";
@@ -10,6 +10,7 @@ import { useToast } from "~community/common/providers/ToastProvider";
 import { FileUploadType } from "~community/common/types/CommonTypes";
 import { IconName } from "~community/common/types/IconTypes";
 import { useBulkAssignLeavePolicies } from "~community/leave/api/LeavePolicyAssignmentApi";
+import BulkAssignPolicyPreviewTable from "~community/leave/components/molecules/BulkAssignPolicyModals/BulkAssignPolicyPreviewTable";
 import {
   CSV_DELIMITER,
   MAX_BULK_ASSIGN_ROWS
@@ -21,7 +22,10 @@ import {
   BulkAssignPolicyPayload,
   BulkAssignPolicyResponse
 } from "~community/leave/types/LeavePolicyTypes";
-import { validateBulkAssignCsv } from "~community/leave/utils/bulkAssignPolicyUtils";
+import {
+  toBulkAssignPreviewRow,
+  validateBulkAssignCsv
+} from "~community/leave/utils/bulkAssignPolicyUtils";
 
 interface Props {
   onComplete: (assignmentResult: BulkAssignPolicyResponse) => void;
@@ -43,6 +47,11 @@ const BulkAssignPolicyUploadStep: FC<Props> = ({ onComplete, onBack }) => {
   const [fileError, setFileError] = useState<string>("");
   const [assignmentPayload, setAssignmentPayload] =
     useState<BulkAssignPolicyPayload | null>(null);
+
+  const previewRows = useMemo(
+    () => assignmentPayload?.assignments.map(toBulkAssignPreviewRow) ?? [],
+    [assignmentPayload]
+  );
 
   const showAssignmentResultToast = (
     assignmentResult: BulkAssignPolicyResponse
@@ -167,6 +176,15 @@ const BulkAssignPolicyUploadStep: FC<Props> = ({ onComplete, onBack }) => {
         customError={fileError}
         accessibility={{ componentName: translateText(["title"]) }}
       />
+
+      {previewRows.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="body2 text-secondary-text">
+            {translateText(["previewDescription"])}
+          </p>
+          <BulkAssignPolicyPreviewTable rows={previewRows} />
+        </div>
+      )}
 
       <div className="flex flex-row justify-end gap-3">
         <ButtonV2
