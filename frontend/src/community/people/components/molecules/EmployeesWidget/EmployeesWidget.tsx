@@ -46,7 +46,6 @@ const EmployeesWidget = ({ team }: Props): JSX.Element => {
   useEffect(() => {
     setEmployeeDataParams(DataFilterEnums.ACCOUNT_STATUS, [dataCategory]);
     setEmployeeDataParams(DataFilterEnums.TEAM, team === -1 ? [""] : [team]);
-    setEmployeeDataParams(DataFilterEnums.ROLE, "");
     if (employeeData?.pages) {
       const employeeDataItems = employeeData?.pages
         ?.map((page: any) => page?.items)
