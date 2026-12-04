@@ -156,6 +156,8 @@ const EmploymentDetailsForm = ({
       !isAddFlow &&
       !employmentFormErrors?.email
     ) {
+      setIsUnsavedChangesModalOpen(false);
+      setIsUnsavedModalSaveButtonClicked(false);
       setIsReinviteConfirmationModalOpen(true);
       return;
     }
@@ -263,6 +265,7 @@ const EmploymentDetailsForm = ({
       <ReinviteConfirmationModal
         onCancel={() => {
           setIsReinviteConfirmationModalOpen(false);
+          setNextStep(currentStep);
 
           setEmploymentDetails({
             employmentDetails: {
