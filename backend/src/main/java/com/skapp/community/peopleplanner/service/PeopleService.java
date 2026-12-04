@@ -69,7 +69,7 @@ public interface PeopleService {
 
 	ResponseEntityDto hasSupervisoryRoles(Long employeeId);
 
-	void modifySubscriptionQuantity(long quantity, boolean isIncrement, boolean isFromEmployeeBulk);
+	void modifySubscriptionQuantity(long quantity, boolean isIncrement);
 
 	void updateUserStatus(Long userId, AccountStatus status, boolean isDelete);
 
