@@ -282,10 +282,6 @@ const nextConfig = {
         destination: "/enterprise/verify/email"
       },
       {
-        source: "/verify/success",
-        destination: "/enterprise/verify/success"
-      },
-      {
         source: "/redirect",
         destination: "/enterprise/redirect"
       },
