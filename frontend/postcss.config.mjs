@@ -1,4 +1,4 @@
-// @rootcodelabs/skapp-ui ships an `@import url("https://fonts.googleapis.com/...")`
+// @skapp/skapp-ui ships an `@import url("https://fonts.googleapis.com/...")`
 // in the middle of its stylesheet. Once Tailwind inlines that stylesheet the
 // import no longer sits at the top of the file, which Turbopack's CSS parser
 // rejects outright. Inter is already loaded through next/font in pages/_app.tsx,

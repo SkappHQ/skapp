@@ -85,3 +85,11 @@ export enum TimePeriodEnums {
   LAST_30_DAYS = "last30DaysGroup",
   OLDER = "olderGroup"
 }
+
+export enum SettingsTabIds {
+  ACCOUNT = "account",
+  ORGANIZATION = "organization",
+  MODULES = "modules",
+  INTEGRATIONS = "integrations",
+  BILLING = "billing"
+}

@@ -7,9 +7,7 @@ import {
   CrmDealRecord,
   CrmIndustryRecord,
   CrmOwnerRecord,
-  CrmStageRecord,
-  CrmTaskRecord,
-  CrmTaskTypeRecord
+  CrmStageRecord
 } from "~community/crm/types/CrmCommonTypes";
 import { CrmDataSliceTypes } from "~community/crm/types/SliceTypes";
 import { CrmStore } from "~community/crm/types/StoreTypes";
@@ -24,10 +22,8 @@ const CrmDataSlice: StateCreator<
   contacts: {},
   deals: {},
   board: {},
-  tasks: {},
   owners: {},
   stages: {},
-  taskTypes: {},
   industries: {},
 
   setCompanies: (companies: CrmCompanyRecord) => set({ companies }),
@@ -38,13 +34,9 @@ const CrmDataSlice: StateCreator<
 
   setBoardColumn: (board: CrmBoardRecord) => set({ board }),
 
-  setTasks: (tasks: CrmTaskRecord) => set({ tasks }),
-
   setOwners: (owners: CrmOwnerRecord) => set({ owners }),
 
   setStages: (stages: CrmStageRecord) => set({ stages }),
-
-  setTaskTypes: (taskTypes: CrmTaskTypeRecord) => set({ taskTypes }),
 
   setIndustries: (industries: CrmIndustryRecord) => set({ industries })
 });

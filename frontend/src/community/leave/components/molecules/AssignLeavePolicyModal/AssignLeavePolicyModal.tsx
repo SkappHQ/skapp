@@ -1,4 +1,4 @@
-import { SmallModal } from "@rootcodelabs/skapp-ui";
+import { SmallModal } from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { FC, useMemo, useState } from "react";
 

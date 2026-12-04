@@ -1,4 +1,4 @@
-import { SortConfig } from "@rootcodelabs/skapp-ui";
+import { SortConfig } from "@skapp/skapp-ui";
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

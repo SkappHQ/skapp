@@ -1,7 +1,7 @@
 name: Build Node.js App
 
-# PR trigger disabled until an NPM_READ_TOKEN secret is added; npm install needs
-# it to fetch @rootcodelabs/skapp-ui from GitHub Packages
+# PR trigger disabled: the build needs the private enterprise submodules, which
+# this workflow doesn't check out, so it fails on the community fallbacks
 on:
   workflow_dispatch:
   # pull_request:

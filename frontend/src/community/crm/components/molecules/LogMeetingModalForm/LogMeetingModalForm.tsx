@@ -4,7 +4,7 @@ import {
   Dropdown,
   InputField,
   TextArea
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FormikProps } from "formik";
 import { FC, useState } from "react";
 import { useShallow } from "zustand/react/shallow";

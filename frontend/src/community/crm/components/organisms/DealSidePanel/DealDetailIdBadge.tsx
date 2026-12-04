@@ -1,4 +1,4 @@
-import { CrmIcon } from "@rootcodelabs/skapp-ui";
+import { CrmIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 interface DealDetailIdBadgeProps {

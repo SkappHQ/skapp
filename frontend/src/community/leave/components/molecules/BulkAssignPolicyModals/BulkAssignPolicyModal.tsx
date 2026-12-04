@@ -1,4 +1,4 @@
-import { SmallModal } from "@rootcodelabs/skapp-ui";
+import { SmallModal } from "@skapp/skapp-ui";
 import { FC, ReactNode, useState } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

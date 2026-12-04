@@ -1,6 +1,6 @@
 import { Box, Stack, Tooltip, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { InfinityIcon, ArrowRightIcon, ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { InfinityIcon, ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
 import { KeyboardEvent, MouseEvent, forwardRef, useState } from "react";
 
 import { ToastType } from "~community/common/enums/ComponentEnums";

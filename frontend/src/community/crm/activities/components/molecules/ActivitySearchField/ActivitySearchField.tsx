@@ -1,4 +1,4 @@
-import { InputField, SearchIcon } from "@rootcodelabs/skapp-ui";
+import { InputField, SearchIcon } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, useEffect, useState } from "react";
 
 import { SEARCH_DEBOUNCE_DELAY } from "~community/common/constants/commonConstants";

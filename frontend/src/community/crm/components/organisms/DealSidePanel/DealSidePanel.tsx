@@ -1,4 +1,4 @@
-import { SidePanel } from "@rootcodelabs/skapp-ui";
+import { SidePanel } from "@skapp/skapp-ui";
 import { FC, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

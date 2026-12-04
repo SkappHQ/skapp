@@ -8,7 +8,7 @@ import {
 import { type Theme, useTheme } from "@mui/material/styles";
 import { LocalizationProvider, MobileTimePicker } from "@mui/x-date-pickers";
 import { AdapterLuxon } from "@mui/x-date-pickers/AdapterLuxon";
-import { TimesheetIcon } from "@rootcodelabs/skapp-ui";
+import { TimesheetIcon } from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { useState } from "react";
 

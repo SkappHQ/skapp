@@ -1,4 +1,4 @@
-import { ButtonV2, CloseIcon, SmallModal } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { FC, ReactNode, useState } from "react";
 
 import AreYouSureModal from "~community/common/components/molecules/AreYouSureModal/AreYouSureModal";

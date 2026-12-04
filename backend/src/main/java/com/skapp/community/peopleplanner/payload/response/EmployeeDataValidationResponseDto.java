@@ -15,6 +15,8 @@ public class EmployeeDataValidationResponseDto {
 
 	private Boolean isGoogleDomain;
 
+	private Boolean isMicrosoftDomain;
+
 	private Boolean isGuestUser;
 
 	private Boolean isTerminatedUser;

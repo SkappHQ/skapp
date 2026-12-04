@@ -1,4 +1,4 @@
-import { Card, Label } from "@rootcodelabs/skapp-ui";
+import { Card, Label } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { CrmMetricLabelThemeEnum } from "~community/crm/enums/common";

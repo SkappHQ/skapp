@@ -121,8 +121,25 @@ const EmploymentDetailsForm = ({
     return true;
   };
 
+  const validateMicrosoftDomain = (): boolean => {
+    if (
+      isEnterpriseMode &&
+      email &&
+      globalLogin === LoginMethodsEnums.MICROSOFT.toString() &&
+      emailValidation &&
+      !emailValidation.isMicrosoftDomain
+    ) {
+      employmentDetailsRef.current?.setFieldError?.(
+        "email",
+        translateText(["addResource", "generalDetails", "workEmailMicrosoft"])
+      );
+      return false;
+    }
+    return true;
+  };
+
   const onSave = async () => {
-    if (!validateGoogleDomain()) {
+    if (!validateGoogleDomain() || !validateMicrosoftDomain()) {
       return;
     }
 

@@ -1,4 +1,4 @@
-import { StatusComponent } from "@rootcodelabs/skapp-ui";
+import { StatusComponent } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 interface Props {

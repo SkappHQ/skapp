@@ -1,4 +1,4 @@
-import { Label } from "@rootcodelabs/skapp-ui";
+import { Label } from "@skapp/skapp-ui";
 import { createElement } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

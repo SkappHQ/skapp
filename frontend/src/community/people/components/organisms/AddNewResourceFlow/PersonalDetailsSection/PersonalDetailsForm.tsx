@@ -1,5 +1,5 @@
 import { Stack, type Theme, useTheme } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import Head from "next/head";
 import {
   Dispatch,

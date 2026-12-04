@@ -1,4 +1,4 @@
-import { SmallModal } from "@rootcodelabs/skapp-ui";
+import { SmallModal } from "@skapp/skapp-ui";
 import React from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

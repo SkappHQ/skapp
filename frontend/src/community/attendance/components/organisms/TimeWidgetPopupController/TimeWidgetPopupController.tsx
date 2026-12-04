@@ -1,4 +1,4 @@
-import { DialogRole, SmallModal } from "@rootcodelabs/skapp-ui";
+import { DialogRole, SmallModal } from "@skapp/skapp-ui";
 import { JSX, useEffect, useState } from "react";
 
 import { useUpdateEmployeeStatus } from "~community/attendance/api/AttendanceApi";

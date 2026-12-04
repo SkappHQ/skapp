@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 
+import { SettingsTabIds } from "~community/common/enums/CommonEnums";
 import {
   AdminTypes,
   EmployeeTypes,
@@ -7,9 +8,14 @@ import {
 } from "~community/common/types/AuthTypes";
 
 export interface SettingsTab {
-  id: string;
+  id: SettingsTabIds;
   label: string;
   requiredRoles: (AdminTypes | ManagerTypes | EmployeeTypes)[];
   component: ReactNode;
   position?: number;
+}
+
+export interface IntegrationsTabVisibility {
+  isIntegrationsTabVisible: boolean;
+  isLoading: boolean;
 }

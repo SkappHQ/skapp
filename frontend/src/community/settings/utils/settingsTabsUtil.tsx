@@ -1,3 +1,4 @@
+import { SettingsTabIds } from "~community/common/enums/CommonEnums";
 import {
   AdminTypes,
   EmployeeTypes,
@@ -13,7 +14,7 @@ export const getSettingsTabs = (
 ): SettingsTab[] => {
   return [
     {
-      id: "account",
+      id: SettingsTabIds.ACCOUNT,
       label: translateText(["tabs", "account"]),
       requiredRoles: [
         AdminTypes.SUPER_ADMIN,
@@ -31,7 +32,7 @@ export const getSettingsTabs = (
       position: 1
     },
     {
-      id: "organization",
+      id: SettingsTabIds.ORGANIZATION,
       label: translateText(["tabs", "organization"]),
       requiredRoles: [AdminTypes.SUPER_ADMIN],
       component: <OrganizationSettings />,

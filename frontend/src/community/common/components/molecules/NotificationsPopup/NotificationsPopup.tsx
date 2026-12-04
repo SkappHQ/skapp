@@ -1,4 +1,4 @@
-import { ButtonV2, EmptyDataView } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, EmptyDataView } from "@skapp/skapp-ui";
 import { useRouter } from "next/navigation";
 import { JSX, Key } from "react";
 

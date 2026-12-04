@@ -1,4 +1,4 @@
-import { SortConfig } from "@rootcodelabs/skapp-ui";
+import { SortConfig } from "@skapp/skapp-ui";
 
 import { SortOrderTypes } from "~community/common/types/CommonTypes";
 import { CrmDealSortEnum } from "~community/crm/enums/common";

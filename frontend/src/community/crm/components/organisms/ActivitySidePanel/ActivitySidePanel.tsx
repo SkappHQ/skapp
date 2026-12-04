@@ -3,7 +3,7 @@ import {
   KebabMenu,
   MenuItemProps,
   SidePanel
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { FC, ReactNode, useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 

@@ -1,4 +1,4 @@
-import { InputField } from "@rootcodelabs/skapp-ui";
+import { InputField } from "@skapp/skapp-ui";
 import { FC, KeyboardEvent } from "react";
 
 import { useInlineEditForm } from "~community/crm/hooks/useInlineEditForm";

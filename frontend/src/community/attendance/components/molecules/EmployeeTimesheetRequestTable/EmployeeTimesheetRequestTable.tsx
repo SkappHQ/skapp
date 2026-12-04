@@ -1,6 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { Badge } from "@rootcodelabs/skapp-ui";
+import { Badge } from "@skapp/skapp-ui";
 import { FC, JSX } from "react";
 
 import { useCancelTimeRequest } from "~community/attendance/api/AttendanceEmployeeApi";

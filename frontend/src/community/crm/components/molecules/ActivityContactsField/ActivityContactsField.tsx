@@ -1,4 +1,4 @@
-import { MultiSelectSearchDropdown } from "@rootcodelabs/skapp-ui";
+import { MultiSelectSearchDropdown } from "@skapp/skapp-ui";
 import { FormikProps } from "formik";
 import { FC, ReactNode, useState } from "react";
 import { useShallow } from "zustand/react/shallow";

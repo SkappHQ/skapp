@@ -1,4 +1,4 @@
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { Dispatch, JSX, SetStateAction, useEffect } from "react";
 
 import RightArrowIcon from "~community/common/assets/Icons/RightArrowIcon";

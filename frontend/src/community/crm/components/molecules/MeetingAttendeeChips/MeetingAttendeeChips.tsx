@@ -1,4 +1,4 @@
-import { Chip } from "@rootcodelabs/skapp-ui";
+import { Chip } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

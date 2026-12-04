@@ -4,7 +4,7 @@ import {
   SaveIcon,
   SmallModal,
   TextArea
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import { ChangeEvent, FC } from "react";
 

@@ -1,6 +1,6 @@
 import { Box, Stack } from "@mui/material";
 import { Theme, useTheme } from "@mui/material/styles";
-import { ArrowRightIcon, ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import React from "react";
 

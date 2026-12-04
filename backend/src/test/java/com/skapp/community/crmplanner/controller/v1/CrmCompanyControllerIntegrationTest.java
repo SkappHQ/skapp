@@ -6,16 +6,12 @@ import com.skapp.community.crmplanner.model.CrmActivityTask;
 import com.skapp.community.crmplanner.model.CrmDeal;
 import com.skapp.community.crmplanner.model.CrmIndustry;
 import com.skapp.community.crmplanner.model.CrmDealStage;
-import com.skapp.community.crmplanner.model.CrmTask;
-import com.skapp.community.crmplanner.model.CrmTaskType;
 import com.skapp.community.common.model.User;
 import com.skapp.community.common.payload.response.PageDto;
 import com.skapp.community.common.repository.UserDao;
 import com.skapp.community.common.security.AuthorityService;
 import com.skapp.community.crmplanner.payload.request.CrmContactMetricRequestDto;
 import com.skapp.community.crmplanner.payload.request.CrmDealFilterDto;
-import com.skapp.community.crmplanner.payload.request.CrmTaskFilterDto;
-import com.skapp.community.crmplanner.payload.response.CrmTaskResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmCompanyMetricsResponseDto;
 import com.skapp.community.crmplanner.payload.response.CrmContactListItemDto;
 import com.skapp.community.crmplanner.payload.response.CrmDealResponseDto;
@@ -27,12 +23,9 @@ import com.skapp.community.crmplanner.repository.CrmContactDao;
 import com.skapp.community.crmplanner.repository.CrmDealDao;
 import com.skapp.community.crmplanner.repository.CrmDealStageDao;
 import com.skapp.community.crmplanner.repository.CrmIndustryDao;
-import com.skapp.community.crmplanner.repository.CrmTaskDao;
-import com.skapp.community.crmplanner.repository.CrmTaskTypeDao;
 import com.skapp.community.crmplanner.type.CrmActivityTaskPriority;
 import com.skapp.community.crmplanner.type.CrmDealPriority;
 import com.skapp.community.crmplanner.type.CrmDealStageType;
-import com.skapp.community.crmplanner.type.CrmTaskPriority;
 import com.skapp.community.peopleplanner.repository.EmployeeDao;
 import com.skapp.TestSkappApplication;
 import com.skapp.community.common.service.JwtService;
@@ -56,7 +49,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
@@ -125,11 +117,7 @@ class CrmCompanyControllerIntegrationTest {
 
 	private final CrmContactDao crmContactDao;
 
-	private final CrmTaskDao crmTaskDao;
-
 	private final CrmActivityTaskDao crmActivityTaskDao;
-
-	private final CrmTaskTypeDao crmTaskTypeDao;
 
 	private final EmployeeDao employeeDao;
 
@@ -477,7 +465,7 @@ class CrmCompanyControllerIntegrationTest {
 	}
 
 	@Test
-	@DisplayName("Delete company with associated records - Keeps contacts, deals and tasks visible")
+	@DisplayName("Delete company with associated records - Keeps contacts and deals visible")
 	void deleteCompany_WithAssociatedRecords_KeepsAllAssociatedRecordsVisible() throws Exception {
 		ResultActions createResult = performPostRequest(createValidPayload()).andExpect(status().isCreated());
 		Long companyId = objectMapper.readTree(createResult.andReturn().getResponse().getContentAsString())
@@ -510,29 +498,11 @@ class CrmCompanyControllerIntegrationTest {
 		deal.setOrderIndex("a0");
 		Long dealId = crmDealDao.save(deal).getId();
 
-		CrmTaskType taskType = new CrmTaskType();
-		taskType.setName("Test Task Type");
-		taskType.setOrderIndex(1);
-		crmTaskTypeDao.save(taskType);
-
-		CrmTask task = new CrmTask();
-		task.setName("Test Task");
-		task.setType(taskType);
-		task.setPriority(CrmTaskPriority.MEDIUM);
-		task.setOwner(employeeDao.getReferenceById(1L));
-		task.setContact(contact);
-		task.setDeal(deal);
-		task.setCompany(crmCompanyDao.getReferenceById(companyId));
-		Long taskId = crmTaskDao.save(task).getId();
-
 		assertThat(crmDealDao.findDeals(new CrmDealFilterDto(), null, PageRequest.of(0, 100)).getContent())
 			.extracting(CrmDealResponseDto::getId)
 			.contains(dealId);
 		assertThat(crmContactDao.getContacts(new CrmContactMetricRequestDto(), PageRequest.of(0, 100), Instant.now())
 			.getContent()).extracting(CrmContactListItemDto::getId).contains(contactId);
-		assertThat(crmTaskDao.findTasks(1L, new CrmTaskFilterDto(), Pageable.unpaged()).getContent())
-			.extracting(CrmTaskResponseDto::getId)
-			.contains(taskId);
 
 		performDeleteRequest(companyId).andExpect(status().isOk())
 			.andExpect(jsonPath(STATUS_PATH).value(STATUS_SUCCESSFUL))
@@ -543,8 +513,6 @@ class CrmCompanyControllerIntegrationTest {
 		assertThat(remainingDeal.getIsDeleted()).isFalse();
 		CrmContact remainingContact = crmContactDao.findById(contactId).orElseThrow();
 		assertThat(remainingContact.getIsDeleted()).isFalse();
-		CrmTask remainingTask = crmTaskDao.findById(taskId).orElseThrow();
-		assertThat(remainingTask.getIsDeleted()).isFalse();
 
 		PageDto contactsPage = (PageDto) contactService.getContacts(new CrmContactMetricRequestDto())
 			.getResults()
@@ -573,28 +541,6 @@ class CrmCompanyControllerIntegrationTest {
 			.as("deal remains visible after its company is deleted")
 			.singleElement()
 			.satisfies(d -> assertThat(d.getCompanyId()).as("deleted company is presented as blank").isNull());
-
-		assertThat(crmTaskDao.findTasks(1L, new CrmTaskFilterDto(), Pageable.unpaged()).getContent())
-			.as("task remains visible after its company is deleted")
-			.extracting(CrmTaskResponseDto::getId)
-			.contains(taskId);
-
-		assertThat(crmTaskDao.findTaskMetricsByContactId(contactId, Instant.now()).getOpenTasksCount())
-			.as("contact task metrics still count tasks of a deleted company")
-			.isEqualTo(1L);
-		assertThat(crmTaskDao.findOpenTaskSummaryByContactIds(java.util.List.of(contactId), Instant.now()))
-			.as("open task summary still counts tasks of a deleted company")
-			.extracting(s -> s.getContactId())
-			.contains(contactId);
-		assertThat(crmTaskDao.countTasksByDealIds(java.util.List.of(dealId), null))
-			.as("deal task count still counts tasks of a deleted company")
-			.containsEntry(dealId, 1L);
-		assertThat(crmTaskDao.countTasksByDealIds(java.util.List.of(dealId), 1L))
-			.as("deal task count scoped to the task owner still counts tasks of a deleted company")
-			.containsEntry(dealId, 1L);
-		assertThat(crmTaskDao.countTasksByDealIds(java.util.List.of(dealId), 2L))
-			.as("deal task count scoped to another owner excludes the task")
-			.doesNotContainKey(dealId);
 	}
 
 	@Test
@@ -949,22 +895,6 @@ class CrmCompanyControllerIntegrationTest {
 	}
 
 	private int orderIndexCounter = 0;
-
-	private void createCompanyTask(Long companyId, Instant dueAt) {
-		CrmTaskType taskType = new CrmTaskType();
-		taskType.setName("Metrics Task Type");
-		taskType.setOrderIndex(1);
-		crmTaskTypeDao.save(taskType);
-
-		CrmTask task = new CrmTask();
-		task.setName("Metrics Task");
-		task.setType(taskType);
-		task.setPriority(CrmTaskPriority.MEDIUM);
-		task.setOwner(employeeDao.getReferenceById(1L));
-		task.setCompany(crmCompanyDao.getReferenceById(companyId));
-		task.setDueAt(dueAt);
-		crmTaskDao.save(task);
-	}
 
 	private void createCompanyActivityTask(Long companyId, Instant dueAt) {
 		CrmActivityTask task = new CrmActivityTask();

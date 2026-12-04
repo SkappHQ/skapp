@@ -1,4 +1,4 @@
-import { DatePicker } from "@rootcodelabs/skapp-ui";
+import { DatePicker } from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { FC } from "react";
 

@@ -3,7 +3,7 @@ import {
   DropdownValue,
   DropdownWithSearchablePopup,
   TriggerProps
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import { CSSProperties, FC, RefObject, useRef } from "react";
 
 import SidePanelLinkButton from "~community/crm/components/molecules/SidePanelLinkButton/SidePanelLinkButton";

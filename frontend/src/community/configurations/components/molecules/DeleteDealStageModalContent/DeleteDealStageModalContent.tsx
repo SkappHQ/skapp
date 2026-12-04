@@ -1,4 +1,4 @@
-import { ButtonV2, CloseIcon, DeleteButtonIcon } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, CloseIcon, DeleteButtonIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 import { useShallow } from "zustand/react/shallow";
 

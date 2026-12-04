@@ -15,12 +15,6 @@ export enum CrmKanbanDragType {
   DEAL = "deal"
 }
 
-export enum CrmTaskTabEnum {
-  MY_TASKS = "my tasks",
-  ALL_TASKS = "all tasks",
-  COMPLETED_TASKS = "completed tasks"
-}
-
 export enum CrmIndustryEnum {
   ACCOMMODATION_SERVICES = "ACCOMMODATION_SERVICES",
   ADMINISTRATIVE_AND_SUPPORT_SERVICES = "ADMINISTRATIVE_AND_SUPPORT_SERVICES",
@@ -56,11 +50,6 @@ export enum CrmMetricLabelThemeEnum {
   RED = "RED"
 }
 
-export enum CrmTaskStatusEnum {
-  PENDING = "PENDING",
-  COMPLETED = "COMPLETED"
-}
-
 export enum CrmActivityTaskStatusEnum {
   OVERDUE = "OVERDUE",
   TODAY = "TODAY",
@@ -78,11 +67,6 @@ export enum CrmActivityAssociationMessageEnum {
   DEAL_MISMATCH = "DEAL_MISMATCH",
   DEAL_CLEARED = "DEAL_CLEARED",
   COMPANY_MISMATCH = "COMPANY_MISMATCH"
-}
-
-export enum CrmTaskSortEnum {
-  DUE_AT = "DUE_AT",
-  LAST_MODIFIED_DATE = "LAST_MODIFIED_DATE"
 }
 
 export enum CrmDealSortEnum {

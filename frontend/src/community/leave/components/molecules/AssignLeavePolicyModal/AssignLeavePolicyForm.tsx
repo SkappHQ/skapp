@@ -4,9 +4,8 @@ import {
   Dropdown,
   InfoTipBanner,
   InputField,
-  RadioButton,
-  Tooltip
-} from "@rootcodelabs/skapp-ui";
+  RadioButton
+} from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { FC, useMemo } from "react";
 
@@ -17,7 +16,10 @@ import type {
 } from "~community/common/components/organisms/TableView/types";
 import { useCalendarPopperPlacement } from "~community/common/hooks/useCalendarPopperPlacement";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { JOIN_DATE_ERROR_ID } from "~community/leave/constants/leavePolicyConstants";
+import {
+  EFFECTIVE_DATE_LABEL_ID,
+  JOIN_DATE_ERROR_ID
+} from "~community/leave/constants/leavePolicyConstants";
 import {
   AccrualPreviewRow,
   EffectiveDateType
@@ -106,7 +108,7 @@ const AssignLeavePolicyForm: FC<Props> = ({
         )}
 
         <div className="flex flex-col gap-2">
-          <p className="body2 text-secondary-text">
+          <p id={EFFECTIVE_DATE_LABEL_ID} className="body2 text-secondary-text">
             {translateText(["assignModal", "effectiveDateLabel"])}
           </p>
           {joinDateWarning && (
@@ -114,17 +116,18 @@ const AssignLeavePolicyForm: FC<Props> = ({
           )}
           <div
             role="radiogroup"
-            aria-label={translateText(["assignModal", "effectiveDateLabel"])}
+            aria-labelledby={EFFECTIVE_DATE_LABEL_ID}
+            aria-invalid={isJoinDateErrorVisible || undefined}
+            aria-describedby={
+              isJoinDateErrorVisible ? JOIN_DATE_ERROR_ID : undefined
+            }
             className="flex flex-col gap-2"
           >
             <button
               type="button"
               role="radio"
               aria-checked={effectiveDateType === EffectiveDateType.JOIN_DATE}
-              aria-invalid={isJoinDateErrorVisible}
-              aria-describedby={
-                isJoinDateErrorVisible ? JOIN_DATE_ERROR_ID : undefined
-              }
+              title={translateText(["assignModal", "joinDateOptionTooltip"])}
               onClick={() =>
                 onEffectiveDateTypeChange(EffectiveDateType.JOIN_DATE)
               }
@@ -134,20 +137,12 @@ const AssignLeavePolicyForm: FC<Props> = ({
                 isSelected={effectiveDateType === EffectiveDateType.JOIN_DATE}
                 variant="dot"
               />
-              <Tooltip
-                content={translateText([
-                  "assignModal",
-                  "joinDateOptionTooltip"
-                ])}
-                position="bottom"
-              >
-                <span className="body1 flex items-center gap-1.5 text-black">
-                  {translateText(["assignModal", "joinDateOption"])}
-                  {joinDateLabel && (
-                    <span className="body2 text-black">({joinDateLabel})</span>
-                  )}
-                </span>
-              </Tooltip>
+              <span className="body1 flex items-center gap-1.5 text-black">
+                {translateText(["assignModal", "joinDateOption"])}
+                {joinDateLabel && (
+                  <span className="body2 text-black">({joinDateLabel})</span>
+                )}
+              </span>
             </button>
             {isJoinDateErrorVisible && (
               <p
@@ -231,14 +226,12 @@ const AssignLeavePolicyForm: FC<Props> = ({
 
         {accrualPreview.length > 0 && (
           <div className="flex flex-col gap-2">
-            <Tooltip
-              content={translateText(["assignModal", "accrualPreviewTooltip"])}
-              position="top"
+            <p
+              title={translateText(["assignModal", "accrualPreviewTooltip"])}
+              className="body2 w-fit text-secondary-text"
             >
-              <p className="body2 text-secondary-text">
-                {translateText(["assignModal", "accrualPreviewTitle"])}
-              </p>
-            </Tooltip>
+              {translateText(["assignModal", "accrualPreviewTitle"])}
+            </p>
             <TableView
               ariaLabel={{
                 regionAriaLabel: translateText([

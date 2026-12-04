@@ -1,4 +1,4 @@
-import { FilterListIcon, IconButton, Popper } from "@rootcodelabs/skapp-ui";
+import { FilterListIcon, IconButton, Popper } from "@skapp/skapp-ui";
 import { FC, MouseEvent, useState } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";

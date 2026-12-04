@@ -7,7 +7,7 @@ import {
   useTheme
 } from "@mui/material";
 import { type SxProps } from "@mui/system";
-import { BreadcrumbItem, ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { BreadcrumbItem, ButtonV2 } from "@skapp/skapp-ui";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { ComponentProps, JSX, memo, useEffect, useMemo } from "react";

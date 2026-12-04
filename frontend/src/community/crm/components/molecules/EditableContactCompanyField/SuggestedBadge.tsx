@@ -1,4 +1,4 @@
-import { Badge } from "@rootcodelabs/skapp-ui";
+import { Badge } from "@skapp/skapp-ui";
 import { FC, ReactNode } from "react";
 
 interface SuggestedBadgeProps {

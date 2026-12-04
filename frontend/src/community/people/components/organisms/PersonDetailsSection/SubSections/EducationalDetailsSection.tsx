@@ -1,5 +1,5 @@
 import { Grid2 as Grid } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { JSX } from "react";
 

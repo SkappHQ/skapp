@@ -1,4 +1,4 @@
-import { ButtonV2, InputField, SmallModal } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, InputField, SmallModal } from "@skapp/skapp-ui";
 import { AxiosError } from "axios";
 import { useFormik } from "formik";
 import { useRouter } from "next/router";

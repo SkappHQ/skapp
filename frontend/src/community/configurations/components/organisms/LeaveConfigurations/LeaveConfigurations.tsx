@@ -1,18 +1,17 @@
 import { Tooltip } from "@mui/material";
-import { Toggle } from "@rootcodelabs/skapp-ui";
+import { Toggle } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { FC, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import ROUTES from "~community/common/constants/routes";
 import { ToastType } from "~community/common/enums/ComponentEnums";
-// TODO: Restore once a feature flag exists for multi-level leave approval
-// import useSessionData from "~community/common/hooks/useSessionData";
+import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { IconName } from "~community/common/types/IconTypes";
 import EnableLeavePoliciesConfirmModal from "~community/configurations/components/molecules/EnableLeavePoliciesConfirmModal/EnableLeavePoliciesConfirmModal";
-// import LeaveApprovalSettings from "~community/configurations/components/organisms/LeaveApprovalSettings/LeaveApprovalSettings";
+import LeaveApprovalSettings from "~community/configurations/components/organisms/LeaveApprovalSettings/LeaveApprovalSettings";
 import { useEnableLeavePolicies } from "~community/leave/api/LeavePolicyApi";
 import useCanManageLeavePolicies from "~community/leave/hooks/useCanManageLeavePolicies";
 import useLeavePoliciesEnabled from "~community/leave/hooks/useLeavePoliciesEnabled";
@@ -23,7 +22,7 @@ const LeaveConfigurations: FC = () => {
   const { setToastMessage } = useToast();
 
   const canManageLeavePolicies = useCanManageLeavePolicies();
-  // const { isPeopleAdmin } = useSessionData();
+  const { isPeopleAdmin } = useSessionData();
   const { isLeavePoliciesEnabled, isLoading, isError } =
     useLeavePoliciesEnabled();
 
@@ -144,8 +143,7 @@ const LeaveConfigurations: FC = () => {
         </>
       )}
 
-      {/* TODO: Restore once a feature flag exists for multi-level leave approval */}
-      {/* {isPeopleAdmin && isLeavePoliciesEnabled && <LeaveApprovalSettings />} */}
+      {isPeopleAdmin && isLeavePoliciesEnabled && <LeaveApprovalSettings />}
 
       <EnableLeavePoliciesConfirmModal
         isOpen={isConfirmModalOpen}

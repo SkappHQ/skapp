@@ -1,5 +1,5 @@
 import { type Theme, useTheme } from "@mui/material/styles";
-import { LocationPinIcon, Tooltip } from "@rootcodelabs/skapp-ui";
+import { LocationPinIcon, Tooltip } from "@skapp/skapp-ui";
 import {
   ChangeEvent,
   JSX,

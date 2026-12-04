@@ -1,4 +1,4 @@
-import { LargeModal } from "@rootcodelabs/skapp-ui";
+import { LargeModal } from "@skapp/skapp-ui";
 import { MapMouseEvent } from "@vis.gl/react-google-maps";
 import { FormikProps } from "formik";
 import { useCallback } from "react";

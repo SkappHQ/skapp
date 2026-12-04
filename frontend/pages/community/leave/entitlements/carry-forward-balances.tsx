@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { type NextPage } from "next";
 import { useRouter } from "next/navigation";
 import { JSX, useMemo, useState } from "react";

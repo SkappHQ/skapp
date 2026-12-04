@@ -1,4 +1,4 @@
-import { InputField, SearchIcon } from "@rootcodelabs/skapp-ui";
+import { InputField, SearchIcon } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, useMemo, useState } from "react";
 
 import { SearchableDropdownItem } from "~community/common/components/molecules/SearchableDropdown/SearchableDropdown";

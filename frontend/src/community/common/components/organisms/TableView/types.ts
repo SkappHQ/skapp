@@ -5,7 +5,7 @@ import type {
   TableToolBarProps,
   TableV2Props,
   TableV2Variant
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 import type { ReactNode } from "react";
 
 export type {
@@ -13,7 +13,7 @@ export type {
   GridRow,
   PageSizeSelectorProps,
   TableV2Variant
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 
 /** Static pagination — 0-based, passed straight through to TableV2. */
 export interface TableViewPagination {

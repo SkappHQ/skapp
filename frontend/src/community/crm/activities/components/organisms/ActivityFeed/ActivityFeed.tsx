@@ -1,8 +1,4 @@
-import {
-  ButtonV2Props,
-  EmptyDataView,
-  SearchIcon
-} from "@rootcodelabs/skapp-ui";
+import { ButtonV2Props, EmptyDataView, SearchIcon } from "@skapp/skapp-ui";
 import { FC, useMemo } from "react";
 
 import { useInfiniteScroll } from "~community/common/hooks/useInfiniteScroll";

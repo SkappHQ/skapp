@@ -1,4 +1,4 @@
-import { ButtonV2, Checkbox } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, Checkbox } from "@skapp/skapp-ui";
 import { FC, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";

@@ -1,5 +1,5 @@
 import { Stack, Typography } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { useFormik } from "formik";
 import React, { useEffect } from "react";
 

@@ -1,4 +1,5 @@
-import { Box, CircularProgress, useTheme } from "@mui/material";
+import { Box, useTheme } from "@mui/material";
+import { Spinner } from "@skapp/skapp-ui";
 
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
@@ -34,10 +35,7 @@ const FullScreenLoader = ({
       aria-live="polite"
       aria-label={translateAria(["loading"])}
     >
-      <CircularProgress
-        sx={{ color: theme.palette.primary.light }}
-        aria-hidden="true"
-      />
+      <Spinner size={40} color="blue-mid" />
     </Box>
   );
 };

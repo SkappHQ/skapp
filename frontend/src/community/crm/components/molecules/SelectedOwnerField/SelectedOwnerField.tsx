@@ -1,4 +1,4 @@
-import { CloseIcon } from "@rootcodelabs/skapp-ui";
+import { CloseIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import OwnerAvatarChip from "~community/crm/components/atoms/OwnerAvatarChip/OwnerAvatarChip";

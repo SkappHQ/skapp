@@ -474,7 +474,7 @@ describe("getDayDifference", () => {
 describe("formatRelativeDateTime", () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    jest.setSystemTime(new Date("2024-03-15T12:00:00"));
+    jest.setSystemTime(DateTime.now().set({ day: 15, hour: 12 }).toJSDate());
   });
 
   afterEach(() => {

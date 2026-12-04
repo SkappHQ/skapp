@@ -1,4 +1,4 @@
-import { Dropdown } from "@rootcodelabs/skapp-ui";
+import { Dropdown } from "@skapp/skapp-ui";
 import { DateTime } from "luxon";
 import { FC } from "react";
 

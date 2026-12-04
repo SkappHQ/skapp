@@ -10,7 +10,7 @@ import {
   SettingsIcon,
   SignIcon,
   TimesheetIcon
-} from "@rootcodelabs/skapp-ui";
+} from "@skapp/skapp-ui";
 
 import ROUTES from "~community/common/constants/routes";
 import {

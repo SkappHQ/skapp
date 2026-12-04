@@ -1,5 +1,5 @@
 import { Box, Stack } from "@mui/material";
-import { LeaveIcon, TimesheetIcon } from "@rootcodelabs/skapp-ui";
+import { LeaveIcon, TimesheetIcon } from "@skapp/skapp-ui";
 import { JSX } from "react";
 
 import { DailyLogType } from "~community/attendance/types/timeSheetTypes";

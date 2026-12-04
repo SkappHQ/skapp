@@ -1,4 +1,4 @@
-import { ButtonV2, EmptyDataView, PlusIcon } from "@rootcodelabs/skapp-ui";
+import { ButtonV2, EmptyDataView, PlusIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useGetBusinessUnits } from "~community/common/api/BusinessUnitApi";

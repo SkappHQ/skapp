@@ -1,4 +1,4 @@
-import { Avatar, LargeModal } from "@rootcodelabs/skapp-ui";
+import { Avatar, LargeModal } from "@skapp/skapp-ui";
 import { FC, useEffect, useState } from "react";
 
 import Confetti from "~community/common/components/atoms/Confetti/Confetti";

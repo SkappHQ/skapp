@@ -1,4 +1,4 @@
-import { KebabMenu, SearchIcon } from "@rootcodelabs/skapp-ui";
+import { KebabMenu, SearchIcon } from "@skapp/skapp-ui";
 import { AxiosError } from "axios";
 import {
   ChangeEvent,

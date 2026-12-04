@@ -7,7 +7,7 @@ import {
   Typography,
   useTheme
 } from "@mui/material";
-import { ButtonV2 } from "@rootcodelabs/skapp-ui";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { JSX, useCallback, useEffect, useState } from "react";
