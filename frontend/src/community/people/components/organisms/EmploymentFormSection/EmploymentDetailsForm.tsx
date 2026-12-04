@@ -265,6 +265,7 @@ const EmploymentDetailsForm = ({
       <ReinviteConfirmationModal
         onCancel={() => {
           setIsReinviteConfirmationModalOpen(false);
+          setNextStep(currentStep);
 
           setEmploymentDetails({
             employmentDetails: {
