@@ -4,13 +4,9 @@ import { FC } from "react";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
-import BulkAssignPolicyPreviewTable from "~community/leave/components/molecules/BulkAssignPolicyModals/BulkAssignPolicyPreviewTable";
 import useBulkAssignCsvHeaders from "~community/leave/hooks/useBulkAssignCsvHeaders";
 import { BulkAssignPolicyResponse } from "~community/leave/types/LeavePolicyTypes";
-import {
-  downloadBulkAssignErrorReport,
-  toBulkAssignRecordPreviewRow
-} from "~community/leave/utils/bulkAssignPolicyUtils";
+import { downloadBulkAssignErrorReport } from "~community/leave/utils/bulkAssignPolicyUtils";
 
 interface Props {
   assignmentResult: BulkAssignPolicyResponse;
@@ -31,10 +27,6 @@ const BulkAssignPolicySummaryStep: FC<Props> = ({
 
   const { successCount, failedCount } = assignmentResult.bulkStatusSummary;
 
-  const assignedRows = assignmentResult.bulkRecordAssignments.map(
-    toBulkAssignRecordPreviewRow
-  );
-
   const getSummaryText = (): string => {
     if (failedCount === 0) {
       return translateText(["summaryAllSuccess"], { successCount });
@@ -51,10 +43,6 @@ const BulkAssignPolicySummaryStep: FC<Props> = ({
       <p className="body2 text-secondary-text" aria-live="polite">
         {getSummaryText()}
       </p>
-
-      {assignedRows.length > 0 && (
-        <BulkAssignPolicyPreviewTable rows={assignedRows} />
-      )}
 
       <div className="flex flex-row justify-end gap-3">
         {failedCount > 0 && (

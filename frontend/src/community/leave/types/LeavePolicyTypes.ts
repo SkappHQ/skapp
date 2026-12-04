@@ -19,24 +19,9 @@ export interface BulkAssignPolicyErrorLog extends BulkAssignPolicyRow {
   error: string;
 }
 
-export interface BulkAssignPolicyRecord {
-  employeeName: string;
-  policyName: string;
-  effectiveFrom: string;
-  effectiveDateType: EffectiveDateType;
-}
-
 export interface BulkAssignPolicyResponse {
   bulkStatusSummary: BulkStatusSummary;
   bulkRecordErrorLogs: BulkAssignPolicyErrorLog[];
-  bulkRecordAssignments: BulkAssignPolicyRecord[];
-}
-
-export interface BulkAssignPolicyPreviewRow {
-  employeeName: string;
-  policyName: string;
-  effectiveDate?: string;
-  isEffectiveDateInvalid: boolean;
 }
 
 export interface BulkAssignPolicyApiResponse {
