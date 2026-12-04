@@ -29,7 +29,6 @@ import com.skapp.community.leaveplanner.service.LeaveEmailService;
 import com.skapp.community.leaveplanner.service.LeaveNotificationService;
 import com.skapp.community.leaveplanner.service.PolicyLeaveService;
 import com.skapp.community.leaveplanner.type.EffectiveDateType;
-import com.skapp.community.leaveplanner.type.PolicyType;
 import com.skapp.community.leaveplanner.util.EmployeeLeavePolicyUtil;
 import com.skapp.community.leaveplanner.type.EmployeeLeavePolicyStatus;
 import com.skapp.community.leaveplanner.type.LeavePolicyStatus;
@@ -272,10 +271,6 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 					new String[] { row.getPolicyName() });
 		}
 		LeavePolicy policy = policies.getFirst();
-		if (policy.getPolicyType() != PolicyType.ACCRUAL) {
-			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_POLICY_NOT_ACCRUAL,
-					new String[] { row.getPolicyName() });
-		}
 
 		EmployeeLeaveTypeKey employeeLeaveTypeKey = new EmployeeLeaveTypeKey(employee.getEmployeeId(),
 				policy.getLeaveType().getId());
