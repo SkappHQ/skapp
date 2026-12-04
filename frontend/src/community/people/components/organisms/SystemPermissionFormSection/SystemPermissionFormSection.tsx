@@ -11,7 +11,6 @@ import { ToastType } from "~community/common/enums/ComponentEnums";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
-import { DropdownListType } from "~community/common/types/CommonTypes";
 import { IconName } from "~community/common/types/IconTypes";
 import { useGetSuperAdminCount } from "~community/configurations/api/userRolesApi";
 import { AllowedGrantableRolesType } from "~community/configurations/types/UserRolesTypes";
@@ -28,6 +27,7 @@ import useSystemPermissionFormHandlers from "~community/people/hooks/useSystemPe
 import { usePeopleStore } from "~community/people/store/store";
 import { L2SystemPermissionsType } from "~community/people/types/PeopleTypes";
 import { useHandlePeopleEdit } from "~community/people/utils/peopleEditFlowUtils/useHandlePeopleEdit";
+import { getRoleLabel } from "~community/people/utils/systemPermissionUtils";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
 import { isPasswordResetTenant } from "~enterprise/common/utils/tenantUtil";
@@ -294,15 +294,19 @@ const SystemPermissionFormSection = ({
   const getRoleItemList = (
     category: keyof AllowedGrantableRolesType,
     role?: Role
-  ): DropdownListType[] => {
-    const items = grantablePermission?.[category] || [];
-    if (!role || !isAssignedRoleRestricted(category, role)) return items;
-    const label = role
-      .split("_")
-      .slice(1)
-      .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-      .join(" ");
-    return [...items, { value: role, label }];
+  ) => {
+    if (
+      !grantablePermission ||
+      !role ||
+      !isAssignedRoleRestricted(category, role)
+    ) {
+      return grantablePermission?.[category];
+    }
+
+    return [
+      ...grantablePermission[category],
+      { value: role, label: getRoleLabel(role) }
+    ];
   };
 
   return (
@@ -336,10 +340,12 @@ const SystemPermissionFormSection = ({
               <DropdownList
                 inputName={"peopleRole"}
                 label={translateText(["people"])}
-                itemList={getRoleItemList(
-                  RoleModuleEnum.PEOPLE,
-                  permissions.peopleRole
-                )}
+                itemList={
+                  getRoleItemList(
+                    RoleModuleEnum.PEOPLE,
+                    permissions.peopleRole
+                  ) || []
+                }
                 value={permissions.peopleRole}
                 componentStyle={classes.dropdownListComponentStyles}
                 checkSelected
@@ -366,10 +372,12 @@ const SystemPermissionFormSection = ({
                 <DropdownList
                   inputName={"leaveRole"}
                   label={translateText(["leave"])}
-                  itemList={getRoleItemList(
-                    RoleModuleEnum.LEAVE,
-                    permissions.leaveRole
-                  )}
+                  itemList={
+                    getRoleItemList(
+                      RoleModuleEnum.LEAVE,
+                      permissions.leaveRole
+                    ) || []
+                  }
                   value={permissions.leaveRole}
                   checkSelected
                   componentStyle={classes.dropdownListComponentStyles}
@@ -399,10 +407,12 @@ const SystemPermissionFormSection = ({
                 <DropdownList
                   inputName={"attendanceRole"}
                   label={translateText(["attendance"])}
-                  itemList={getRoleItemList(
-                    RoleModuleEnum.ATTENDANCE,
-                    permissions.attendanceRole
-                  )}
+                  itemList={
+                    getRoleItemList(
+                      RoleModuleEnum.ATTENDANCE,
+                      permissions.attendanceRole
+                    ) || []
+                  }
                   value={permissions.attendanceRole}
                   componentStyle={classes.dropdownListComponentStyles}
                   checkSelected
@@ -432,10 +442,12 @@ const SystemPermissionFormSection = ({
                 <DropdownList
                   inputName={"esignRole"}
                   label={translateText(["eSignature"])}
-                  itemList={getRoleItemList(
-                    RoleModuleEnum.ESIGN,
-                    permissions.esignRole
-                  )}
+                  itemList={
+                    getRoleItemList(
+                      RoleModuleEnum.ESIGN,
+                      permissions.esignRole
+                    ) || []
+                  }
                   value={permissions.esignRole}
                   componentStyle={classes.dropdownListComponentStyles}
                   checkSelected
@@ -460,10 +472,9 @@ const SystemPermissionFormSection = ({
               <DropdownList
                 inputName={"pmRole"}
                 label={translateText(["projectManagement"])}
-                itemList={getRoleItemList(
-                  RoleModuleEnum.PM,
-                  permissions.pmRole
-                )}
+                itemList={
+                  getRoleItemList(RoleModuleEnum.PM, permissions.pmRole) || []
+                }
                 value={permissions.pmRole}
                 componentStyle={classes.dropdownListComponentStyles}
                 checkSelected
@@ -489,10 +500,12 @@ const SystemPermissionFormSection = ({
                 <DropdownList
                   inputName={"invoiceRole"}
                   label={translateText(["invoice"])}
-                  itemList={getRoleItemList(
-                    RoleModuleEnum.INVOICE,
-                    permissions.invoiceRole
-                  )}
+                  itemList={
+                    getRoleItemList(
+                      RoleModuleEnum.INVOICE,
+                      permissions.invoiceRole
+                    ) || []
+                  }
                   placeholder={translateText(["selectRole"])}
                   value={
                     permissions.invoiceRole === Role.INVOICE_NONE
@@ -530,10 +543,9 @@ const SystemPermissionFormSection = ({
               <DropdownList
                 inputName={"crmRole"}
                 label={translateText(["crm"])}
-                itemList={getRoleItemList(
-                  RoleModuleEnum.CRM,
-                  permissions.crmRole
-                )}
+                itemList={
+                  getRoleItemList(RoleModuleEnum.CRM, permissions.crmRole) || []
+                }
                 value={permissions.crmRole}
                 componentStyle={classes.dropdownListComponentStyles}
                 checkSelected
