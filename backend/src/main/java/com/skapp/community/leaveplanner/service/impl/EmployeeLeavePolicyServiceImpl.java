@@ -85,6 +85,10 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		Employee employee = employeeDao.findByEmployeeId(assignLeavePolicyRequestDto.getEmployeeId())
 			.orElseThrow(() -> new EntityNotFoundException(LeaveMessageConstant.LEAVE_ERROR_EMPLOYEE_NOT_FOUND));
 
+		if (!EmployeeLeavePolicyUtil.isEligibleForPolicyAssignment(employee)) {
+			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_EMPLOYEE_NOT_ELIGIBLE_FOR_POLICY);
+		}
+
 		LeavePolicy policy = leavePolicyDao.findById(assignLeavePolicyRequestDto.getPolicyId())
 			.orElseThrow(() -> new EntityNotFoundException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_NOT_FOUND));
 
@@ -127,7 +131,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			.map(row -> StringUtils.normalizeName(row.getPolicyName()))
 			.collect(Collectors.toSet());
 
-		Map<String, List<Employee>> employeesByName = employeeDao.findActiveEmployeesByExactNames(employeeNames)
+		Map<String, List<Employee>> employeesByName = employeeDao.findEmployeesByExactNames(employeeNames)
 			.stream()
 			.collect(Collectors.groupingBy(employee -> StringUtils.normalizeName(employee.getFullName())));
 
@@ -248,17 +252,24 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			Map<String, List<LeavePolicy>> policiesByName,
 			Map<EmployeeLeaveTypeKey, EmployeeLeavePolicy> activeAssignments,
 			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes) {
-		List<Employee> employees = employeesByName.getOrDefault(StringUtils.normalizeName(row.getEmployeeName()),
-				List.of());
-		if (employees.isEmpty()) {
+		List<Employee> matchingEmployees = employeesByName
+			.getOrDefault(StringUtils.normalizeName(row.getEmployeeName()), List.of());
+		if (matchingEmployees.isEmpty()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND,
 					new String[] { row.getEmployeeName() });
 		}
-		if (employees.size() > 1) {
+		List<Employee> eligibleEmployees = matchingEmployees.stream()
+			.filter(EmployeeLeavePolicyUtil::isEligibleForPolicyAssignment)
+			.toList();
+		if (eligibleEmployees.isEmpty()) {
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE,
+					new String[] { row.getEmployeeName() });
+		}
+		if (eligibleEmployees.size() > 1) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_MULTIPLE_FOUND,
 					new String[] { row.getEmployeeName() });
 		}
-		Employee employee = employees.getFirst();
+		Employee employee = eligibleEmployees.getFirst();
 
 		List<LeavePolicy> policies = policiesByName.getOrDefault(StringUtils.normalizeName(row.getPolicyName()),
 				List.of());
