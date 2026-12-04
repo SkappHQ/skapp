@@ -612,8 +612,9 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(2))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(3))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(3)))
-				.andExpect(jsonPath("$.results[0].bulkRecordAssignments", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments", hasSize(2)))
 				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].employeeName").value(EMPLOYEE_1_NAME))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[1].policyName").value("Annual Flexible"))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error", containsString("Employee not found")));
 
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
