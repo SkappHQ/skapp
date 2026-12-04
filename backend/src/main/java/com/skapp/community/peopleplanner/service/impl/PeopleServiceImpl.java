@@ -1462,7 +1462,6 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	@Override
-	@Transactional
 	public ResponseEntityDto addBulkEmployees(List<EmployeeBulkDto> employeeBulkDtoList) {
 		List<EmployeeBulkDto> validEmployeeBulkDtoList = getValidEmployeeBulkDtoList(employeeBulkDtoList);
 		User currentUser = userService.getCurrentUser();
@@ -2544,14 +2543,15 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	private void updateBulkSubscriptionQuantity(int successCount) {
-		TransactionTemplate transactionTemplate = getTransactionManagerTemplate();
-		transactionTemplate.setPropagationBehavior(Propagation.REQUIRES_NEW.value());
-		try {
-			transactionTemplate.executeWithoutResult(status -> updateSubscriptionQuantity(successCount, true, true));
+		if (successCount == 0) {
+			return;
 		}
-		catch (Exception e) {
-			log.error("addEmployeeBulk: failed to update the subscription quantity for {} employees: {}", successCount,
-					e.getMessage());
+		try {
+			updateSubscriptionQuantity(successCount, true, false);
+		}
+		catch (RuntimeException e) {
+			log.error("updateBulkSubscriptionQuantity: failed to update the subscription quantity for {} employees",
+					successCount, e);
 		}
 	}
 
