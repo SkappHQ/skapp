@@ -276,6 +276,31 @@ const SystemPermissionFormSection = ({
     );
   };
 
+  const isAssignedRoleRestricted = (
+    category: keyof AllowedGrantableRolesType,
+    role?: Role
+  ) => {
+    return (
+      !!role &&
+      !role.endsWith("_NONE") &&
+      !grantablePermission?.[category]?.some((item) => item.value === role)
+    );
+  };
+
+  const getRoleItemList = (
+    category: keyof AllowedGrantableRolesType,
+    role?: Role
+  ) => {
+    const items = grantablePermission?.[category] || [];
+    if (!role || !isAssignedRoleRestricted(category, role)) return items;
+    const label = role
+      .split("_")
+      .slice(1)
+      .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
+      .join(" ");
+    return [...items, { value: role, label }];
+  };
+
   return (
     <Box role="region" aria-labelledby="page-title subtitle-next-to-title">
       <PeopleFormSectionWrapper
@@ -299,35 +324,61 @@ const SystemPermissionFormSection = ({
 
           <Stack sx={classes.dropdownContainer}>
             {(!isRoleMissing(RoleModuleEnum.PEOPLE, RoleNameEnum.ADMIN) ||
-              !isRoleMissing(RoleModuleEnum.PEOPLE, RoleNameEnum.MANAGER)) && (
+              !isRoleMissing(RoleModuleEnum.PEOPLE, RoleNameEnum.MANAGER) ||
+              isAssignedRoleRestricted(
+                RoleModuleEnum.PEOPLE,
+                permissions.peopleRole
+              )) && (
               <DropdownList
                 inputName={"peopleRole"}
                 label={translateText(["people"])}
-                itemList={grantablePermission?.people || []}
+                itemList={getRoleItemList(
+                  RoleModuleEnum.PEOPLE,
+                  permissions.peopleRole
+                )}
                 value={permissions.peopleRole}
                 componentStyle={classes.dropdownListComponentStyles}
                 checkSelected
                 onChange={(event) =>
                   handleRoleDropdown("peopleRole", event.target.value as Role)
                 }
-                isDisabled={isPeopleDropdownDisabled}
+                isDisabled={
+                  isPeopleDropdownDisabled ||
+                  isAssignedRoleRestricted(
+                    RoleModuleEnum.PEOPLE,
+                    permissions.peopleRole
+                  )
+                }
               />
             )}
 
             {isLeaveModuleEnabled &&
               (!isRoleMissing(RoleModuleEnum.LEAVE, RoleNameEnum.ADMIN) ||
-                !isRoleMissing(RoleModuleEnum.LEAVE, RoleNameEnum.MANAGER)) && (
+                !isRoleMissing(RoleModuleEnum.LEAVE, RoleNameEnum.MANAGER) ||
+                isAssignedRoleRestricted(
+                  RoleModuleEnum.LEAVE,
+                  permissions.leaveRole
+                )) && (
                 <DropdownList
                   inputName={"leaveRole"}
                   label={translateText(["leave"])}
-                  itemList={grantablePermission?.leave || []}
+                  itemList={getRoleItemList(
+                    RoleModuleEnum.LEAVE,
+                    permissions.leaveRole
+                  )}
                   value={permissions.leaveRole}
                   checkSelected
                   componentStyle={classes.dropdownListComponentStyles}
                   onChange={(event) =>
                     handleRoleDropdown("leaveRole", event.target.value as Role)
                   }
-                  isDisabled={isDropdownDisabled}
+                  isDisabled={
+                    isDropdownDisabled ||
+                    isAssignedRoleRestricted(
+                      RoleModuleEnum.LEAVE,
+                      permissions.leaveRole
+                    )
+                  }
                 />
               )}
 
@@ -336,11 +387,18 @@ const SystemPermissionFormSection = ({
                 !isRoleMissing(
                   RoleModuleEnum.ATTENDANCE,
                   RoleNameEnum.MANAGER
+                ) ||
+                isAssignedRoleRestricted(
+                  RoleModuleEnum.ATTENDANCE,
+                  permissions.attendanceRole
                 )) && (
                 <DropdownList
                   inputName={"attendanceRole"}
                   label={translateText(["attendance"])}
-                  itemList={grantablePermission?.attendance || []}
+                  itemList={getRoleItemList(
+                    RoleModuleEnum.ATTENDANCE,
+                    permissions.attendanceRole
+                  )}
                   value={permissions.attendanceRole}
                   componentStyle={classes.dropdownListComponentStyles}
                   checkSelected
@@ -350,48 +408,87 @@ const SystemPermissionFormSection = ({
                       event.target.value as Role
                     )
                   }
-                  isDisabled={isDropdownDisabled}
+                  isDisabled={
+                    isDropdownDisabled ||
+                    isAssignedRoleRestricted(
+                      RoleModuleEnum.ATTENDANCE,
+                      permissions.attendanceRole
+                    )
+                  }
                 />
               )}
 
             {isEsignatureModuleEnabled &&
               (!isRoleMissing(RoleModuleEnum.ESIGN, RoleNameEnum.ADMIN) ||
-                !isRoleMissing(RoleModuleEnum.ESIGN, RoleNameEnum.SENDER)) && (
+                !isRoleMissing(RoleModuleEnum.ESIGN, RoleNameEnum.SENDER) ||
+                isAssignedRoleRestricted(
+                  RoleModuleEnum.ESIGN,
+                  permissions.esignRole
+                )) && (
                 <DropdownList
                   inputName={"esignRole"}
                   label={translateText(["eSignature"])}
-                  itemList={grantablePermission?.esign || []}
+                  itemList={getRoleItemList(
+                    RoleModuleEnum.ESIGN,
+                    permissions.esignRole
+                  )}
                   value={permissions.esignRole}
                   componentStyle={classes.dropdownListComponentStyles}
                   checkSelected
                   onChange={(event) =>
                     handleRoleDropdown("esignRole", event.target.value as Role)
                   }
-                  isDisabled={isDropdownDisabled}
+                  isDisabled={
+                    isDropdownDisabled ||
+                    isAssignedRoleRestricted(
+                      RoleModuleEnum.ESIGN,
+                      permissions.esignRole
+                    )
+                  }
                 />
               )}
 
-            {!isRoleMissing(RoleModuleEnum.PM, RoleNameEnum.ADMIN) && (
+            {(!isRoleMissing(RoleModuleEnum.PM, RoleNameEnum.ADMIN) ||
+              isAssignedRoleRestricted(
+                RoleModuleEnum.PM,
+                permissions.pmRole
+              )) && (
               <DropdownList
                 inputName={"pmRole"}
                 label={translateText(["projectManagement"])}
-                itemList={grantablePermission?.pm || []}
+                itemList={getRoleItemList(
+                  RoleModuleEnum.PM,
+                  permissions.pmRole
+                )}
                 value={permissions.pmRole}
                 componentStyle={classes.dropdownListComponentStyles}
                 checkSelected
                 onChange={(event) =>
                   handleRoleDropdown("pmRole", event.target.value as Role)
                 }
-                isDisabled={isDropdownDisabled}
+                isDisabled={
+                  isDropdownDisabled ||
+                  isAssignedRoleRestricted(
+                    RoleModuleEnum.PM,
+                    permissions.pmRole
+                  )
+                }
               />
             )}
 
             {isInvoiceModuleEnabled &&
-              !isRoleMissing(RoleModuleEnum.INVOICE, RoleNameEnum.ADMIN) && (
+              (!isRoleMissing(RoleModuleEnum.INVOICE, RoleNameEnum.ADMIN) ||
+                isAssignedRoleRestricted(
+                  RoleModuleEnum.INVOICE,
+                  permissions.invoiceRole
+                )) && (
                 <DropdownList
                   inputName={"invoiceRole"}
                   label={translateText(["invoice"])}
-                  itemList={grantablePermission?.invoice || []}
+                  itemList={getRoleItemList(
+                    RoleModuleEnum.INVOICE,
+                    permissions.invoiceRole
+                  )}
                   placeholder={translateText(["selectRole"])}
                   value={
                     permissions.invoiceRole === Role.INVOICE_NONE
@@ -406,7 +503,13 @@ const SystemPermissionFormSection = ({
                       event.target.value as Role
                     )
                   }
-                  isDisabled={isDropdownDisabled}
+                  isDisabled={
+                    isDropdownDisabled ||
+                    isAssignedRoleRestricted(
+                      RoleModuleEnum.INVOICE,
+                      permissions.invoiceRole
+                    )
+                  }
                 />
               )}
 
@@ -415,18 +518,31 @@ const SystemPermissionFormSection = ({
               !isRoleMissing(
                 RoleModuleEnum.CRM,
                 RoleNameEnum.SALES_REPRESENTATIVE
+              ) ||
+              isAssignedRoleRestricted(
+                RoleModuleEnum.CRM,
+                permissions.crmRole
               )) && (
               <DropdownList
                 inputName={"crmRole"}
                 label={translateText(["crm"])}
-                itemList={grantablePermission?.crm || []}
+                itemList={getRoleItemList(
+                  RoleModuleEnum.CRM,
+                  permissions.crmRole
+                )}
                 value={permissions.crmRole}
                 componentStyle={classes.dropdownListComponentStyles}
                 checkSelected
                 onChange={(event) =>
                   handleRoleDropdown("crmRole", event.target.value as Role)
                 }
-                isDisabled={isDropdownDisabled}
+                isDisabled={
+                  isDropdownDisabled ||
+                  isAssignedRoleRestricted(
+                    RoleModuleEnum.CRM,
+                    permissions.crmRole
+                  )
+                }
               />
             )}
           </Stack>
