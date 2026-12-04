@@ -130,6 +130,7 @@ const EmployeeData = ({ isRemovePeople = false }: EmployeeDataProps) => {
     setSearchTerm("");
     if (isPendingInvitationListOpen) {
       setEmployeeDataParams(DataFilterEnums.PERMISSION, []);
+      setEmployeeDataParams(DataFilterEnums.ROLE, "");
       setEmployeeDataParams(DataFilterEnums.ACCOUNT_STATUS, [
         EmploymentStatusTypes.PENDING
       ]);

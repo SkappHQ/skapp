@@ -84,6 +84,7 @@ const WorkLocationEmployeeSelector = ({
       EmploymentStatusTypes.ACTIVE,
       EmploymentStatusTypes.PENDING
     ]);
+    setEmployeeDataParams(DataFilterEnums.ROLE, "");
   }, [setEmployeeDataParams]);
 
   const {
