@@ -7,6 +7,7 @@ import Icon from "~community/common/components/atoms/Icon/Icon";
 import Form from "~community/common/components/molecules/Form/Form";
 import InputField from "~community/common/components/molecules/InputField/InputField";
 import { characterLengths } from "~community/common/constants/stringConstants";
+import { KeyboardKeys } from "~community/common/enums/KeyboardEnums";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
@@ -118,6 +119,11 @@ const JobFamilyFormModal = ({ hasDataChanged, onSubmit }: Props) => {
           onChange={(event) =>
             handleJobFamilyNameInputChange(event, setFieldValue, setFieldError)
           }
+          onKeyDown={(event) => {
+            if (event.key === KeyboardKeys.ENTER) {
+              event.preventDefault();
+            }
+          }}
           required
           maxLength={characterLengths.JOB_FAMILY_LENGTH}
           isDisabled={!isPeopleAdmin}
