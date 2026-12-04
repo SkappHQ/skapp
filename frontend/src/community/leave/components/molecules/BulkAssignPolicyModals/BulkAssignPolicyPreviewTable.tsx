@@ -3,6 +3,7 @@ import { FC } from "react";
 import Table from "~community/common/components/molecules/HtmlTable/Table";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import BulkAssignPolicyEffectiveDateCell from "~community/leave/components/molecules/BulkAssignPolicyModals/BulkAssignPolicyEffectiveDateCell";
 import { BulkAssignPolicyPreviewRow } from "~community/leave/types/LeavePolicyTypes";
 
 interface Props {
@@ -25,29 +26,16 @@ const BulkAssignPolicyPreviewTable: FC<Props> = ({ rows }) => {
     }
   ];
 
-  const getEffectiveDateCell = (row: BulkAssignPolicyPreviewRow) => {
-    if (row.effectiveDate === null) {
-      return (
-        <span className="body2 text-secondary-text">
-          {translateText(["previewHireDate"])}
-        </span>
-      );
-    }
-    if (row.isEffectiveDateInvalid) {
-      return (
-        <span className="body2 text-semantic-red-text">
-          {translateText(["previewInvalidDate"], { date: row.effectiveDate })}
-        </span>
-      );
-    }
-    return <span className="body2 text-black">{row.effectiveDate}</span>;
-  };
-
   const tableRows = rows.map((row, index) => ({
     id: index,
     employeeName: row.employeeName,
     policyName: row.policyName,
-    effectiveDate: getEffectiveDateCell(row)
+    effectiveDate: (
+      <BulkAssignPolicyEffectiveDateCell
+        effectiveDate={row.effectiveDate}
+        isEffectiveDateInvalid={row.isEffectiveDateInvalid}
+      />
+    )
   }));
 
   return (

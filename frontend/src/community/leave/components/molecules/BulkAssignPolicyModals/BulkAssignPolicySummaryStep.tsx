@@ -31,6 +31,10 @@ const BulkAssignPolicySummaryStep: FC<Props> = ({
 
   const { successCount, failedCount } = assignmentResult.bulkStatusSummary;
 
+  const assignedRows = assignmentResult.bulkRecordAssignments.map(
+    toBulkAssignRecordPreviewRow
+  );
+
   const getSummaryText = (): string => {
     if (failedCount === 0) {
       return translateText(["summaryAllSuccess"], { successCount });
@@ -48,12 +52,8 @@ const BulkAssignPolicySummaryStep: FC<Props> = ({
         {getSummaryText()}
       </p>
 
-      {assignmentResult.bulkRecordAssignments.length > 0 && (
-        <BulkAssignPolicyPreviewTable
-          rows={assignmentResult.bulkRecordAssignments.map(
-            toBulkAssignRecordPreviewRow
-          )}
-        />
+      {assignedRows.length > 0 && (
+        <BulkAssignPolicyPreviewTable rows={assignedRows} />
       )}
 
       <div className="flex flex-row justify-end gap-3">

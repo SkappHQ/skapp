@@ -2,11 +2,11 @@ import { DateTime } from "luxon";
 import { ParseResult } from "papaparse";
 
 import {
-  DATE_FORMAT,
   MEDIUM_DATE_FORMAT,
   REVERSE_DATE_FORMAT
 } from "~community/common/constants/timeConstants";
 import { createCSV } from "~community/common/utils/bulkUploadUtils";
+import { convertYYYYMMDDToDateTime } from "~community/common/utils/dateTimeUtils";
 import {
   CSV_DELIMITER,
   MAX_BULK_ASSIGN_ROWS
@@ -159,7 +159,6 @@ export const toBulkAssignPreviewRow = (
     return {
       employeeName: row.employeeName,
       policyName: row.policyName,
-      effectiveDate: null,
       isEffectiveDateInvalid: false
     };
   }
@@ -186,8 +185,8 @@ export const toBulkAssignRecordPreviewRow = (
   policyName: record.policyName,
   effectiveDate:
     record.effectiveDateType === EffectiveDateType.JOIN_DATE
-      ? null
-      : DateTime.fromFormat(record.effectiveFrom, DATE_FORMAT).toFormat(
+      ? undefined
+      : convertYYYYMMDDToDateTime(record.effectiveFrom).toFormat(
           MEDIUM_DATE_FORMAT
         ),
   isEffectiveDateInvalid: false

@@ -1,6 +1,6 @@
 import { ButtonV2 } from "@skapp/skapp-ui";
 import { ParseResult, parse } from "papaparse";
-import { FC, useMemo, useState } from "react";
+import { FC, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import DragAndDropField from "~community/common/components/molecules/DragAndDropField/DragAndDropField";
@@ -48,10 +48,8 @@ const BulkAssignPolicyUploadStep: FC<Props> = ({ onComplete, onBack }) => {
   const [assignmentPayload, setAssignmentPayload] =
     useState<BulkAssignPolicyPayload | null>(null);
 
-  const previewRows = useMemo(
-    () => assignmentPayload?.assignments.map(toBulkAssignPreviewRow) ?? [],
-    [assignmentPayload]
-  );
+  const previewRows =
+    assignmentPayload?.assignments.map(toBulkAssignPreviewRow) ?? [];
 
   const showAssignmentResultToast = (
     assignmentResult: BulkAssignPolicyResponse
