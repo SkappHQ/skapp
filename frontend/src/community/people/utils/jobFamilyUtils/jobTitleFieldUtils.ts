@@ -96,7 +96,7 @@ export const handleJobTitleAddBtnClick = async (
   }
 };
 
-export const handleJobTitleFieldKeyDown = async (
+export const handleJobTitleFieldKeyDown = (
   event: KeyboardEvent<HTMLInputElement>,
   values: AddJobFamilyFormType,
   setFieldValue: (
@@ -104,12 +104,15 @@ export const handleJobTitleFieldKeyDown = async (
     value: any,
     shouldValidate?: boolean | undefined
   ) => void,
-  setFieldError: (field: string, value: string | undefined) => void
+  setFieldError: (field: string, value: string | undefined) => void,
+  error?: string
 ) => {
   if (event.key === "Enter") {
     event.preventDefault();
 
-    handleJobTitleAddBtnClick(values, setFieldValue, setFieldError);
+    if (!error) {
+      handleJobTitleAddBtnClick(values, setFieldValue, setFieldError);
+    }
   }
 };
 

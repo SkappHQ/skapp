@@ -1,3 +1,5 @@
+import { KeyboardEvent } from "react";
+
 import { KeyboardKeys } from "~community/common/enums/KeyboardEnums";
 
 export const getTabIndex = (isAccessible: boolean, index?: number): number => {
@@ -134,4 +136,11 @@ export const getPopperAccessibilityProps = ({
     role: ariaRole,
     tabIndex: 0
   };
+};
+
+// Enter
+export const preventEnterKey = (event: KeyboardEvent<HTMLElement>) => {
+  if (event.key === KeyboardKeys.ENTER) {
+    event.preventDefault();
+  }
 };

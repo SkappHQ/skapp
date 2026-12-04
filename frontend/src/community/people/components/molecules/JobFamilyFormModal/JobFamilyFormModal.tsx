@@ -11,6 +11,7 @@ import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
 import { getBlinkClass } from "~community/common/utils/commonUtil";
+import { preventEnterKey } from "~community/common/utils/keyboardUtils";
 import JobTitleField from "~community/people/components/molecules/JobTitleField/JobTitleField";
 import { JobFamilyActionModalEnums } from "~community/people/enums/JobFamilyEnums";
 import { usePeopleStore } from "~community/people/store/store";
@@ -118,6 +119,7 @@ const JobFamilyFormModal = ({ hasDataChanged, onSubmit }: Props) => {
           onChange={(event) =>
             handleJobFamilyNameInputChange(event, setFieldValue, setFieldError)
           }
+          onKeyDown={preventEnterKey}
           required
           maxLength={characterLengths.JOB_FAMILY_LENGTH}
           isDisabled={!isPeopleAdmin}
@@ -126,6 +128,7 @@ const JobFamilyFormModal = ({ hasDataChanged, onSubmit }: Props) => {
         {!isPeopleAdmin ? (
           <div className="flex flex-row justify-end gap-3 mt-4">
             <ButtonV2
+              type={"button"}
               variant={"tertiary"}
               onClick={() =>
                 handleJobFamilyCloseModal({
@@ -144,6 +147,7 @@ const JobFamilyFormModal = ({ hasDataChanged, onSubmit }: Props) => {
         ) : (
           <div className="flex flex-row justify-end gap-3 mt-4">
             <ButtonV2
+              type={"button"}
               variant={"tertiary"}
               onClick={() =>
                 handleJobFamilyCloseModal({

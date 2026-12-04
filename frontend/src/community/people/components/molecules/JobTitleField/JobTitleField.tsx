@@ -10,7 +10,10 @@ import { characterLengths } from "~community/common/constants/stringConstants";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
-import { shouldActivateButton } from "~community/common/utils/keyboardUtils";
+import {
+  preventEnterKey,
+  shouldActivateButton
+} from "~community/common/utils/keyboardUtils";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   AddJobFamilyFormType,
@@ -90,14 +93,13 @@ const JobTitleField = ({ formik }: Props): JSX.Element => {
             value={values.jobTitleInput}
             isDisabled={!values.name}
             onKeyDown={(event) =>
-              !errors.jobTitleInput
-                ? handleJobTitleFieldKeyDown(
-                    event,
-                    values,
-                    setFieldValue,
-                    setFieldError
-                  )
-                : undefined
+              handleJobTitleFieldKeyDown(
+                event,
+                values,
+                setFieldValue,
+                setFieldError,
+                errors.jobTitleInput
+              )
             }
             onChange={(event) =>
               handleJobTitleInputChange(event, setFieldValue)
@@ -165,6 +167,7 @@ const JobTitleField = ({ formik }: Props): JSX.Element => {
                         setFieldError
                       )
                     }
+                    onKeyDown={preventEnterKey}
                     inputStyle={classes.inputFieldComponent}
                     maxLength={characterLengths.JOB_TITLE_LENGTH}
                     onMouseEnter={() => setHoveredInputField(index)}
