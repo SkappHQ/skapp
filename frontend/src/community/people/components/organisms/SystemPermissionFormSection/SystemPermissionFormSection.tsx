@@ -11,6 +11,7 @@ import { ToastType } from "~community/common/enums/ComponentEnums";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
+import { DropdownListType } from "~community/common/types/CommonTypes";
 import { IconName } from "~community/common/types/IconTypes";
 import { useGetSuperAdminCount } from "~community/configurations/api/userRolesApi";
 import { AllowedGrantableRolesType } from "~community/configurations/types/UserRolesTypes";
@@ -279,18 +280,21 @@ const SystemPermissionFormSection = ({
   const isAssignedRoleRestricted = (
     category: keyof AllowedGrantableRolesType,
     role?: Role
-  ) => {
+  ): boolean => {
+    if (!grantablePermission) return false;
+
     return (
       !!role &&
-      !role.endsWith("_NONE") &&
-      !grantablePermission?.[category]?.some((item) => item.value === role)
+      role !== Role.INVOICE_NONE &&
+      role !== Role.CRM_NONE &&
+      !grantablePermission[category]?.some((item) => item.value === role)
     );
   };
 
   const getRoleItemList = (
     category: keyof AllowedGrantableRolesType,
     role?: Role
-  ) => {
+  ): DropdownListType[] => {
     const items = grantablePermission?.[category] || [];
     if (!role || !isAssignedRoleRestricted(category, role)) return items;
     const label = role
