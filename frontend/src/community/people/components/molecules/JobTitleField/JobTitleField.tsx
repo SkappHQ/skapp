@@ -7,11 +7,13 @@ import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
 import InputField from "~community/common/components/molecules/InputField/InputField";
 import { characterLengths } from "~community/common/constants/stringConstants";
-import { KeyboardKeys } from "~community/common/enums/KeyboardEnums";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
-import { shouldActivateButton } from "~community/common/utils/keyboardUtils";
+import {
+  preventEnterKey,
+  shouldActivateButton
+} from "~community/common/utils/keyboardUtils";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   AddJobFamilyFormType,
@@ -165,11 +167,7 @@ const JobTitleField = ({ formik }: Props): JSX.Element => {
                         setFieldError
                       )
                     }
-                    onKeyDown={(event) => {
-                      if (event.key === KeyboardKeys.ENTER) {
-                        event.preventDefault();
-                      }
-                    }}
+                    onKeyDown={preventEnterKey}
                     inputStyle={classes.inputFieldComponent}
                     maxLength={characterLengths.JOB_TITLE_LENGTH}
                     onMouseEnter={() => setHoveredInputField(index)}
