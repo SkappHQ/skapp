@@ -2,6 +2,10 @@
 # rootcodelabs/skapp-migrations and SkappHQ/skapp-ui. It only asks skapp-ep to review the
 # pull request; the reviews, labels and the `pr-review` status come from there.
 #
+# A review is requested when the PR is opened, reopened or marked ready for review, and
+# each time someone adds the `review: ready` label (after addressing and replying to the
+# review comments, and pushing). Pushing alone doesn't request one.
+#
 # Needs the secret PR_REVIEW_DISPATCH_TOKEN: a token that can send repository dispatches to
 # rootcodelabs/skapp-ep (fine-grained: Contents: write on that repository only).
 #
@@ -11,7 +15,7 @@ name: pr review
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, reopened, ready_for_review, labeled]
     branches: [develop]
 
 permissions: {}
@@ -22,7 +26,8 @@ jobs:
     # Drafts wait for ready_for_review; forks aren't reviewed automatically.
     if: >-
       !github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'review: ready')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
