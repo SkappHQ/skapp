@@ -601,11 +601,12 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
 					bulkRow("Ghost Person", "Annual Standard", "01/06/2024"),
 					bulkRow(EMPLOYEE_2_NAME, "Missing Policy", "01/06/2024"),
+					bulkRow(EMPLOYEE_2_NAME, "Annual Flexible", "01/06/2024"),
 					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", "32/13/2024"));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(2))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(3))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(3)))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error", containsString("Employee not found")));
@@ -613,6 +614,10 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
 				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500));
+
+			performGet(leaveAdminToken(), 2).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].items[0].policyId").value(700));
 		}
 
 		@Test
@@ -626,6 +631,23 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(0)));
+
+			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].items[0].policyId").value(700))
+				.andExpect(jsonPath("$.results[0].items[0].policyType").value("FLEXIBLE"));
+		}
+
+		@Test
+		@DisplayName("A flexible policy row supersedes an existing accrual policy on the same leave type")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
+		void bulkAssign_FlexibleSupersedesAccrual() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Flexible", "01/06/2024"));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0));
 
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
@@ -772,11 +794,15 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Super admin without leave admin can bulk assign")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, USER2_SUPER_ADMIN_ONLY })
 		void bulkAssign_SuperAdmin_Allowed() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Flexible", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"));
 			performBulk(user2Token(), body).andDo(print())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0));
+
+			performGet(user2Token(), 1).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500));
 		}
 
 		@Test
