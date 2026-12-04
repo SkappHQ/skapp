@@ -1482,7 +1482,9 @@ public class PeopleServiceImpl implements PeopleService {
 		List<EmployeeBulkResponseDto> totalResults = getTotalResultList(results, overflowedEmployeeBulkDtoList);
 
 		int successCount = generateBulkErrorResponse(outValues, employeeBulkDtoList.size(), totalResults);
-		updateBulkSubscriptionQuantity(successCount);
+		if (successCount > 0) {
+			updateSubscriptionQuantity(successCount, true, false);
+		}
 
 		addNewBulkUploadedEmployeeTimeLineRecords(totalResults);
 		invalidateUserCache();
@@ -2540,20 +2542,6 @@ public class PeopleServiceImpl implements PeopleService {
 		log.info("addEmployeeBulk: is executor shut down success : {}", executorService.isShutdown());
 		log.info("addEmployeeBulk: all the tasks termination success after executor shut down : {}",
 				executorService.isTerminated());
-	}
-
-	private void updateBulkSubscriptionQuantity(int successCount) {
-		if (successCount == 0) {
-			return;
-		}
-
-		try {
-			updateSubscriptionQuantity(successCount, true, false);
-		}
-		catch (RuntimeException e) {
-			log.error("updateBulkSubscriptionQuantity: failed to update the subscription quantity for {} employees",
-					successCount, e);
-		}
 	}
 
 	private int generateBulkErrorResponse(AtomicReference<ResponseEntityDto> outValues, int totalSize,
