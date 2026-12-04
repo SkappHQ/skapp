@@ -284,10 +284,10 @@ public class PeopleServiceImpl implements PeopleService {
 			// Skip for guest conversion: email is sent via createUserEntity ->
 			// resendInvitationEmail
 			peopleEmailService.sendUserInvitationEmail(user, tempPassword);
-			updateSubscriptionQuantity(1L, true, false);
+			updateSubscriptionQuantity(1L, true);
 		}
 		else if (wasDeactivatedGuest) {
-			updateSubscriptionQuantity(1L, true, false);
+			updateSubscriptionQuantity(1L, true);
 		}
 
 		invalidateUserCache();
@@ -335,10 +335,10 @@ public class PeopleServiceImpl implements PeopleService {
 			// Skip for guest conversion: email is sent via createUserEntity ->
 			// resendInvitationEmail
 			peopleEmailService.sendUserInvitationEmail(user, tempPassword);
-			updateSubscriptionQuantity(1L, true, false);
+			updateSubscriptionQuantity(1L, true);
 		}
 		else if (wasDeactivatedGuest) {
-			updateSubscriptionQuantity(1L, true, false);
+			updateSubscriptionQuantity(1L, true);
 		}
 		invalidateUserCache();
 		invalidateUserAuthPicCache();
@@ -1462,7 +1462,6 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	@Override
-	@Transactional
 	public ResponseEntityDto addBulkEmployees(List<EmployeeBulkDto> employeeBulkDtoList) {
 		List<EmployeeBulkDto> validEmployeeBulkDtoList = getValidEmployeeBulkDtoList(employeeBulkDtoList);
 		User currentUser = userService.getCurrentUser();
@@ -1483,7 +1482,9 @@ public class PeopleServiceImpl implements PeopleService {
 		List<EmployeeBulkResponseDto> totalResults = getTotalResultList(results, overflowedEmployeeBulkDtoList);
 
 		int successCount = generateBulkErrorResponse(outValues, employeeBulkDtoList.size(), totalResults);
-		updateSubscriptionQuantity(successCount, true, true);
+		if (successCount > 0) {
+			updateSubscriptionQuantity(successCount, true);
+		}
 
 		addNewBulkUploadedEmployeeTimeLineRecords(totalResults);
 		invalidateUserCache();
@@ -2426,15 +2427,14 @@ public class PeopleServiceImpl implements PeopleService {
 
 	/**
 	 * This method is only available for Pro tenants.
-	 * @param isFromEmployeeBulk is the update from employee bulk upload.
 	 */
-	protected void updateSubscriptionQuantity(long quantity, boolean isIncrement, boolean isFromEmployeeBulk) {
+	protected void updateSubscriptionQuantity(long quantity, boolean isIncrement) {
 		log.info("updateSubscriptionQuantity: PRO feature {}, {}", quantity, isIncrement);
 	}
 
 	@Override
-	public void modifySubscriptionQuantity(long quantity, boolean isIncrement, boolean isFromEmployeeBulk) {
-		updateSubscriptionQuantity(quantity, isIncrement, isFromEmployeeBulk);
+	public void modifySubscriptionQuantity(long quantity, boolean isIncrement) {
+		updateSubscriptionQuantity(quantity, isIncrement);
 	}
 
 	/**
@@ -3112,7 +3112,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 			userDao.save(user);
 			applicationEventPublisher.publishEvent(new UserReactivatedEvent(this, user));
-			updateSubscriptionQuantity(1L, true, false);
+			updateSubscriptionQuantity(1L, true);
 			userVersionService.upgradeUserVersion(user.getUserId(), VersionType.MAJOR);
 			invalidateUserCache();
 			invalidateUserAuthPicCache();
@@ -3173,7 +3173,7 @@ public class PeopleServiceImpl implements PeopleService {
 		userDao.save(user);
 		applicationEventPublisher.publishEvent(new UserDeactivatedEvent(this, user));
 
-		updateSubscriptionQuantity(1L, false, false);
+		updateSubscriptionQuantity(1L, false);
 		userVersionService.upgradeUserVersion(user.getUserId(), VersionType.MAJOR);
 		invalidateUserCache();
 		invalidateUserAuthPicCache();
