@@ -12,6 +12,8 @@ public class BulkAssignResponseDto {
 
 	private List<BulkAssignErrorLogDto> bulkRecordErrorLogs;
 
+	private List<BulkAssignRecordDto> bulkRecordAssignments;
+
 	private BulkStatusSummaryDto bulkStatusSummary;
 
 }

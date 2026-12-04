@@ -587,7 +587,11 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(jsonPath(STATUS_PATH).value(STATUS_SUCCESSFUL))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(2))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0))
-				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(0)));
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(0)))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments", hasSize(2)))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].effectiveDate").value("01/06/2024"))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].effectiveFrom").value("2024-06-01"))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].effectiveDateType").value("SPECIFIC"));
 
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
@@ -609,6 +613,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(2))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(3))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(3)))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].employeeName").value(EMPLOYEE_1_NAME))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error", containsString("Employee not found")));
 
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
@@ -740,7 +746,9 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
-				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0));
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].effectiveFrom").value(EMPLOYEE_1_JOIN_DATE))
+				.andExpect(jsonPath("$.results[0].bulkRecordAssignments[0].effectiveDateType").value("JOIN_DATE"));
 
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items[0].effectiveDateType").value("JOIN_DATE"))
