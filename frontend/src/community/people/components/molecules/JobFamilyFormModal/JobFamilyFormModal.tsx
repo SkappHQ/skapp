@@ -126,6 +126,7 @@ const JobFamilyFormModal = ({ hasDataChanged, onSubmit }: Props) => {
         {!isPeopleAdmin ? (
           <div className="flex flex-row justify-end gap-3 mt-4">
             <ButtonV2
+              type={"button"}
               variant={"tertiary"}
               onClick={() =>
                 handleJobFamilyCloseModal({
@@ -144,6 +145,7 @@ const JobFamilyFormModal = ({ hasDataChanged, onSubmit }: Props) => {
         ) : (
           <div className="flex flex-row justify-end gap-3 mt-4">
             <ButtonV2
+              type={"button"}
               variant={"tertiary"}
               onClick={() =>
                 handleJobFamilyCloseModal({
