@@ -90,19 +90,15 @@ const JobTitleField = ({ formik }: Props): JSX.Element => {
             error={errors.jobTitleInput}
             value={values.jobTitleInput}
             isDisabled={!values.name}
-            onKeyDown={async (event) => {
-              if (event.key === KeyboardKeys.ENTER) {
-                event.preventDefault();
-              }
-              if (!errors.jobTitleInput) {
-                await handleJobTitleFieldKeyDown(
-                  event,
-                  values,
-                  setFieldValue,
-                  setFieldError
-                );
-              }
-            }}
+            onKeyDown={(event) =>
+              handleJobTitleFieldKeyDown(
+                event,
+                values,
+                setFieldValue,
+                setFieldError,
+                errors.jobTitleInput
+              )
+            }
             onChange={(event) =>
               handleJobTitleInputChange(event, setFieldValue)
             }
