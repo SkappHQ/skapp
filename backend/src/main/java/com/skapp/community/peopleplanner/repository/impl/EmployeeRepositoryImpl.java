@@ -1260,6 +1260,7 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 					.lower(criteriaBuilder.concat(criteriaBuilder.concat(root.get(Employee_.FIRST_NAME), " "),
 							root.get(Employee_.LAST_NAME)))
 					.in(names));
+		predicates.add(criteriaBuilder.notEqual(root.get(Employee_.ACCOUNT_STATUS), AccountStatus.DELETED));
 
 		Predicate[] predArray = new Predicate[predicates.size()];
 		predicates.toArray(predArray);
