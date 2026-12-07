@@ -134,6 +134,8 @@ const UserBulkCsvUpload: FC<Props> = ({ setBulkUploadData, setPopupType }) => {
     onError
   );
 
+  const isUploadDisabled = bulkUserAttachment?.length === 0 || !!fileError;
+
   const handleUploadBtn = () => {
     mutate();
   };
@@ -186,10 +188,10 @@ const UserBulkCsvUpload: FC<Props> = ({ setBulkUploadData, setPopupType }) => {
           variant={"primary"}
           onClick={() => handleUploadBtn()}
           isLoading={isPending}
-          disabled={bulkUserAttachment?.length === 0}
+          disabled={isUploadDisabled}
           aria-label={translateAria(["uploadPeople"])}
           className={getBlinkClass(
-            ongoingQuickSetup.INVITE_EMPLOYEES && bulkUserAttachment?.length > 0
+            ongoingQuickSetup.INVITE_EMPLOYEES && !isUploadDisabled
           )}
           icon={<ArrowRightIcon />}
           iconPosition="end"
