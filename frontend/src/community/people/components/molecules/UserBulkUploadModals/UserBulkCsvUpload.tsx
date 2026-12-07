@@ -186,7 +186,7 @@ const UserBulkCsvUpload: FC<Props> = ({ setBulkUploadData, setPopupType }) => {
           variant={"primary"}
           onClick={() => handleUploadBtn()}
           isLoading={isPending}
-          disabled={bulkUserAttachment?.length === 0}
+          disabled={bulkUserAttachment?.length === 0 || !!fileError}
           aria-label={translateAria(["uploadPeople"])}
           className={getBlinkClass(
             ongoingQuickSetup.INVITE_EMPLOYEES && bulkUserAttachment?.length > 0
