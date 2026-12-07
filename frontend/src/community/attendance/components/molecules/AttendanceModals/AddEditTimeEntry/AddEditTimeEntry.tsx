@@ -83,6 +83,11 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
   const classes = styles(theme);
   const { data: timeConfigData } = useDefaultCapacity();
 
+  const workingDays = useMemo(
+    () => timeConfigData?.map((config) => config.day),
+    [timeConfigData]
+  );
+
   const { isLeavePoliciesEnabled, isLoading: isLeavePolicyConfigLoading } =
     useLeavePoliciesEnabled();
 
@@ -456,6 +461,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
           setSelectedDate={setSelectedDate}
           holidays={allHolidays}
           myLeaveRequests={myLeaveRequests}
+          workingDays={workingDays}
           minDate={getMinDateOfYear()}
         />
       )}
