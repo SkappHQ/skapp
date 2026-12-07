@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rejects } from "assert";
+import { DateTime } from "luxon";
 
 import { employeeAttendanceEndpoints } from "~community/attendance/api/utils/attendanceEndPoints";
 import { attendanceQueryKeys } from "~community/attendance/api/utils/attendanceQueryKeys";
@@ -207,10 +208,22 @@ export const useGetTimeSheetRequests = () => {
           pageSize: size,
           sortBy: SortOrderTypes.DESC,
           sortKey: SortKeyTypes.CREATION_DATE,
-          startTime: startDate
-            ? calendarDayStartMillis(startDate, displayZone)
-            : null,
-          endTime: endDate ? calendarDayStartMillis(endDate, displayZone) : null
+          startTime:
+            startDate || endDate
+              ? calendarDayStartMillis(
+                  startDate ||
+                    DateTime.local().startOf("year").toFormat(DATE_FORMAT),
+                  displayZone
+                )
+              : null,
+          endTime:
+            startDate || endDate
+              ? calendarDayStartMillis(
+                  endDate ||
+                    DateTime.local().endOf("year").toFormat(DATE_FORMAT),
+                  displayZone
+                )
+              : null
         }
       });
     },

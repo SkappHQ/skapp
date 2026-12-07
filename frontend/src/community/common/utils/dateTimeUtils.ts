@@ -834,10 +834,10 @@ export const convertDateRangeArrayToDateRange = (
 ): DateRange | undefined => {
   const [from, to] = dates;
   if (!(from || to)) return undefined;
-  return {
-    from: convertYYYYMMDDToDateTime(from).toJSDate(),
-    to: convertYYYYMMDDToDateTime(to).toJSDate()
-  };
+  const range = {} as DateRange;
+  if (from) range.from = convertYYYYMMDDToDateTime(from).toJSDate();
+  if (to) range.to = convertYYYYMMDDToDateTime(to).toJSDate();
+  return range;
 };
 
 export const convertDateRangeToDateRangeArray = (
