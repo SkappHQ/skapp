@@ -230,6 +230,13 @@ public class JobServiceImpl implements JobService {
 				if (jobFamily != transferJobFamily && transferJobFamily.getJobTitles().contains(transferJobTitle)) {
 					employee.setJobFamily(transferJobFamily);
 					employee.setJobTitle(transferJobTitle);
+					employee.getEmployeeProgressions()
+						.stream()
+						.filter(progression -> jobFamily.getJobFamilyId().equals(progression.getJobFamilyId()))
+						.forEach(progression -> {
+							progression.setJobFamilyId(transferJobFamily.getJobFamilyId());
+							progression.setJobTitleId(transferJobTitle.getJobTitleId());
+						});
 					employeeDao.save(employee);
 
 				}
@@ -361,6 +368,10 @@ public class JobServiceImpl implements JobService {
 				JobTitle transferJobTitle = optionalJobTitle.get();
 				if (employee.getJobFamily().getJobTitles().contains(transferJobTitle) && jobTitle != transferJobTitle) {
 					employee.setJobTitle(transferJobTitle);
+					employee.getEmployeeProgressions()
+						.stream()
+						.filter(progression -> jobTitle.getJobTitleId().equals(progression.getJobTitleId()))
+						.forEach(progression -> progression.setJobTitleId(transferJobTitle.getJobTitleId()));
 					employeeDao.save(employee);
 				}
 				else {
