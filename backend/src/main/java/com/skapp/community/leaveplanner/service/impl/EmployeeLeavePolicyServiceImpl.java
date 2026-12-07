@@ -310,13 +310,18 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 
 	private EmployeeLeavePolicy assignPolicyToEmployee(Employee employee, LeavePolicy policy, LocalDate effectiveFrom,
 			EffectiveDateType effectiveDateType, EmployeeLeavePolicy currentActiveAssignment) {
+		LeavePolicy previousPolicy = currentActiveAssignment != null ? currentActiveAssignment.getPolicy() : null;
+		boolean isPolicyChanged = previousPolicy == null || !previousPolicy.getId().equals(policy.getId());
+
 		if (currentActiveAssignment != null) {
-			if (currentActiveAssignment.getPolicy().getId().equals(policy.getId())
-					&& effectiveFrom.equals(currentActiveAssignment.getEffectiveFrom())
+			if (!isPolicyChanged && effectiveFrom.equals(currentActiveAssignment.getEffectiveFrom())
 					&& currentActiveAssignment.getEffectiveDateType() == effectiveDateType) {
 				return currentActiveAssignment;
 			}
 			markEmployeeLeavePolicyEnded(currentActiveAssignment);
+			if (isPolicyChanged) {
+				leavePolicyService.voidEmployeePolicyLeaveRequests(employee.getEmployeeId(), previousPolicy.getId());
+			}
 		}
 
 		EmployeeLeavePolicy employeeLeavePolicy = new EmployeeLeavePolicy();
@@ -327,8 +332,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		employeeLeavePolicy.setStatus(EmployeeLeavePolicyStatus.ACTIVE);
 		EmployeeLeavePolicy savedEmployeeLeavePolicy = employeeLeavePolicyDao.save(employeeLeavePolicy);
 
-		LeavePolicy previousPolicy = currentActiveAssignment != null ? currentActiveAssignment.getPolicy() : null;
-		if (previousPolicy == null || !previousPolicy.getId().equals(policy.getId())) {
+		if (isPolicyChanged) {
 			addLeavePolicyAssignedTimelineRecord(employee, previousPolicy, policy);
 			leaveNotificationService.sendPolicyAssignedEmployeeNotification(savedEmployeeLeavePolicy);
 			leaveEmailService.sendPolicyAssignedEmployeeEmail(savedEmployeeLeavePolicy);
