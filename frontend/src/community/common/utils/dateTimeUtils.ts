@@ -9,10 +9,12 @@ import {
   monthAbbreviations
 } from "~community/common/constants/timeConstants";
 import {
+  DateRangeMillis,
   OptionType,
   TimeOfDayType,
   TimeZoneOption,
-  TranslatorFunctionType
+  TranslatorFunctionType,
+  YearBoundaries
 } from "~community/common/types/CommonTypes";
 
 export const formatDateToISOString = (date: Date) => {
@@ -271,7 +273,7 @@ export const getDateRangeMillis = (
   startDate: string,
   endDate: string,
   zone?: string
-): { startTime: number | null; endTime: number | null } => {
+): DateRangeMillis => {
   if (!startDate && !endDate) return { startTime: null, endTime: null };
   const { startDateOfYear, endDateOfYear } = getStartAndEndOfYear(
     DATE_FORMAT,
@@ -323,21 +325,12 @@ export const parseTimestampToDate = (timestamp: string): Date => {
 export function getStartAndEndOfYear(
   format: string,
   zone?: string
-): {
-  startDateOfYear: string;
-  endDateOfYear: string;
-};
-export function getStartAndEndOfYear(): {
-  startDateOfYear: DateTime;
-  endDateOfYear: DateTime;
-};
+): YearBoundaries<string>;
+export function getStartAndEndOfYear(): YearBoundaries<DateTime>;
 export function getStartAndEndOfYear(
   format?: string,
   zone?: string
-): {
-  startDateOfYear: string | DateTime;
-  endDateOfYear: string | DateTime;
-} {
+): YearBoundaries<string | DateTime> {
   const now = nowInZone(zone);
   const startOfYear = now.startOf("year");
   const endOfYear = now.endOf("year");
@@ -863,15 +856,19 @@ export const getLocaleDateString = (date: Date) => {
   });
 };
 
+const convertYYYYMMDDToDateRangeValue = (value: string): DateRange["from"] => {
+  if (value) return convertYYYYMMDDToDateTime(value).toJSDate();
+};
+
 export const convertDateRangeArrayToDateRange = (
   dates: string[]
 ): DateRange | undefined => {
   const [from, to] = dates;
   if (!(from || to)) return undefined;
-  const toDate = (value: string) => {
-    if (value) return convertYYYYMMDDToDateTime(value).toJSDate();
+  return {
+    from: convertYYYYMMDDToDateRangeValue(from),
+    to: convertYYYYMMDDToDateRangeValue(to)
   };
-  return { from: toDate(from), to: toDate(to) };
 };
 
 export const convertDateRangeToDateRangeArray = (

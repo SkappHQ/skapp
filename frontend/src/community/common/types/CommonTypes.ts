@@ -44,6 +44,16 @@ export interface TimeZoneOption {
   value: string;
 }
 
+export interface DateRangeMillis {
+  startTime: number | null;
+  endTime: number | null;
+}
+
+export interface YearBoundaries<T> {
+  startDateOfYear: T;
+  endDateOfYear: T;
+}
+
 export interface ErrorResponse {
   response: {
     data: {
