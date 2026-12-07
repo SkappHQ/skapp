@@ -138,7 +138,11 @@ const InputDate: FC<Props> = ({
   };
 
   const isLeave = (day: DateTime) => {
-    if (workingDays && isNotAWorkingDate({ date: day, workingDays })) {
+    if (
+      workingDays &&
+      workingDays.length > 0 &&
+      isNotAWorkingDate({ date: day, workingDays })
+    ) {
       return null;
     }
 
@@ -151,7 +155,8 @@ const InputDate: FC<Props> = ({
     let backgroundStyle = {};
 
     const appliedHoliday = isHoliday(day);
-    const appliedLeave = isLeave(day);
+    const isFullDayHoliday = appliedHoliday?.holidayDuration === "FULL_DAY";
+    const appliedLeave = !isFullDayHoliday && isLeave(day);
 
     if (appliedHoliday) {
       if (appliedHoliday?.holidayDuration === "FULL_DAY") {

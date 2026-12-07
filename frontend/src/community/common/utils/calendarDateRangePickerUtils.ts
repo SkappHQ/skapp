@@ -26,7 +26,9 @@ export const isNotAWorkingDate = ({
   workingDays
 }: IsNotAWorkingDateProps) => {
   if (workingDays !== undefined) {
-    return !workingDays.includes(date.toFormat("cccc").toUpperCase());
+    return !workingDays.includes(
+      date.setLocale("en").toFormat("cccc").toUpperCase()
+    );
   }
   return false;
 };
