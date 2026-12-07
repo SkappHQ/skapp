@@ -88,6 +88,10 @@ export const useAssignLeavePolicy = (
         queryKey:
           leaveAnalyticsQueryKeys.EMPLOYEE_LEAVE_ENTITLEMENTS_FOR_ANALYTICS_ALL
       });
+      queryClient.invalidateQueries({ queryKey: policyLeaveQueryKeys.ALL });
+      queryClient.invalidateQueries({
+        queryKey: policyLeaveReviewQueryKeys.ALL
+      });
       onSuccess();
     },
     onError
@@ -123,6 +127,10 @@ export const useBulkAssignLeavePolicies = (
       });
       queryClient.invalidateQueries({
         queryKey: leaveEntitlementQueryKeys.LEAVE_ENTITLEMENTS()
+      });
+      queryClient.invalidateQueries({ queryKey: policyLeaveQueryKeys.ALL });
+      queryClient.invalidateQueries({
+        queryKey: policyLeaveReviewQueryKeys.ALL
       });
       onSuccess(assignmentResult);
     },
