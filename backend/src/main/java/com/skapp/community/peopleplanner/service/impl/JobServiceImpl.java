@@ -230,13 +230,8 @@ public class JobServiceImpl implements JobService {
 				if (jobFamily != transferJobFamily && transferJobFamily.getJobTitles().contains(transferJobTitle)) {
 					employee.setJobFamily(transferJobFamily);
 					employee.setJobTitle(transferJobTitle);
-					employee.getEmployeeProgressions()
-						.stream()
-						.filter(progression -> jobFamily.getJobFamilyId().equals(progression.getJobFamilyId()))
-						.forEach(progression -> {
-							progression.setJobFamilyId(transferJobFamily.getJobFamilyId());
-							progression.setJobTitleId(transferJobTitle.getJobTitleId());
-						});
+					updateCurrentProgression(employee, transferJobFamily.getJobFamilyId(),
+							transferJobTitle.getJobTitleId());
 					employeeDao.save(employee);
 
 				}
@@ -368,10 +363,8 @@ public class JobServiceImpl implements JobService {
 				JobTitle transferJobTitle = optionalJobTitle.get();
 				if (employee.getJobFamily().getJobTitles().contains(transferJobTitle) && jobTitle != transferJobTitle) {
 					employee.setJobTitle(transferJobTitle);
-					employee.getEmployeeProgressions()
-						.stream()
-						.filter(progression -> jobTitle.getJobTitleId().equals(progression.getJobTitleId()))
-						.forEach(progression -> progression.setJobTitleId(transferJobTitle.getJobTitleId()));
+					updateCurrentProgression(employee, employee.getJobFamily().getJobFamilyId(),
+							transferJobTitle.getJobTitleId());
 					employeeDao.save(employee);
 				}
 				else {
@@ -383,6 +376,22 @@ public class JobServiceImpl implements JobService {
 				throw new EntityNotFoundException(PeopleMessageConstant.PEOPLE_ERROR_JOB_TITLE_NOT_FOUND);
 			}
 		});
+	}
+
+	private void updateCurrentProgression(Employee employee, Long jobFamilyId, Long jobTitleId) {
+		if (employee.getEmployeeProgressions() == null) {
+			return;
+		}
+
+		employee.getEmployeeProgressions()
+			.stream()
+			.filter(progression -> Boolean.TRUE.equals(progression.getIsCurrent()))
+			.forEach(progression -> {
+				progression.setJobFamilyId(jobFamilyId);
+				progression.setJobTitleId(jobTitleId);
+				log.info("updateCurrentProgression: employee {} progression {} moved to job family {} and job title {}",
+						employee.getEmployeeId(), progression.getProgressionId(), jobFamilyId, jobTitleId);
+			});
 	}
 
 	private Set<JobTitle> filterActiveJobTitles(Set<JobTitle> jobTitles) {
