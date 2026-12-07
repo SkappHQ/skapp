@@ -24,6 +24,7 @@ import com.skapp.community.peopleplanner.repository.JobFamilyDao;
 import com.skapp.community.peopleplanner.repository.JobFamilyTitleDao;
 import com.skapp.community.peopleplanner.repository.JobTitleDao;
 import com.skapp.community.peopleplanner.service.JobService;
+import com.skapp.community.peopleplanner.util.PeopleUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -230,6 +231,8 @@ public class JobServiceImpl implements JobService {
 				if (jobFamily != transferJobFamily && transferJobFamily.getJobTitles().contains(transferJobTitle)) {
 					employee.setJobFamily(transferJobFamily);
 					employee.setJobTitle(transferJobTitle);
+					PeopleUtil.updateCurrentProgression(employee, transferJobFamily.getJobFamilyId(),
+							transferJobTitle.getJobTitleId());
 					employeeDao.save(employee);
 
 				}
@@ -361,6 +364,8 @@ public class JobServiceImpl implements JobService {
 				JobTitle transferJobTitle = optionalJobTitle.get();
 				if (employee.getJobFamily().getJobTitles().contains(transferJobTitle) && jobTitle != transferJobTitle) {
 					employee.setJobTitle(transferJobTitle);
+					PeopleUtil.updateCurrentProgression(employee, employee.getJobFamily().getJobFamilyId(),
+							transferJobTitle.getJobTitleId());
 					employeeDao.save(employee);
 				}
 				else {

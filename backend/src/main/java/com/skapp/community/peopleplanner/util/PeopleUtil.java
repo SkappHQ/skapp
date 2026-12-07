@@ -51,6 +51,20 @@ public class PeopleUtil {
 				criteriaBuilder.notEqual(roleJoin.get(EmployeeRole_.pmRole), Role.PM_GUEST_EMPLOYEE));
 	}
 
+	public static void updateCurrentProgression(Employee employee, Long jobFamilyId, Long jobTitleId) {
+		if (employee.getEmployeeProgressions() == null) {
+			return;
+		}
+
+		employee.getEmployeeProgressions()
+			.stream()
+			.filter(progression -> Boolean.TRUE.equals(progression.getIsCurrent()))
+			.forEach(progression -> {
+				progression.setJobFamilyId(jobFamilyId);
+				progression.setJobTitleId(jobTitleId);
+			});
+	}
+
 	public static void validateUserIsSupervisor(List<Team> teams, User user) {
 		List<Long> notSupervisingTeams = teams.stream()
 			.filter(team -> team.getEmployees()
