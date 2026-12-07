@@ -276,7 +276,13 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
             <IconButton
               sx={{
                 backgroundColor: theme.palette.grey[100],
-                margin: "0rem 0.75rem 0rem auto"
+                margin: "0rem 0.75rem 0rem auto",
+                ...classes.actionButtonDisabledStyles(
+                  isRequestActionPending(
+                    timesheetRequest?.timeRequestId,
+                    TimeSheetRequestStates.DENIED
+                  )
+                )
               }}
               disabled={isApproveDenyLoading}
               aria-busy={isRequestActionPending(
@@ -306,7 +312,13 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
               sx={{
                 backgroundColor: theme.palette.secondary.light,
                 border: `0.0625rem solid ${theme.palette.secondary.dark}`,
-                margin: "0rem auto 0rem 0rem"
+                margin: "0rem auto 0rem 0rem",
+                ...classes.actionButtonDisabledStyles(
+                  isRequestActionPending(
+                    timesheetRequest?.timeRequestId,
+                    TimeSheetRequestStates.APPROVED
+                  )
+                )
               }}
               disabled={isApproveDenyLoading}
               aria-busy={isRequestActionPending(

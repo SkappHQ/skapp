@@ -89,6 +89,16 @@ const styles = (theme: Theme) => ({
     },
     position: "relative"
   },
+  actionButtonDisabledStyles: (isActionPending: boolean) => ({
+    "& svg": {
+      cursor: "inherit !important"
+    },
+    "&.Mui-disabled": {
+      opacity: isActionPending ? 1 : 0.5,
+      pointerEvents: "auto",
+      cursor: isActionPending ? "progress" : "not-allowed"
+    }
+  }),
   kebabMenuBoxStyle: {
     position: "absolute",
     right: "10%",

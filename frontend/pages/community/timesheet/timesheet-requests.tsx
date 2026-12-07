@@ -18,7 +18,7 @@ const TimesheetRequestsPage: NextPage = () => {
     declineTimesheetRequest,
     isApproveDenyLoading,
     pendingTimeRequestId,
-    pendingRequestAction
+    currentRequesAction
   } = useApproveDenyTimeRequest();
 
   const router = useRouter();
@@ -58,7 +58,7 @@ const TimesheetRequestsPage: NextPage = () => {
         declineTimesheetRequest={declineTimesheetRequest}
         isApproveDenyLoading={isApproveDenyLoading}
         pendingTimeRequestId={pendingTimeRequestId}
-        pendingRequestAction={pendingRequestAction}
+        pendingRequestAction={currentRequesAction}
       />
     </ContentLayout>
   );
