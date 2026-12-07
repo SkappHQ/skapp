@@ -320,7 +320,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			}
 			markEmployeeLeavePolicyEnded(currentActiveAssignment);
 			if (isPolicyChanged) {
-				policyLeaveService.voidEmployeePolicyLeaveRequests(employee.getEmployeeId(), previousPolicy.getId());
+				leavePolicyService.voidEmployeePolicyLeaveRequests(employee.getEmployeeId(), previousPolicy.getId());
 			}
 		}
 
