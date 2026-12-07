@@ -109,6 +109,7 @@ import com.skapp.community.peopleplanner.payload.response.EmployeeDataExportResp
 import com.skapp.community.peopleplanner.payload.response.EmployeeDataValidationResponseDto;
 import com.skapp.community.peopleplanner.payload.response.PayrollIdExistsResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TinExistsResponseDto;
+import com.skapp.community.peopleplanner.payload.response.CurrentEmployeeResponseDto;
 import com.skapp.community.peopleplanner.payload.response.EmployeeDetailedResponseDto;
 import com.skapp.community.peopleplanner.payload.response.EmployeeManagerDto;
 import com.skapp.community.peopleplanner.payload.response.EmployeeManagerResponseDto;
@@ -1439,26 +1440,28 @@ public class PeopleServiceImpl implements PeopleService {
 			throw new EntityNotFoundException(PeopleMessageConstant.PEOPLE_ERROR_EMPLOYEE_NOT_FOUND);
 		}
 
-		EmployeeDetailedResponseDto employeeDetailedResponseDto = peopleMapper
-			.employeeToEmployeeDetailedResponseDto(employee.get());
-		employeeDetailedResponseDto.setSkills(employeeSkillService.getEmployeeSkills(employee.get().getEmployeeId()));
+		CurrentEmployeeResponseDto currentEmployeeResponseDto = peopleMapper
+			.employeeToCurrentEmployeeResponseDto(employee.get());
+		currentEmployeeResponseDto.setSkills(employeeSkillService.getEmployeeSkills(employee.get().getEmployeeId()));
 		List<EmployeePeriod> period = employeePeriodDao.findEmployeePeriodByEmployee_EmployeeId(
 				employee.get().getEmployeeId(), Sort.by(Sort.Direction.DESC, EmployeePeriodSort.ID.getSortField()));
 
 		if (employee.get().getEmployeeRole() != null) {
-			employeeDetailedResponseDto
+			currentEmployeeResponseDto
 				.setEmployeeRole(peopleMapper.employeeRoleToEmployeeRoleResponseDto(employee.get().getEmployeeRole()));
 		}
 
 		if (!period.isEmpty()) {
 			EmployeePeriodResponseDto periodResponseDto = peopleMapper
 				.employeePeriodToEmployeePeriodResponseDto(period.getFirst());
-			employeeDetailedResponseDto.setPeriodResponseDto(periodResponseDto);
+			currentEmployeeResponseDto.setPeriodResponseDto(periodResponseDto);
 		}
 
-		applyRoleBasedRestrictionsToDetailedDto(employeeDetailedResponseDto);
+		currentEmployeeResponseDto.setIsTimeClockEnabled(isTimeClockEnabled(employee.get()));
 
-		return new ResponseEntityDto(false, employeeDetailedResponseDto);
+		applyRoleBasedRestrictionsToDetailedDto(currentEmployeeResponseDto);
+
+		return new ResponseEntityDto(false, currentEmployeeResponseDto);
 	}
 
 	@Override
@@ -2447,6 +2450,10 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	protected boolean isCredentialSharingOnCreateEnabled() {
+		return true;
+	}
+
+	protected boolean isTimeClockEnabled(Employee employee) {
 		return true;
 	}
 

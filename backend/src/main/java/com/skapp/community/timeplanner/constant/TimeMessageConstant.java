@@ -51,7 +51,8 @@ public enum TimeMessageConstant implements MessageConstant {
 	TIME_ERROR_MONTH_REQUIRED("api.error.time.month-required"),
 	TIME_ERROR_MANAGER_OR_ABOVE_PERMISSIONS_REQUIRED("api.error.time.time-request-permission.not.found"),
 	TIME_ERROR_MANUAL_ENTRY_RESTRICTED("api.error.time.manual-entry-restricted"),
-	TIME_ERROR_PAUSE_RESUME_NOT_AVAILABLE("api.error.time.pause-resume-not-available");
+	TIME_ERROR_PAUSE_RESUME_NOT_AVAILABLE("api.error.time.pause-resume-not-available"),
+	TIME_ERROR_TIME_CLOCK_DISABLED("api.error.time.time-clock-disabled");
 
 	private final String messageKey;
 

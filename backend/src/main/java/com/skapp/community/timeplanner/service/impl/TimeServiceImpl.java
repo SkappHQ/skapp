@@ -564,6 +564,11 @@ public class TimeServiceImpl implements TimeService {
 		User currentUser = userService.getCurrentUser();
 		log.info("addTimeRecord: execution started");
 
+		if (addTimeRecordDto.getRecordActionType() == TimeRecordActionTypes.START
+				&& !isTimeClockEnabled(currentUser.getEmployee())) {
+			throw new ModuleException(TimeMessageConstant.TIME_ERROR_TIME_CLOCK_DISABLED);
+		}
+
 		long timeToRecordInMillis = addTimeRecordDto.getTime().toEpochMilli();
 		ZoneId organizationZone = timeZoneService.organizationTimezone();
 		LocalDate timeRecordDate = DateTimeUtils.toDateAt(timeToRecordInMillis, organizationZone);
@@ -2345,6 +2350,10 @@ public class TimeServiceImpl implements TimeService {
 	protected List<EmployeeTimeRecord> findEmployeesTimeRecordsWithTeams(List<Long> employeeIds, List<Long> teamIds,
 			LocalDate startDate, LocalDate endDate, int limit, long offset) {
 		return timeRecordDao.findEmployeesTimeRecordsWithTeams(employeeIds, teamIds, startDate, endDate, limit, offset);
+	}
+
+	protected boolean isTimeClockEnabled(Employee employee) {
+		return true;
 	}
 
 }
