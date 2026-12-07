@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { useGetEmployee } from "~community/people/api/PeopleApi";
 import useDefaultTabNavigation from "~community/people/hooks/useDefaultTabNavigation";
+import useRedirectOnEmployeeAccessDenied from "~community/people/hooks/useRedirectOnEmployeeAccessDenied";
 import { usePeopleStore } from "~community/people/store/store";
 
 import DirectorySteppers from "../../molecules/DirectorySteppers/DirectorySteppers";
@@ -13,7 +14,8 @@ interface Props {
 }
 
 const IndividualSectionWrapper = ({ employeeId }: Props) => {
-  const { data: employeeData, isLoading } = useGetEmployee(employeeId);
+  const { data: employeeData, isLoading, error } = useGetEmployee(employeeId);
+  const isAccessDenied = useRedirectOnEmployeeAccessDenied(error);
 
   const { currentStep, nextStep, employee, setCurrentStep, setEmployee } =
     usePeopleStore((state) => state);
@@ -33,6 +35,8 @@ const IndividualSectionWrapper = ({ employeeId }: Props) => {
       setCurrentStep(nextStep);
     }
   }, [currentStep, nextStep, setCurrentStep]);
+
+  if (isAccessDenied) return null;
 
   return (
     <>

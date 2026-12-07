@@ -5,6 +5,7 @@ import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useGetEmployee } from "~community/people/api/PeopleApi";
 import useDefaultTabNavigation from "~community/people/hooks/useDefaultTabNavigation";
 import useFormChangeDetector from "~community/people/hooks/useFormChangeDetector";
+import useRedirectOnEmployeeAccessDenied from "~community/people/hooks/useRedirectOnEmployeeAccessDenied";
 import { usePeopleStore } from "~community/people/store/store";
 import { EditPeopleFormTypes } from "~community/people/types/PeopleEditTypes";
 
@@ -24,7 +25,8 @@ interface Props {
 }
 
 const DirectoryEditSectionWrapper = ({ employeeId }: Props) => {
-  const { data: employeeData, isLoading } = useGetEmployee(employeeId);
+  const { data: employeeData, isLoading, error } = useGetEmployee(employeeId);
+  const isAccessDenied = useRedirectOnEmployeeAccessDenied(error);
   const translateAria = useTranslator("peopleAria", "directory");
 
   const peopleFormSectionsRef = useRef<HTMLDivElement>(null);
@@ -75,6 +77,8 @@ const DirectoryEditSectionWrapper = ({ employeeId }: Props) => {
     setIsUnsavedModalDiscardButtonClicked,
     setIsUnsavedChangesModalOpen
   ]);
+
+  if (isAccessDenied) return null;
 
   return (
     <Box

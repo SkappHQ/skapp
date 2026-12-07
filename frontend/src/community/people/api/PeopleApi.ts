@@ -12,6 +12,7 @@ import { AxiosError, AxiosResponse } from "axios";
 
 import { SEARCH_DEBOUNCE_DELAY } from "~community/common/constants/commonConstants";
 import { appModes } from "~community/common/constants/configs";
+import { PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED } from "~community/common/constants/errorMessageKeys";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import useDebounce from "~community/common/hooks/useDebounce";
 import { useTranslator } from "~community/common/hooks/useTranslator";
@@ -43,7 +44,6 @@ import {
 } from "~community/people/api/utils/QueryKeys";
 import { PEOPLE_DIRECTORY_PAGE_SIZE } from "~community/people/constants/stringConstants";
 import { SkillTypes } from "~community/people/enums/PeopleEnums";
-import useRedirectOnEmployeeAccessDenied from "~community/people/hooks/useRedirectOnEmployeeAccessDenied";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   EmployeeType,
@@ -864,19 +864,18 @@ export const useAddEmployee = (onSuccess: () => void, onError: () => void) => {
 export const useGetEmployee = (
   memberId: number | undefined = undefined
 ): UseQueryResult<AxiosResponse, ErrorResponse> => {
-  const query: UseQueryResult<AxiosResponse, ErrorResponse> = useQuery({
+  return useQuery({
     queryKey: peopleQueryKeys.EMPLOYEE_BY_ID(memberId),
     queryFn: async () => {
       return await authFetch.get(
         peoplesEndpoints.EMPLOYEE_BY_ID(memberId as number)
       );
     },
+    retry: (failureCount, error) =>
+      error?.response?.data?.results?.[0]?.messageKey !==
+        PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED && failureCount < 3,
     refetchOnWindowFocus: false
   });
-
-  useRedirectOnEmployeeAccessDenied(query.error);
-
-  return query;
 };
 
 export const useEditEmployee = (employeeId: string) => {

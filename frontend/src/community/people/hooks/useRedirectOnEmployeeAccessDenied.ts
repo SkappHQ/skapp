@@ -7,7 +7,7 @@ import { ErrorResponse } from "~community/common/types/CommonTypes";
 
 const useRedirectOnEmployeeAccessDenied = (
   error: ErrorResponse | null
-): void => {
+): boolean => {
   const router = useRouter();
 
   const isAccessDenied =
@@ -19,6 +19,8 @@ const useRedirectOnEmployeeAccessDenied = (
       router.replace(ROUTES.AUTH.UNAUTHORIZED);
     }
   }, [router, isAccessDenied]);
+
+  return isAccessDenied;
 };
 
 export default useRedirectOnEmployeeAccessDenied;
