@@ -314,6 +314,10 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 				return currentActiveAssignment;
 			}
 			markEmployeeLeavePolicyEnded(currentActiveAssignment);
+			if (!currentActiveAssignment.getPolicy().getId().equals(policy.getId())) {
+				policyLeaveService.voidEmployeePolicyLeaveRequests(employee.getEmployeeId(),
+						currentActiveAssignment.getPolicy().getId());
+			}
 		}
 
 		EmployeeLeavePolicy employeeLeavePolicy = new EmployeeLeavePolicy();
