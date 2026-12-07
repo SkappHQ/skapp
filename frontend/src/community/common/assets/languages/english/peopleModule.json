@@ -580,7 +580,8 @@
       "reInvitationForOneEmployeeSuccessfulToastTitle": "Reinvited Successfully",
       "reInvitationForOneEmployeeSuccessfulToastDescription": "Reinvitation sent for the employee successfully",
       "addFullProfile": "Add Full Profile",
-      "save": "Save"
+      "save": "Save",
+      "unsavedChangesModalTitle": "Unsaved changes"
     },
     "commonValidations": {
       "lettersAllowed": "Only letters are allowed",

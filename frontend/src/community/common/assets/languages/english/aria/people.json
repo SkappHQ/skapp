@@ -86,6 +86,9 @@
     },
     "entitlementDetails": {
       "entitlementsTable": "Entitlements table"
+    },
+    "unsavedChangesModal": {
+      "closeButton": "Close unsaved changes modal and stay on page"
     }
   },
   "individualLeaveAnalytics": {

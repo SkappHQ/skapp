@@ -1,9 +1,7 @@
+import { ArrowRightIcon, CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 
-import AreYouSureModal from "~community/common/components/molecules/AreYouSureModal/AreYouSureModal";
-import Modal from "~community/common/components/organisms/Modal/Modal";
-import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import useFormChangeDetector from "~community/people/hooks/useFormChangeDetector";
 
@@ -18,6 +16,16 @@ const RouteChangeAreYouSureModal: React.FC = () => {
     "peopleModule",
     "addResource",
     "commonText"
+  );
+  const translateCommon = useTranslator(
+    "commonComponents",
+    "userPromptModal",
+    "unsavedChangesModal"
+  );
+  const translateAria = useTranslator(
+    "peopleAria",
+    "addResource",
+    "unsavedChangesModal"
   );
   const { hasChanged } = useFormChangeDetector();
 
@@ -59,22 +67,30 @@ const RouteChangeAreYouSureModal: React.FC = () => {
   };
 
   return (
-    <Modal
-      isModalOpen={isAreYouSureModalOpen}
-      onCloseModal={() => {
-        setIsAreYouSureModalOpen(false);
+    <SmallModal
+      isOpen={isAreYouSureModalOpen}
+      onClose={handleModalResume}
+      modalHeader={translateText(["unsavedChangesModalTitle"])}
+      role="alertdialog"
+      closeButtonAriaLabel={translateAria(["closeButton"])}
+      content={<p>{translateCommon(["description"])}</p>}
+      buttons={{
+        buttonLeft: {
+          variant: "tertiary",
+          onClick: handleModalLeave,
+          icon: <CloseIcon />,
+          iconPosition: "end",
+          children: translateCommon(["leaveAnywayBtn"])
+        },
+        buttonRight: {
+          variant: "primary",
+          onClick: handleModalResume,
+          icon: <ArrowRightIcon />,
+          iconPosition: "end",
+          children: translateCommon(["resumeTaskBtn"])
+        }
       }}
-      title={translateText(["areYouSureModalTitle"])}
-      isClosable={false}
-      modalWrapperStyles={{
-        zIndex: ZIndexEnums.MODAL
-      }}
-    >
-      <AreYouSureModal
-        onPrimaryBtnClick={handleModalResume}
-        onSecondaryBtnClick={handleModalLeave}
-      />
-    </Modal>
+    />
   );
 };
 
