@@ -41,6 +41,7 @@ import {
 } from "~community/people/api/PeopleApi";
 import { useGetAllTeams } from "~community/people/api/TeamApi";
 import PeopleTableFilterBy from "~community/people/components/molecules/PeopleTable/PeopleTableFilterBy";
+import { DirectoryEditSourceEnums } from "~community/people/enums/DirectoryEnums";
 import { usePeopleStore } from "~community/people/store/store";
 import { EditPeopleFormTypes } from "~community/people/types/PeopleEditTypes";
 import {
@@ -91,7 +92,6 @@ const PeopleTable: FC<Props> = ({
   const isPeopleAdmin = user?.roles?.includes(AdminTypes.PEOPLE_ADMIN);
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
   const [filterEl, setFilterEl] = useState<null | HTMLElement>(null);
-  const [sortType, setSortType] = useState<string>("A to Z");
   const [filter, setFilter] = useState<boolean>(false);
   const [selectedPeople, setSelectedPeople] = useState<number[]>([]);
 
@@ -191,7 +191,7 @@ const PeopleTable: FC<Props> = ({
         )
       });
     },
-    onError: (error) => {
+    onError: () => {
       setToastMessage({
         open: true,
         toastType: ToastType.ERROR,
@@ -242,7 +242,7 @@ const PeopleTable: FC<Props> = ({
     onError
   );
 
-  const listInnerRef = useRef<HTMLDivElement>();
+  const listInnerRef = useRef<HTMLDivElement>(null);
   const supportsPassive = testPassiveEventSupport();
 
   useEffect(() => {
@@ -506,7 +506,11 @@ const PeopleTable: FC<Props> = ({
       setSelectedEmployeeId(employee.id);
       setCurrentStep(EditPeopleFormTypes.personal);
       setNextStep(EditPeopleFormTypes.personal);
-      router.push(ROUTES.PEOPLE.EDIT(employee.id));
+      router.push(
+        isPendingInvitationListOpen
+          ? `${ROUTES.PEOPLE.EDIT(employee.id)}?from=${DirectoryEditSourceEnums.PENDING_INVITATIONS}`
+          : ROUTES.PEOPLE.EDIT(employee.id)
+      );
     } else {
       setIsFromPeopleDirectory(true);
       setViewEmployeeId(employee.id);
@@ -550,25 +554,17 @@ const PeopleTable: FC<Props> = ({
     }
   }, [isFetchingNextPage, hasNextPage]);
 
-  useEffect(() => {
+  const sortType = useMemo(() => {
+    const isAscending = employeeDataParams.sortOrder === SortOrderTypes.ASC;
     switch (employeeDataParams.sortKey) {
       case SortKeyTypes.NAME:
-        setSortType(
-          employeeDataParams.sortOrder === SortOrderTypes.ASC
-            ? translateText(["AlphabeticalAsc"])
-            : translateText(["AlphabeticalDesc"])
-        );
-        break;
+        return translateText([
+          isAscending ? "AlphabeticalAsc" : "AlphabeticalDesc"
+        ]);
       case SortKeyTypes.JOIN_DATE:
-        setSortType(
-          employeeDataParams.sortOrder === SortOrderTypes.ASC
-            ? translateText(["DateAsc"])
-            : translateText(["DateDesc"])
-        );
-        break;
+        return translateText([isAscending ? "DateAsc" : "DateDesc"]);
       default:
-        setSortType(translateText(["AlphabeticalAsc"]));
-        break;
+        return translateText(["AlphabeticalAsc"]);
     }
   }, [employeeDataParams.sortKey, employeeDataParams.sortOrder, translateText]);
 

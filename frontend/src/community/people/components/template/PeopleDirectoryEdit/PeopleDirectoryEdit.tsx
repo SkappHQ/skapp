@@ -3,13 +3,24 @@ import { useRouter } from "next/router";
 import ContentLayout from "~community/common/components/templates/ContentLayout/ContentLayout";
 import ROUTES from "~community/common/constants/routes";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import { DirectoryEditSourceEnums } from "~community/people/enums/DirectoryEnums";
 
 import DirectoryEditSectionWrapper from "../../organisms/DirectoryEditSectionWrapper/DirectoryEditSectionWrapper";
 
 const PeopleDirectoryEdit = () => {
   const router = useRouter();
-  const { id } = router.query;
+  const { id, from } = router.query;
   const translateText = useTranslator("peopleModule");
+
+  const isFromPendingInvitations =
+    from === DirectoryEditSourceEnums.PENDING_INVITATIONS;
+
+  const handleBackClick = (): void => {
+    router.push(
+      isFromPendingInvitations ? ROUTES.PEOPLE.PENDING : ROUTES.PEOPLE.DIRECTORY
+    );
+  };
+
   return (
     <ContentLayout
       breadcrumbs={[
@@ -20,6 +31,14 @@ const PeopleDirectoryEdit = () => {
           label: translateText(["peoples.title"]),
           onClick: () => router.push(ROUTES.PEOPLE.DIRECTORY)
         },
+        ...(isFromPendingInvitations
+          ? [
+              {
+                label: translateText(["breadcrumbs.pendingInvitations"]),
+                onClick: () => router.push(ROUTES.PEOPLE.PENDING)
+              }
+            ]
+          : []),
         {
           label: translateText(["breadcrumbs.editEmployeeProfile"])
         }
@@ -27,7 +46,7 @@ const PeopleDirectoryEdit = () => {
       pageHead={translateText(["editAllInfo.tabTitle"])}
       title={translateText(["editAllInfo.title"])}
       isBackButtonVisible
-      onBackClick={() => router.push(ROUTES.PEOPLE.DIRECTORY)}
+      onBackClick={handleBackClick}
       isDividerVisible={false}
       isTitleHidden={true}
     >
