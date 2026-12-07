@@ -41,7 +41,6 @@ const IndividualSectionWrapper = ({ employeeId }: Props) => {
 
   return (
     <>
-      {isLoading && <FullScreenLoader />}
       {employee && (
         <UserDetailsCentered
           selectedUser={employee}

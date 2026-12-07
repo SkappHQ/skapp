@@ -88,7 +88,6 @@ const DirectoryEditSectionWrapper = ({ employeeId }: Props) => {
         name: `${employee?.personal?.general?.firstName} ${employee?.personal?.general?.lastName}`
       })}
     >
-      {isLoading && <FullScreenLoader />}
       <Box sx={{ mt: "0.75rem" }}>
         {isLoading ? <EditInfoCardSkeleton /> : <EditInfoCard />}
       </Box>
