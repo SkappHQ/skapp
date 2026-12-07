@@ -1,8 +1,7 @@
-import { SmallModal } from "@skapp/skapp-ui";
+import { ArrowRightIcon, CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 
-import AreYouSureModal from "~community/common/components/molecules/AreYouSureModal/AreYouSureModal";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import useFormChangeDetector from "~community/people/hooks/useFormChangeDetector";
 
@@ -17,6 +16,11 @@ const RouteChangeAreYouSureModal: React.FC = () => {
     "peopleModule",
     "addResource",
     "commonText"
+  );
+  const translateCommon = useTranslator(
+    "commonComponents",
+    "userPromptModal",
+    "unsavedChangesModal"
   );
   const translateAria = useTranslator(
     "peopleAria",
@@ -70,11 +74,24 @@ const RouteChangeAreYouSureModal: React.FC = () => {
       role="alertdialog"
       closeButtonAriaLabel={translateAria(["closeButton"])}
       content={
-        <AreYouSureModal
-          onPrimaryBtnClick={handleModalResume}
-          onSecondaryBtnClick={handleModalLeave}
-        />
+        <p className="body1 text-black">{translateCommon(["description"])}</p>
       }
+      buttons={{
+        buttonLeft: {
+          variant: "tertiary",
+          onClick: handleModalLeave,
+          icon: <CloseIcon />,
+          iconPosition: "end",
+          children: translateCommon(["leaveAnywayBtn"])
+        },
+        buttonRight: {
+          variant: "primary",
+          onClick: handleModalResume,
+          icon: <ArrowRightIcon />,
+          iconPosition: "end",
+          children: translateCommon(["resumeTaskBtn"])
+        }
+      }}
     />
   );
 };
