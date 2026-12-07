@@ -12,7 +12,6 @@ import { AxiosError, AxiosResponse } from "axios";
 
 import { SEARCH_DEBOUNCE_DELAY } from "~community/common/constants/commonConstants";
 import { appModes } from "~community/common/constants/configs";
-import { PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED } from "~community/common/constants/errorMessageKeys";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import useDebounce from "~community/common/hooks/useDebounce";
 import { useTranslator } from "~community/common/hooks/useTranslator";
@@ -42,7 +41,10 @@ import {
   peopleConfigQueryKeys,
   peopleQueryKeys
 } from "~community/people/api/utils/QueryKeys";
-import { PEOPLE_DIRECTORY_PAGE_SIZE } from "~community/people/constants/stringConstants";
+import {
+  EMPLOYEE_QUERY_MAX_RETRY_COUNT,
+  PEOPLE_DIRECTORY_PAGE_SIZE
+} from "~community/people/constants/stringConstants";
 import { SkillTypes } from "~community/people/enums/PeopleEnums";
 import { usePeopleStore } from "~community/people/store/store";
 import {
@@ -77,6 +79,7 @@ import {
   BirthdayNotificationConfigResponse,
   BirthdayNotificationConfigType
 } from "~community/people/types/PeopleConfigTypes";
+import { isEmployeeAccessDeniedError } from "~community/people/utils/PeopleDirectoryUtils";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import { EmployeeTimelineType } from "~enterprise/people/types/PeopleTypes";
 
@@ -872,8 +875,8 @@ export const useGetEmployee = (
       );
     },
     retry: (failureCount, error) =>
-      error?.response?.data?.results?.[0]?.messageKey !==
-        PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED && failureCount < 3,
+      !isEmployeeAccessDeniedError(error) &&
+      failureCount < EMPLOYEE_QUERY_MAX_RETRY_COUNT,
     refetchOnWindowFocus: false
   });
 };

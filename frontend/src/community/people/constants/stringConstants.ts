@@ -17,3 +17,5 @@ export const PAYROLL_ID_LENGTH = 50;
 export const TIN_LENGTH = 50;
 
 export const PEOPLE_DIRECTORY_PAGE_SIZE = 8;
+
+export const EMPLOYEE_QUERY_MAX_RETRY_COUNT = 3;

@@ -1,18 +1,16 @@
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 
-import { PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED } from "~community/common/constants/errorMessageKeys";
 import ROUTES from "~community/common/constants/routes";
 import { ErrorResponse } from "~community/common/types/CommonTypes";
+import { isEmployeeAccessDeniedError } from "~community/people/utils/PeopleDirectoryUtils";
 
 const useRedirectOnEmployeeAccessDenied = (
   error: ErrorResponse | null
 ): boolean => {
   const router = useRouter();
 
-  const isAccessDenied =
-    error?.response?.data?.results?.[0]?.messageKey ===
-    PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED;
+  const isAccessDenied = isEmployeeAccessDeniedError(error);
 
   useEffect(() => {
     if (isAccessDenied) {
