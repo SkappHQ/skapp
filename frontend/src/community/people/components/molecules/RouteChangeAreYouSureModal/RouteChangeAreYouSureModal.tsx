@@ -13,7 +13,16 @@ const RouteChangeAreYouSureModal: React.FC = () => {
 
   const router = useRouter();
 
-  const translateText = useTranslator("peopleModule", "peoples");
+  const translateText = useTranslator(
+    "peopleModule",
+    "addResource",
+    "commonText"
+  );
+  const translateAria = useTranslator(
+    "peopleAria",
+    "addResource",
+    "unsavedChangesModal"
+  );
   const { hasChanged } = useFormChangeDetector();
 
   const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -57,7 +66,9 @@ const RouteChangeAreYouSureModal: React.FC = () => {
     <SmallModal
       isOpen={isAreYouSureModalOpen}
       onClose={handleModalResume}
-      modalHeader={translateText(["unsavedModalTitle"])}
+      modalHeader={translateText(["unsavedChangesModalTitle"])}
+      role="alertdialog"
+      closeButtonAriaLabel={translateAria(["closeButton"])}
       content={
         <AreYouSureModal
           onPrimaryBtnClick={handleModalResume}

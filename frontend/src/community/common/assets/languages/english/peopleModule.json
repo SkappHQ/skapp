@@ -576,6 +576,8 @@
       "employeeAddSuccessToastDescription": "User has been added and an invitation has been sent successfully.",
       "employeeAddErrorToastTitle": "Oops! Something went wrong",
       "employeeAddErrorToastDescription": "Failed to add the resource. Please try again.",
+      "areYouSureModalTitle": "Are you sure?",
+      "unsavedChangesModalTitle": "Unsaved changes",
       "reInvitationForOneEmployeeSuccessfulToastTitle": "Reinvited Successfully",
       "reInvitationForOneEmployeeSuccessfulToastDescription": "Reinvitation sent for the employee successfully",
       "addFullProfile": "Add Full Profile",

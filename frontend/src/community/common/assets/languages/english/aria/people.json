@@ -37,6 +37,9 @@
     }
   },
   "addResource": {
+    "unsavedChangesModal": {
+      "closeButton": "Close unsaved changes modal and stay on page"
+    },
     "generalDetails": {
       "selectGender": "Select gender",
       "selectMaritalStatus": "Select marital status",
