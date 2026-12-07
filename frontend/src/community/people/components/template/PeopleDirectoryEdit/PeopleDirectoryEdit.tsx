@@ -16,7 +16,7 @@ const PeopleDirectoryEdit = () => {
     from === DirectoryEditSourceEnums.PENDING_INVITATIONS;
 
   const handleBackClick = (): void => {
-    void router.push(
+    router.push(
       isFromPendingInvitations ? ROUTES.PEOPLE.PENDING : ROUTES.PEOPLE.DIRECTORY
     );
   };
