@@ -27,4 +27,6 @@ public interface LeavePolicyService {
 
 	boolean isLeavePoliciesEnabled();
 
+	void voidEmployeePolicyLeaveRequests(Long employeeId, Long policyId);
+
 }

@@ -28,6 +28,7 @@ import com.skapp.community.leaveplanner.repository.LeavePolicyDao;
 import com.skapp.community.leaveplanner.service.EmployeeLeavePolicyService;
 import com.skapp.community.leaveplanner.service.LeaveEmailService;
 import com.skapp.community.leaveplanner.service.LeaveNotificationService;
+import com.skapp.community.leaveplanner.service.LeavePolicyService;
 import com.skapp.community.leaveplanner.service.PolicyLeaveService;
 import com.skapp.community.leaveplanner.type.EffectiveDateType;
 import com.skapp.community.leaveplanner.util.EmployeeLeavePolicyUtil;
@@ -67,6 +68,8 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 	private final LeaveMapper leaveMapper;
 
 	private final PolicyLeaveService policyLeaveService;
+
+	private final LeavePolicyService leavePolicyService;
 
 	private final MessageUtil messageUtil;
 
@@ -201,6 +204,8 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			.orElseThrow(() -> new ModuleException(LeaveMessageConstant.LEAVE_ERROR_EMPLOYEE_LEAVE_POLICY_NOT_FOUND));
 
 		markEmployeeLeavePolicyEnded(activeEmployeeLeavePolicy);
+		leavePolicyService.voidEmployeePolicyLeaveRequests(activeEmployeeLeavePolicy.getEmployee().getEmployeeId(),
+				activeEmployeeLeavePolicy.getPolicy().getId());
 		addLeavePolicyRemovedTimelineRecord(activeEmployeeLeavePolicy.getEmployee(),
 				activeEmployeeLeavePolicy.getPolicy());
 
