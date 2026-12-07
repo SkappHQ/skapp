@@ -33,7 +33,7 @@ const ManagerTimesheet = ({
     declineTimesheetRequest,
     isApproveDenyLoading,
     pendingTimeRequestId,
-    currentRequesAction
+    currentRequestAction
   } = useApproveDenyTimeRequest();
 
   const { data: requestData, isLoading: isRequestLoading } =
@@ -61,7 +61,7 @@ const ManagerTimesheet = ({
           declineTimesheetRequest={declineTimesheetRequest}
           isApproveDenyLoading={isApproveDenyLoading}
           pendingTimeRequestId={pendingTimeRequestId}
-          pendingRequestAction={currentRequesAction}
+          pendingRequestAction={currentRequestAction}
           tableName={TableNames.REQUESTS_AWAITING_FOR_APPROVAL}
         />
       )}

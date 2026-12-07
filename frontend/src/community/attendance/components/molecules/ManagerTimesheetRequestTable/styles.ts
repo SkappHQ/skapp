@@ -90,11 +90,8 @@ const styles = (theme: Theme) => ({
     position: "relative"
   },
   actionButtonDisabledStyles: (isActionPending: boolean) => ({
-    "& svg": {
-      cursor: "inherit !important"
-    },
     "&.Mui-disabled": {
-      opacity: isActionPending ? 1 : 0.5,
+      opacity: isActionPending ? 1 : theme.palette.action.disabledOpacity,
       pointerEvents: "auto",
       cursor: isActionPending ? "progress" : "not-allowed"
     }

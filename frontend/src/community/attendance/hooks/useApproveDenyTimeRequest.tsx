@@ -11,7 +11,7 @@ import { TimeSheetRequestStates } from "../enums/timesheetEnums";
 const useApproveDenyTimeRequest = () => {
   const translateTexts = useTranslator("attendanceModule", "timesheet");
   const { setToastMessage } = useToast();
-  const [currentRequesAction, setCurrentRequestAction] = useState<string>();
+  const [currentRequestAction, setCurrentRequestAction] = useState<string>();
   const [pendingTimeRequestId, setPendingTimeRequestId] = useState<
     number | null
   >(null);
@@ -26,7 +26,7 @@ const useApproveDenyTimeRequest = () => {
   const handleSuccess = () => {
     resetPendingRequest();
 
-    if (currentRequesAction === TimeSheetRequestStates.APPROVED) {
+    if (currentRequestAction === TimeSheetRequestStates.APPROVED) {
       setToastMessage({
         open: true,
         toastType: ToastType.SUCCESS,
@@ -60,7 +60,7 @@ const useApproveDenyTimeRequest = () => {
       return;
     }
 
-    if (currentRequesAction === TimeSheetRequestStates.APPROVED) {
+    if (currentRequestAction === TimeSheetRequestStates.APPROVED) {
       setToastMessage({
         open: true,
         toastType: ToastType.ERROR,
@@ -111,7 +111,7 @@ const useApproveDenyTimeRequest = () => {
     declineTimesheetRequest,
     isApproveDenyLoading,
     pendingTimeRequestId,
-    currentRequesAction
+    currentRequestAction
   };
 };
 
