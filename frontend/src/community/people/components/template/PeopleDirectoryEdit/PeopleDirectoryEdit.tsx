@@ -12,12 +12,14 @@ const PeopleDirectoryEdit = () => {
   const { id, from } = router.query;
   const translateText = useTranslator("peopleModule");
 
-  const handleBackClick = () =>
-    router.push(
-      from === DirectoryEditSourceEnums.PENDING_INVITATIONS
-        ? ROUTES.PEOPLE.PENDING
-        : ROUTES.PEOPLE.DIRECTORY
+  const isFromPendingInvitations =
+    from === DirectoryEditSourceEnums.PENDING_INVITATIONS;
+
+  const handleBackClick = (): void => {
+    void router.push(
+      isFromPendingInvitations ? ROUTES.PEOPLE.PENDING : ROUTES.PEOPLE.DIRECTORY
     );
+  };
 
   return (
     <ContentLayout
@@ -29,6 +31,14 @@ const PeopleDirectoryEdit = () => {
           label: translateText(["peoples.title"]),
           onClick: () => router.push(ROUTES.PEOPLE.DIRECTORY)
         },
+        ...(isFromPendingInvitations
+          ? [
+              {
+                label: translateText(["breadcrumbs.pendingInvitations"]),
+                onClick: () => router.push(ROUTES.PEOPLE.PENDING)
+              }
+            ]
+          : []),
         {
           label: translateText(["breadcrumbs.editEmployeeProfile"])
         }

@@ -18,5 +18,5 @@ export enum AddNewResourceToastMessageEnums {
 }
 
 export enum DirectoryEditSourceEnums {
-  PENDING_INVITATIONS = "pending-invitations"
+  PENDING_INVITATIONS = "PENDING_INVITATIONS"
 }

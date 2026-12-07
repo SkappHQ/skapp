@@ -65,9 +65,9 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
 
   const { user } = useAuth();
 
-  const { asPath } = useRouter();
+  const { query } = useRouter();
 
-  const employeeId = asPath.split("/").pop();
+  const employeeId = query.id;
 
   const {
     initialEmployee,
