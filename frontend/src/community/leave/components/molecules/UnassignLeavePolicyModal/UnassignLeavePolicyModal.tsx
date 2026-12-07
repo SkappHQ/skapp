@@ -9,7 +9,7 @@ import { EmployeeLeavePolicyType } from "~community/leave/types/LeavePolicyTypes
 
 interface Props {
   employeeLeavePolicy: EmployeeLeavePolicyType | null;
-  employeeName?: string;
+  employeeName: string;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -72,7 +72,10 @@ const UnassignLeavePolicyModal: FC<Props> = ({
       modalHeader={translateText(["unassignModal", "title"])}
       content={
         <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3 rounded-lg bg-semantic-amber-background px-4 py-3">
+          <div
+            role="note"
+            className="flex items-center gap-3 rounded-lg bg-semantic-amber-background px-4 py-3"
+          >
             <YellowWarningIcon aria-hidden="true" className="size-4 shrink-0" />
             <div>
               <p className="subtitle3 text-black">
@@ -88,7 +91,7 @@ const UnassignLeavePolicyModal: FC<Props> = ({
             <ul className="list-disc pl-6">
               <li>
                 {translateText(["unassignModal", "descriptionEntitlement"], {
-                  employeeName: employeeName ?? "",
+                  employeeName,
                   leaveType: employeeLeavePolicy.leaveTypeName
                 })}
               </li>

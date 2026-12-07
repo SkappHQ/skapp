@@ -13,7 +13,9 @@ import {
   leaveAnalyticsQueryKeys,
   leaveEntitlementQueryKeys,
   leavePolicyAssignmentQueryKeys,
-  leavePolicyQueryKeys
+  leavePolicyQueryKeys,
+  policyLeaveQueryKeys,
+  policyLeaveReviewQueryKeys
 } from "~community/leave/api/utils/QueryKeys";
 import {
   AssignLeavePolicyPayload,
@@ -156,6 +158,10 @@ export const useUnassignLeavePolicy = (
       queryClient.invalidateQueries({
         queryKey:
           leaveAnalyticsQueryKeys.EMPLOYEE_LEAVE_ENTITLEMENTS_FOR_ANALYTICS_ALL
+      });
+      queryClient.invalidateQueries({ queryKey: policyLeaveQueryKeys.ALL });
+      queryClient.invalidateQueries({
+        queryKey: policyLeaveReviewQueryKeys.ALL
       });
       onSuccess();
     },
