@@ -105,6 +105,9 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			.findByEmployeeIdAndLeaveTypeIdAndStatus(employee.getEmployeeId(), policy.getLeaveType().getId(),
 					EmployeeLeavePolicyStatus.ACTIVE)
 			.orElse(null);
+		if (EmployeeLeavePolicyUtil.isPolicyAlreadyAssigned(currentActiveAssignment, policy)) {
+			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED);
+		}
 		EmployeeLeavePolicy employeeLeavePolicy = assignPolicyToEmployee(employee, policy, effectiveFrom,
 				assignLeavePolicyRequestDto.getEffectiveDateType(), currentActiveAssignment);
 
@@ -296,6 +299,10 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_DUPLICATE_ROW,
 					new String[] { employee.getFullName(), policy.getLeaveType().getName() });
 		}
+		EmployeeLeavePolicy currentActiveAssignment = activeAssignments.get(employeeLeaveTypeKey);
+		if (EmployeeLeavePolicyUtil.isPolicyAlreadyAssigned(currentActiveAssignment, policy)) {
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED);
+		}
 
 		EffectiveDateType effectiveDateType;
 		LocalDate effectiveFrom;
@@ -315,8 +322,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			effectiveDateType = EffectiveDateType.SPECIFIC;
 		}
 
-		assignPolicyToEmployee(employee, policy, effectiveFrom, effectiveDateType,
-				activeAssignments.get(employeeLeaveTypeKey));
+		assignPolicyToEmployee(employee, policy, effectiveFrom, effectiveDateType, currentActiveAssignment);
 		processedEmployeeLeaveTypes.add(employeeLeaveTypeKey);
 		return null;
 	}
@@ -324,11 +330,6 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 	private EmployeeLeavePolicy assignPolicyToEmployee(Employee employee, LeavePolicy policy, LocalDate effectiveFrom,
 			EffectiveDateType effectiveDateType, EmployeeLeavePolicy currentActiveAssignment) {
 		if (currentActiveAssignment != null) {
-			if (currentActiveAssignment.getPolicy().getId().equals(policy.getId())
-					&& effectiveFrom.equals(currentActiveAssignment.getEffectiveFrom())
-					&& currentActiveAssignment.getEffectiveDateType() == effectiveDateType) {
-				return currentActiveAssignment;
-			}
 			markEmployeeLeavePolicyEnded(currentActiveAssignment);
 		}
 
@@ -341,11 +342,9 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		EmployeeLeavePolicy savedEmployeeLeavePolicy = employeeLeavePolicyDao.save(employeeLeavePolicy);
 
 		LeavePolicy previousPolicy = currentActiveAssignment != null ? currentActiveAssignment.getPolicy() : null;
-		if (previousPolicy == null || !previousPolicy.getId().equals(policy.getId())) {
-			addLeavePolicyAssignedTimelineRecord(employee, previousPolicy, policy);
-			leaveNotificationService.sendPolicyAssignedEmployeeNotification(savedEmployeeLeavePolicy);
-			leaveEmailService.sendPolicyAssignedEmployeeEmail(savedEmployeeLeavePolicy);
-		}
+		addLeavePolicyAssignedTimelineRecord(employee, previousPolicy, policy);
+		leaveNotificationService.sendPolicyAssignedEmployeeNotification(savedEmployeeLeavePolicy);
+		leaveEmailService.sendPolicyAssignedEmployeeEmail(savedEmployeeLeavePolicy);
 		return savedEmployeeLeavePolicy;
 	}
 

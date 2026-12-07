@@ -92,6 +92,7 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ENABLED("api.error.leave.leave-policy-already-enabled"),
 	LEAVE_ERROR_LEAVE_POLICY_ALREADY_INACTIVE("api.error.leave.leave-policy-already-inactive"),
 	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ACTIVE("api.error.leave.leave-policy-already-active"),
+	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED("api.error.leave.leave-policy-already-assigned"),
 	LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND("api.error.leave.bulk-employee-not-found"),
 	LEAVE_ERROR_BULK_EMPLOYEE_MULTIPLE_FOUND("api.error.leave.bulk-employee-multiple-found"),
 	LEAVE_ERROR_BULK_POLICY_NOT_FOUND("api.error.leave.bulk-policy-not-found"),
