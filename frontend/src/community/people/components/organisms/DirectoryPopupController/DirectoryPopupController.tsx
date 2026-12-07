@@ -32,7 +32,8 @@ const DirectoryPopupController = () => {
     isDirectoryModalOpen,
     setDirectoryModalType,
     setBulkUploadUsers,
-    pendingAddResourceData
+    pendingAddResourceData,
+    setPendingAddResourceData
   } = usePeopleStore((state) => state);
 
   const {
@@ -89,6 +90,10 @@ const DirectoryPopupController = () => {
     ) {
       setDirectoryModalType(DirectoryModalTypes.UNSAVED_CHANGES);
       return;
+    }
+
+    if (directoryModalType === DirectoryModalTypes.UNSAVED_CHANGES) {
+      setPendingAddResourceData(null);
     }
 
     setBulkUploadUsers([]);
