@@ -43,6 +43,7 @@ import {
 } from "~community/people/api/utils/QueryKeys";
 import { PEOPLE_DIRECTORY_PAGE_SIZE } from "~community/people/constants/stringConstants";
 import { SkillTypes } from "~community/people/enums/PeopleEnums";
+import useRedirectOnEmployeeAccessDenied from "~community/people/hooks/useRedirectOnEmployeeAccessDenied";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   EmployeeType,
@@ -860,8 +861,10 @@ export const useAddEmployee = (onSuccess: () => void, onError: () => void) => {
   });
 };
 
-export const useGetEmployee = (memberId: number | undefined = undefined) => {
-  return useQuery({
+export const useGetEmployee = (
+  memberId: number | undefined = undefined
+): UseQueryResult<AxiosResponse, ErrorResponse> => {
+  const query: UseQueryResult<AxiosResponse, ErrorResponse> = useQuery({
     queryKey: peopleQueryKeys.EMPLOYEE_BY_ID(memberId),
     queryFn: async () => {
       return await authFetch.get(
@@ -870,6 +873,10 @@ export const useGetEmployee = (memberId: number | undefined = undefined) => {
     },
     refetchOnWindowFocus: false
   });
+
+  useRedirectOnEmployeeAccessDenied(query.error);
+
+  return query;
 };
 
 export const useEditEmployee = (employeeId: string) => {
