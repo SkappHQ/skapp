@@ -249,13 +249,16 @@ const useAddEntry = () => {
     if (!dateTimeFromTime || !dateTimeToTime) return;
 
     if (directManualTimeEntryEligibleEmployee) {
-      const existingRecordId = selectedDailyRecord?.timeRecordId || undefined;
+      const existingRecordId =
+        employeeTimesheetModalType !==
+          EmployeeTimesheetModalTypes.ADD_TIME_ENTRY &&
+        selectedDailyRecord?.timeRecordId;
       const directManualTimeEntryRequest: DirectManualTimeEntryVariablesType = {
         employeeId: directManualTimeEntryEligibleEmployee.employeeId,
         payload: {
           startTime: convertToUtc(dateTimeFromTime),
           endTime: convertToUtc(dateTimeToTime),
-          recordId: existingRecordId,
+          ...(existingRecordId && { recordId: existingRecordId }),
           zoneId: entryZone
         }
       };
