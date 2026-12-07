@@ -267,6 +267,22 @@ export const calendarDayEndMillis = (date: string, zone?: string): number =>
     .endOf("day")
     .toMillis();
 
+export const getDateRangeMillis = (
+  startDate: string,
+  endDate: string,
+  zone?: string
+): { startTime: number | null; endTime: number | null } => {
+  if (!startDate && !endDate) return { startTime: null, endTime: null };
+  const { startDateOfYear, endDateOfYear } = getStartAndEndOfYear(
+    DATE_FORMAT,
+    zone
+  );
+  return {
+    startTime: calendarDayStartMillis(startDate || startDateOfYear, zone),
+    endTime: calendarDayEndMillis(endDate || endDateOfYear, zone)
+  };
+};
+
 export const readsSameWallClock = (
   zone: string,
   otherZone: string
@@ -304,14 +320,27 @@ export const parseTimestampToDate = (timestamp: string): Date => {
   return new Date(timestamp);
 };
 
-export const getStartAndEndOfYear = (
-  format?: string
+export function getStartAndEndOfYear(
+  format: string,
+  zone?: string
+): {
+  startDateOfYear: string;
+  endDateOfYear: string;
+};
+export function getStartAndEndOfYear(): {
+  startDateOfYear: DateTime;
+  endDateOfYear: DateTime;
+};
+export function getStartAndEndOfYear(
+  format?: string,
+  zone?: string
 ): {
   startDateOfYear: string | DateTime;
   endDateOfYear: string | DateTime;
-} => {
-  const startOfYear = DateTime.local().startOf("year");
-  const endOfYear = DateTime.local().endOf("year");
+} {
+  const now = nowInZone(zone);
+  const startOfYear = now.startOf("year");
+  const endOfYear = now.endOf("year");
   if (format) {
     return {
       startDateOfYear: startOfYear.toFormat(format),
@@ -323,7 +352,7 @@ export const getStartAndEndOfYear = (
       endDateOfYear: endOfYear
     };
   }
-};
+}
 
 export const getFirstDateOfYear = (year: number) => {
   return DateTime.fromObject({ year, month: 1, day: 1 }).startOf("day");
@@ -839,10 +868,10 @@ export const convertDateRangeArrayToDateRange = (
 ): DateRange | undefined => {
   const [from, to] = dates;
   if (!(from || to)) return undefined;
-  const range = {} as DateRange;
-  if (from) range.from = convertYYYYMMDDToDateTime(from).toJSDate();
-  if (to) range.to = convertYYYYMMDDToDateTime(to).toJSDate();
-  return range;
+  const toDate = (value: string) => {
+    if (value) return convertYYYYMMDDToDateTime(value).toJSDate();
+  };
+  return { from: toDate(from), to: toDate(to) };
 };
 
 export const convertDateRangeToDateRangeArray = (
