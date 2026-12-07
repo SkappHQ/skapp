@@ -73,9 +73,7 @@ const RouteChangeAreYouSureModal: React.FC = () => {
       modalHeader={translateText(["unsavedChangesModalTitle"])}
       role="alertdialog"
       closeButtonAriaLabel={translateAria(["closeButton"])}
-      content={
-        <p className="body1 text-black">{translateCommon(["description"])}</p>
-      }
+      content={<p>{translateCommon(["description"])}</p>}
       buttons={{
         buttonLeft: {
           variant: "tertiary",
