@@ -264,7 +264,7 @@ export const calendarDayStartMillis = (
 
 export const calendarDayEndMillis = (
   date: string,
-  zone: string | undefined
+  zone?: string
 ): number =>
   DateTime.fromISO(date, { zone: isValidZone(zone) ? zone : "local" })
     .endOf("day")
