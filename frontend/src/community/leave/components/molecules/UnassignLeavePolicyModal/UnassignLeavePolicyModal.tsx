@@ -1,4 +1,4 @@
-import { SmallModal } from "@skapp/skapp-ui";
+import { CloseIcon, SmallModal, YellowWarningIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { ToastType } from "~community/common/enums/ComponentEnums";
@@ -9,7 +9,7 @@ import { EmployeeLeavePolicyType } from "~community/leave/types/LeavePolicyTypes
 
 interface Props {
   employeeLeavePolicy: EmployeeLeavePolicyType | null;
-  employeeName?: string;
+  employeeName: string;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -71,21 +71,41 @@ const UnassignLeavePolicyModal: FC<Props> = ({
       onClose={onClose}
       modalHeader={translateText(["unassignModal", "title"])}
       content={
-        <div className="flex flex-col gap-3">
-          <p className="body1 text-black">
-            {translateText(["unassignModal", "descriptionIntro"])}
-          </p>
-          <ul className="flex list-disc flex-col gap-2 pl-5">
-            <li className="body1 text-secondary-text">
-              {translateText(["unassignModal", "descriptionEntitlement"], {
-                employeeName: employeeName ?? "",
-                leaveType: employeeLeavePolicy.leaveTypeName
-              })}
-            </li>
-            <li className="body1 text-secondary-text">
-              {translateText(["unassignModal", "descriptionBalance"])}
-            </li>
-          </ul>
+        <div className="flex flex-col gap-4">
+          <div
+            role="note"
+            className="flex items-center gap-3 rounded-lg bg-semantic-amber-background px-4 py-3"
+          >
+            <YellowWarningIcon aria-hidden="true" className="size-4 shrink-0" />
+            <div>
+              <p className="subtitle3 text-black">
+                {translateText(["unassignModal", "irreversibleNotice"])}
+              </p>
+              <p className="body2 text-black">
+                {translateText(["unassignModal", "recommendationNotice"])}
+              </p>
+            </div>
+          </div>
+          <div className="body1 text-black">
+            <p>{translateText(["unassignModal", "descriptionIntro"])}</p>
+            <ul className="list-disc pl-6">
+              <li>
+                {translateText(["unassignModal", "descriptionEntitlement"], {
+                  employeeName,
+                  leaveType: employeeLeavePolicy.leaveTypeName
+                })}
+              </li>
+              <li>
+                {translateText(["unassignModal", "descriptionCancelPending"])}
+              </li>
+              <li>
+                {translateText(["unassignModal", "descriptionRevokeApproved"])}
+              </li>
+              <li>
+                {translateText(["unassignModal", "descriptionRetainPast"])}
+              </li>
+            </ul>
+          </div>
         </div>
       }
       buttons={{
@@ -93,6 +113,8 @@ const UnassignLeavePolicyModal: FC<Props> = ({
           variant: "tertiary",
           onClick: onClose,
           disabled: isPending,
+          icon: <CloseIcon />,
+          iconPosition: "end",
           children: translateText(["unassignModal", "cancelBtnTxt"])
         },
         buttonRight: {
