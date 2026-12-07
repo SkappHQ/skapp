@@ -321,3 +321,12 @@ export enum RoleNameEnum {
   SALES_REPRESENTATIVE = "Sales Representative",
   NONE = "None"
 }
+
+export enum RoleTranslationKeyEnum {
+  ADMIN = "admin",
+  MANAGER = "manager",
+  EMPLOYEE = "employee",
+  SENDER = "sender",
+  SALES_MANAGER = "salesManager",
+  SALES_REPRESENTATIVE = "salesRepresentative"
+}
