@@ -549,10 +549,14 @@
       "errorToastDescription": "The join date could not be set. Please try again."
     },
     "unassignModal": {
-      "title": "Are you sure?",
+      "title": "Unassign leave policy?",
+      "irreversibleNotice": "This action cannot be undone.",
+      "recommendationNotice": "We recommend unassigning at the start of a new leave period to avoid mid-period disruption.",
       "descriptionIntro": "Unassigning this policy will:",
       "descriptionEntitlement": "Remove {{employeeName}}'s entitlement for {{leaveType}} immediately",
-      "descriptionBalance": "Any unused leave balance for this policy will be lost",
+      "descriptionCancelPending": "Cancel any pending requests for this leave type",
+      "descriptionRevokeApproved": "Revoke any approved future leave for this leave type",
+      "descriptionRetainPast": "Approved past leave stays as it is",
       "unassignBtnTxt": "Unassign",
       "cancelBtnTxt": "Cancel"
     },
