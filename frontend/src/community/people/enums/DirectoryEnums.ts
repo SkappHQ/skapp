@@ -16,3 +16,7 @@ export enum AddNewResourceToastMessageEnums {
   CURRENT_YEAR_LEAVE_ENTITLEMENT_SUCCESS = "CURRENT_YEAR_LEAVE_ENTITLEMENT_SUCCESS",
   LEAVE_ENTITLEMENT_ERROR = "LEAVE_ENTITLEMENT_ERROR"
 }
+
+export enum DirectoryEditSourceEnums {
+  PENDING_INVITATIONS = "pending-invitations"
+}

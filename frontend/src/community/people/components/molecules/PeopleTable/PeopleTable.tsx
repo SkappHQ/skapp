@@ -41,6 +41,7 @@ import {
 } from "~community/people/api/PeopleApi";
 import { useGetAllTeams } from "~community/people/api/TeamApi";
 import PeopleTableFilterBy from "~community/people/components/molecules/PeopleTable/PeopleTableFilterBy";
+import { DirectoryEditSourceEnums } from "~community/people/enums/DirectoryEnums";
 import { usePeopleStore } from "~community/people/store/store";
 import { EditPeopleFormTypes } from "~community/people/types/PeopleEditTypes";
 import {
@@ -506,7 +507,11 @@ const PeopleTable: FC<Props> = ({
       setSelectedEmployeeId(employee.id);
       setCurrentStep(EditPeopleFormTypes.personal);
       setNextStep(EditPeopleFormTypes.personal);
-      router.push(ROUTES.PEOPLE.EDIT(employee.id));
+      router.push(
+        isPendingInvitationListOpen
+          ? `${ROUTES.PEOPLE.EDIT(employee.id)}?from=${DirectoryEditSourceEnums.PENDING_INVITATIONS}`
+          : ROUTES.PEOPLE.EDIT(employee.id)
+      );
     } else {
       setIsFromPeopleDirectory(true);
       setViewEmployeeId(employee.id);
