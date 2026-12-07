@@ -83,10 +83,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
   const classes = styles(theme);
   const { data: timeConfigData } = useDefaultCapacity();
 
-  const workingDays = useMemo(
-    () => timeConfigData?.map((config) => config.day),
-    [timeConfigData]
-  );
+  const workingDays = timeConfigData?.map((config) => config.day);
 
   const { isLeavePoliciesEnabled, isLoading: isLeavePolicyConfigLoading } =
     useLeavePoliciesEnabled();

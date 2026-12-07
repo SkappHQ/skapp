@@ -45,7 +45,11 @@ import {
   shouldExpandDropdown
 } from "~community/common/utils/keyboardUtils";
 import { MyLeaveRequestPayloadType } from "~community/leave/types/MyRequests";
-import { Holiday, addedHolidays } from "~community/people/types/HolidayTypes";
+import {
+  Holiday,
+  HolidayDurationType,
+  addedHolidays
+} from "~community/people/types/HolidayTypes";
 
 import CalendarHeader from "./CalendarHeader/CalendarHeader";
 import styles from "./styles";
@@ -143,7 +147,7 @@ const InputDate: FC<Props> = ({
       workingDays.length > 0 &&
       isNotAWorkingDate({ date: day, workingDays })
     ) {
-      return null;
+      return;
     }
 
     return getMyLeaveRequestForDay({ myLeaveRequests, date: day })?.[0];
@@ -155,11 +159,12 @@ const InputDate: FC<Props> = ({
     let backgroundStyle = {};
 
     const appliedHoliday = isHoliday(day);
-    const isFullDayHoliday = appliedHoliday?.holidayDuration === "FULL_DAY";
+    const isFullDayHoliday =
+      appliedHoliday?.holidayDuration === HolidayDurationType.FULLDAY;
     const appliedLeave = !isFullDayHoliday && isLeave(day);
 
     if (appliedHoliday) {
-      if (appliedHoliday?.holidayDuration === "FULL_DAY") {
+      if (isFullDayHoliday) {
         backgroundStyle = {
           backgroundColor: theme.palette.grey[200]
         };
