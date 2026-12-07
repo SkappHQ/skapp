@@ -89,6 +89,24 @@ const styles = (theme: Theme) => ({
     },
     position: "relative"
   },
+  actionButtonStateStyles: (
+    isActionPending: boolean,
+    isRowPending: boolean,
+    backgroundColor: string
+  ) => ({
+    "&.Mui-disabled": {
+      backgroundColor,
+      opacity:
+        isRowPending && !isActionPending
+          ? theme.palette.action.disabledOpacity
+          : 1,
+      pointerEvents: "auto",
+      cursor: isActionPending ? "progress" : "not-allowed"
+    },
+    "&.Mui-disabled:hover": {
+      backgroundColor
+    }
+  }),
   kebabMenuBoxStyle: {
     position: "absolute",
     right: "10%",

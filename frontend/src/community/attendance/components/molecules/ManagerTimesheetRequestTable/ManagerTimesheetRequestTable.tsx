@@ -50,7 +50,7 @@ interface Props {
   declineTimesheetRequest: (timeRequestId: number) => void;
   isApproveDenyLoading?: boolean;
   pendingTimeRequestId?: number | null;
-  pendingRequestAction?: string;
+  pendingRequestAction?: TimeSheetRequestStates;
   tableName: TableNames;
 }
 
@@ -176,193 +176,203 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
   }));
 
   const transformToTableRows = (): GridRow[] => {
-    return (tableData ?? []).map((timesheetRequest: TimeRequestDataType) => ({
-      id: timesheetRequest.timeRequestId,
-      name: (
-        <AvatarChip
-          firstName={timesheetRequest?.employee?.firstName ?? ""}
-          lastName={timesheetRequest?.employee?.lastName ?? ""}
-          avatarUrl={timesheetRequest?.employee?.authPic as string}
-          isResponsiveLayout={true}
-          chipStyles={{
-            width: "fit-content",
-            maxWidth: "100%",
-            backgroundColor: "var(--color-tertiary-background)"
-          }}
-        />
-      ),
-      date: (
-        <Box sx={classes.boxDateContainer}>
-          <Typography variant="body2" sx={classes.textDateStyles}>
-            {formatDateWithOrdinalIndicator(
-              new Date(timesheetRequest?.date ?? "")
-            ).slice(0, 8)}
-          </Typography>
-        </Box>
-      ),
-      from: (
-        <Box sx={classes.outerBoxWrapper}>
-          <Badge
-            backgroundColor="bg-tertiary-background"
-            textColor="text-secondary-text"
-          >
-            <Box sx={classes.timeBadgeContentStyles}>
-              {timesheetRequest?.initialClockIn &&
-                timesheetRequest.requestType ===
-                  TimeSheetRequestTypes.EDIT_RECORD_REQUEST && (
-                  <Typography
-                    variant="body2"
-                    sx={classes.startTimeTextStyles(timesheetRequest)}
-                  >
-                    {timesheetRequest?.initialClockIn}
-                  </Typography>
-                )}
-              {timesheetRequest?.requestedStartTime &&
-                timesheetRequest?.requestedStartTime !==
-                  timesheetRequest?.initialClockIn && (
-                  <Typography variant="body2" sx={classes.errorTextStyles}>
-                    {timesheetRequest?.requestedStartTime}
-                  </Typography>
-                )}
-            </Box>
-          </Badge>
-        </Box>
-      ),
-      to: (
-        <Box sx={classes.outerBoxWrapper}>
-          <Badge
-            backgroundColor="bg-tertiary-background"
-            textColor="text-secondary-text"
-          >
-            <Box sx={classes.timeBadgeContentStyles}>
-              {timesheetRequest?.initialClockOut &&
-                timesheetRequest.requestType ===
-                  TimeSheetRequestTypes.EDIT_RECORD_REQUEST && (
-                  <Typography
-                    variant="body2"
-                    sx={classes.endTimeTextStyles(timesheetRequest)}
-                  >
-                    {timesheetRequest?.initialClockOut}
-                  </Typography>
-                )}
-              {timesheetRequest?.requestedEndTime &&
-                timesheetRequest?.requestedEndTime !==
-                  timesheetRequest?.initialClockOut && (
-                  <Typography variant="body2" sx={classes.errorTextStyles}>
-                    {timesheetRequest?.requestedEndTime}
-                  </Typography>
-                )}
-            </Box>
-          </Badge>
-        </Box>
-      ),
-      workedHours: (
-        <Box sx={classes.workHoursBoxStyle}>
-          <Badge
-            backgroundColor={
-              timesheetRequest?.workHours >= totalHours
-                ? "bg-tertiary-background"
-                : "bg-semantic-red-background"
-            }
-            textColor="text-secondary-text"
-          >
-            {formatDuration(timesheetRequest?.workHours)}
-          </Badge>
-        </Box>
-      ),
-      status:
-        timesheetRequest?.status === TimeSheetRequestStates.PENDING ? (
-          <>
-            <IconButton
-              sx={{
-                backgroundColor: theme.palette.grey[100],
-                margin: "0rem 0.75rem 0rem auto"
-              }}
-              disabled={isApproveDenyLoading}
-              aria-busy={isRequestActionPending(
-                timesheetRequest?.timeRequestId,
-                TimeSheetRequestStates.DENIED
-              )}
-              aria-label={translateText(["declineButton.label"], {
-                recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-              })}
-              aria-description={translateText(["declineButton.description"], {
-                recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-              })}
-              onClick={() => {
-                declineTimesheetRequest(timesheetRequest?.timeRequestId);
-              }}
-            >
-              {isRequestActionPending(
-                timesheetRequest?.timeRequestId,
-                TimeSheetRequestStates.DENIED
-              ) ? (
-                <CircularProgress size={20} />
-              ) : (
-                <CloseIcon fill="black" />
-              )}
-            </IconButton>
-            <IconButton
-              sx={{
-                backgroundColor: theme.palette.secondary.light,
-                border: `0.0625rem solid ${theme.palette.secondary.dark}`,
-                margin: "0rem auto 0rem 0rem"
-              }}
-              disabled={isApproveDenyLoading}
-              aria-busy={isRequestActionPending(
-                timesheetRequest?.timeRequestId,
-                TimeSheetRequestStates.APPROVED
-              )}
-              aria-label={translateText(["approveButton.label"], {
-                recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-              })}
-              aria-description={translateText(["approveButton.description"], {
-                recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-              })}
-              onClick={() => {
-                approveTimesheetRequest(timesheetRequest?.timeRequestId);
-              }}
-            >
-              {isRequestActionPending(
-                timesheetRequest?.timeRequestId,
-                TimeSheetRequestStates.APPROVED
-              ) ? (
-                <CircularProgress size={20} />
-              ) : (
-                <CheckIcon fill={theme.palette.primary.dark} />
-              )}
-            </IconButton>
-          </>
-        ) : (
-          <>
+    return (tableData ?? []).map((timesheetRequest: TimeRequestDataType) => {
+      const isDeclinePending = isRequestActionPending(
+        timesheetRequest?.timeRequestId,
+        TimeSheetRequestStates.DENIED
+      );
+      const isApprovePending = isRequestActionPending(
+        timesheetRequest?.timeRequestId,
+        TimeSheetRequestStates.APPROVED
+      );
+      const isRowPending = isDeclinePending || isApprovePending;
+
+      return {
+        id: timesheetRequest.timeRequestId,
+        name: (
+          <AvatarChip
+            firstName={timesheetRequest?.employee?.firstName ?? ""}
+            lastName={timesheetRequest?.employee?.lastName ?? ""}
+            avatarUrl={timesheetRequest?.employee?.authPic as string}
+            isResponsiveLayout={true}
+            chipStyles={{
+              width: "fit-content",
+              maxWidth: "100%",
+              backgroundColor: "var(--color-tertiary-background)"
+            }}
+          />
+        ),
+        date: (
+          <Box sx={classes.boxDateContainer}>
+            <Typography variant="body2" sx={classes.textDateStyles}>
+              {formatDateWithOrdinalIndicator(
+                new Date(timesheetRequest?.date ?? "")
+              ).slice(0, 8)}
+            </Typography>
+          </Box>
+        ),
+        from: (
+          <Box sx={classes.outerBoxWrapper}>
             <Badge
               backgroundColor="bg-tertiary-background"
               textColor="text-secondary-text"
             >
-              <span role="img" aria-hidden="true">
-                {requestTypeSelector(timesheetRequest?.status)}
-              </span>
-              {pascalCaseFormatter(timesheetRequest?.status)}
-            </Badge>
-            {timesheetRequest?.status === TimeSheetRequestStates.PENDING && (
-              <Box sx={classes.kebabMenuBoxStyle}>
-                <KebabMenu
-                  ariaLabel={translateText(["kebabMenu.label"], {
-                    recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-                  })}
-                  ariaDescription={translateText(["kebabMenu.description"], {
-                    recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-                  })}
-                  id={timesheetRequest?.employee?.employeeId ?? 0}
-                  menuItems={getKebabMenuOptions(
-                    timesheetRequest.timeRequestId
+              <Box sx={classes.timeBadgeContentStyles}>
+                {timesheetRequest?.initialClockIn &&
+                  timesheetRequest.requestType ===
+                    TimeSheetRequestTypes.EDIT_RECORD_REQUEST && (
+                    <Typography
+                      variant="body2"
+                      sx={classes.startTimeTextStyles(timesheetRequest)}
+                    >
+                      {timesheetRequest?.initialClockIn}
+                    </Typography>
                   )}
-                />
+                {timesheetRequest?.requestedStartTime &&
+                  timesheetRequest?.requestedStartTime !==
+                    timesheetRequest?.initialClockIn && (
+                    <Typography variant="body2" sx={classes.errorTextStyles}>
+                      {timesheetRequest?.requestedStartTime}
+                    </Typography>
+                  )}
               </Box>
-            )}
-          </>
-        )
-    }));
+            </Badge>
+          </Box>
+        ),
+        to: (
+          <Box sx={classes.outerBoxWrapper}>
+            <Badge
+              backgroundColor="bg-tertiary-background"
+              textColor="text-secondary-text"
+            >
+              <Box sx={classes.timeBadgeContentStyles}>
+                {timesheetRequest?.initialClockOut &&
+                  timesheetRequest.requestType ===
+                    TimeSheetRequestTypes.EDIT_RECORD_REQUEST && (
+                    <Typography
+                      variant="body2"
+                      sx={classes.endTimeTextStyles(timesheetRequest)}
+                    >
+                      {timesheetRequest?.initialClockOut}
+                    </Typography>
+                  )}
+                {timesheetRequest?.requestedEndTime &&
+                  timesheetRequest?.requestedEndTime !==
+                    timesheetRequest?.initialClockOut && (
+                    <Typography variant="body2" sx={classes.errorTextStyles}>
+                      {timesheetRequest?.requestedEndTime}
+                    </Typography>
+                  )}
+              </Box>
+            </Badge>
+          </Box>
+        ),
+        workedHours: (
+          <Box sx={classes.workHoursBoxStyle}>
+            <Badge
+              backgroundColor={
+                timesheetRequest?.workHours >= totalHours
+                  ? "bg-tertiary-background"
+                  : "bg-semantic-red-background"
+              }
+              textColor="text-secondary-text"
+            >
+              {formatDuration(timesheetRequest?.workHours)}
+            </Badge>
+          </Box>
+        ),
+        status:
+          timesheetRequest?.status === TimeSheetRequestStates.PENDING ? (
+            <>
+              <IconButton
+                sx={{
+                  backgroundColor: theme.palette.grey[100],
+                  margin: "0rem 0.75rem 0rem auto",
+                  ...classes.actionButtonStateStyles(
+                    isDeclinePending,
+                    isRowPending,
+                    theme.palette.grey[100]
+                  )
+                }}
+                disabled={isApproveDenyLoading}
+                aria-busy={isDeclinePending}
+                aria-label={translateText(["declineButton.label"], {
+                  recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                })}
+                aria-description={translateText(["declineButton.description"], {
+                  recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                })}
+                onClick={() => {
+                  declineTimesheetRequest(timesheetRequest?.timeRequestId);
+                }}
+              >
+                {isDeclinePending ? (
+                  <CircularProgress size={20} />
+                ) : (
+                  <CloseIcon fill="black" />
+                )}
+              </IconButton>
+              <IconButton
+                sx={{
+                  backgroundColor: theme.palette.secondary.light,
+                  border: `0.0625rem solid ${theme.palette.secondary.dark}`,
+                  margin: "0rem auto 0rem 0rem",
+                  ...classes.actionButtonStateStyles(
+                    isApprovePending,
+                    isRowPending,
+                    theme.palette.secondary.light
+                  )
+                }}
+                disabled={isApproveDenyLoading}
+                aria-busy={isApprovePending}
+                aria-label={translateText(["approveButton.label"], {
+                  recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                })}
+                aria-description={translateText(["approveButton.description"], {
+                  recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                })}
+                onClick={() => {
+                  approveTimesheetRequest(timesheetRequest?.timeRequestId);
+                }}
+              >
+                {isApprovePending ? (
+                  <CircularProgress size={20} />
+                ) : (
+                  <CheckIcon fill={theme.palette.primary.dark} />
+                )}
+              </IconButton>
+            </>
+          ) : (
+            <>
+              <Badge
+                backgroundColor="bg-tertiary-background"
+                textColor="text-secondary-text"
+              >
+                <span role="img" aria-hidden="true">
+                  {requestTypeSelector(timesheetRequest?.status)}
+                </span>
+                {pascalCaseFormatter(timesheetRequest?.status)}
+              </Badge>
+              {timesheetRequest?.status === TimeSheetRequestStates.PENDING && (
+                <Box sx={classes.kebabMenuBoxStyle}>
+                  <KebabMenu
+                    ariaLabel={translateText(["kebabMenu.label"], {
+                      recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                    })}
+                    ariaDescription={translateText(["kebabMenu.description"], {
+                      recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                    })}
+                    id={timesheetRequest?.employee?.employeeId ?? 0}
+                    menuItems={getKebabMenuOptions(
+                      timesheetRequest.timeRequestId
+                    )}
+                  />
+                </Box>
+              )}
+            </>
+          )
+      };
+    });
   };
 
   return (
