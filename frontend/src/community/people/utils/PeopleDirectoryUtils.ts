@@ -1,7 +1,10 @@
 import { ManagerTypes } from "~community/common/types/CommonTypes";
 import { AvatarPropTypes } from "~community/common/types/MoleculeTypes";
 import { FilterButtonTypes } from "~community/common/types/filterTypes";
-import { Role as SystemRole } from "~community/people/enums/PeopleEnums";
+import {
+  RoleTranslationKeyEnum,
+  Role as SystemRole
+} from "~community/people/enums/PeopleEnums";
 import { SystemPermissionInitialStateType } from "~community/people/types/AddNewResourceTypes";
 import {
   EmployeeDetails,
@@ -120,24 +123,24 @@ export const getRoleTranslationKey = (role: SystemRole): string => {
     case SystemRole.PM_ADMIN:
     case SystemRole.INVOICE_ADMIN:
     case SystemRole.CRM_ADMIN:
-      return "admin";
+      return RoleTranslationKeyEnum.ADMIN;
     case SystemRole.PEOPLE_MANAGER:
     case SystemRole.LEAVE_MANAGER:
     case SystemRole.ATTENDANCE_MANAGER:
     case SystemRole.INVOICE_MANAGER:
-      return "manager";
+      return RoleTranslationKeyEnum.MANAGER;
     case SystemRole.PEOPLE_EMPLOYEE:
     case SystemRole.LEAVE_EMPLOYEE:
     case SystemRole.ATTENDANCE_EMPLOYEE:
     case SystemRole.ESIGN_EMPLOYEE:
     case SystemRole.PM_EMPLOYEE:
-      return "employee";
+      return RoleTranslationKeyEnum.EMPLOYEE;
     case SystemRole.ESIGN_SENDER:
-      return "sender";
+      return RoleTranslationKeyEnum.SENDER;
     case SystemRole.CRM_SALES_MANAGER:
-      return "salesManager";
+      return RoleTranslationKeyEnum.SALES_MANAGER;
     case SystemRole.CRM_SALES_REPRESENTATIVE:
-      return "salesRepresentative";
+      return RoleTranslationKeyEnum.SALES_REPRESENTATIVE;
     default:
       return role;
   }
