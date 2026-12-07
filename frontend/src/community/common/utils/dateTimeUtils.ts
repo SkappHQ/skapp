@@ -262,6 +262,14 @@ export const calendarDayStartMillis = (
     .startOf("day")
     .toMillis();
 
+export const calendarDayEndMillis = (
+  date: string,
+  zone: string | undefined
+): number =>
+  DateTime.fromISO(date, { zone: isValidZone(zone) ? zone : "local" })
+    .endOf("day")
+    .toMillis();
+
 export const readsSameWallClock = (
   zone: string,
   otherZone: string

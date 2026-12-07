@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rejects } from "assert";
-import { DateTime } from "luxon";
 
 import { employeeAttendanceEndpoints } from "~community/attendance/api/utils/attendanceEndPoints";
 import { attendanceQueryKeys } from "~community/attendance/api/utils/attendanceQueryKeys";
@@ -32,6 +31,7 @@ import {
 } from "~community/common/types/CommonTypes";
 import authFetch from "~community/common/utils/axiosInterceptor";
 import {
+  calendarDayEndMillis,
   calendarDayStartMillis,
   getStartAndEndOfYear,
   nowInZone
@@ -199,6 +199,12 @@ export const useGetTimeSheetRequests = () => {
     ],
     queryFn: async () => {
       const url = employeeAttendanceEndpoints.EMPLOYEE_REQUESTS;
+      const hasDateFilter = startDate || endDate;
+      const zonedNow = nowInZone(displayZone);
+      const rangeStartDate =
+        startDate || zonedNow.startOf("year").toFormat(DATE_FORMAT);
+      const rangeEndDate =
+        endDate || zonedNow.endOf("year").toFormat(DATE_FORMAT);
       return await authFetch.get(url, {
         params: {
           startDate: startDate || startDateOfYear,
@@ -208,22 +214,12 @@ export const useGetTimeSheetRequests = () => {
           pageSize: size,
           sortBy: SortOrderTypes.DESC,
           sortKey: SortKeyTypes.CREATION_DATE,
-          startTime:
-            startDate || endDate
-              ? calendarDayStartMillis(
-                  startDate ||
-                    DateTime.local().startOf("year").toFormat(DATE_FORMAT),
-                  displayZone
-                )
-              : null,
-          endTime:
-            startDate || endDate
-              ? calendarDayStartMillis(
-                  endDate ||
-                    DateTime.local().endOf("year").toFormat(DATE_FORMAT),
-                  displayZone
-                )
-              : null
+          startTime: hasDateFilter
+            ? calendarDayStartMillis(rangeStartDate, displayZone)
+            : null,
+          endTime: hasDateFilter
+            ? calendarDayEndMillis(rangeEndDate, displayZone)
+            : null
         }
       });
     },
