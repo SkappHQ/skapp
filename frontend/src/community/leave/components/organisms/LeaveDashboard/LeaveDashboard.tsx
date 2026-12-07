@@ -91,17 +91,22 @@ const LeaveDashboard = (): JSX.Element => {
     isLegacyAvailabilityEnabled
   );
 
-  const { data: pendingLeaves, isFetching: isLegacyPendingLeavesFetching } =
-    useGetPendingLeavesData(teamId, isLegacyTeamDataEnabled);
+  const legacyPendingLeavesQuery = useGetPendingLeavesData(
+    teamId,
+    isLegacyTeamDataEnabled
+  );
 
-  const {
-    data: policyPendingLeaveCount,
-    isFetching: isPolicyPendingLeaveCountFetching
-  } = useGetPolicyPendingLeaveCount(teamId, isPolicyDataEnabled);
+  const policyPendingLeaveCountQuery = useGetPolicyPendingLeaveCount(
+    teamId,
+    isPolicyDataEnabled
+  );
 
-  const isPendingLeaveCountFetching = isLeavePoliciesEnabled
-    ? isPolicyPendingLeaveCountFetching
-    : isLegacyPendingLeavesFetching;
+  const pendingLeavesQuery = isLeavePoliciesEnabled
+    ? policyPendingLeaveCountQuery
+    : legacyPendingLeavesQuery;
+
+  const isPendingLeaveCountStale =
+    pendingLeavesQuery.isFetching && !pendingLeavesQuery.isFetchedAfterMount;
 
   const legacyAbsenceRate = useGetAbsenceRate(teamId, isLegacyTeamDataEnabled);
 
@@ -138,11 +143,13 @@ const LeaveDashboard = (): JSX.Element => {
   });
 
   const currentPendingLeaveCount: number | undefined = isLeavePoliciesEnabled
-    ? policyPendingLeaveCount?.pendingCount
-    : pendingLeaves?.[0]?.items?.length;
+    ? policyPendingLeaveCountQuery.data?.pendingCount
+    : legacyPendingLeavesQuery.data?.[0]?.items?.length;
 
   const isPendingLeavesExpandable =
-    !isPolicyConfigLoading && !!currentPendingLeaveCount;
+    !isPolicyConfigLoading &&
+    !isPendingLeaveCountStale &&
+    !!currentPendingLeaveCount;
 
   const newPendingRequests = getNewPendingLeaveRequestCount(
     currentPendingLeaveCount,
@@ -168,7 +175,7 @@ const LeaveDashboard = (): JSX.Element => {
   };
 
   const renderPendingLeavesContent = (): JSX.Element | null => {
-    if (isPolicyConfigLoading || isPendingLeaveCountFetching) {
+    if (isPolicyConfigLoading || isPendingLeaveCountStale) {
       return null;
     }
 
