@@ -1244,25 +1244,23 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 	}
 
 	@Override
-	public List<Employee> findActiveEmployeesByExactNames(Set<String> names) {
+	public List<Employee> findEmployeesByExactNames(Set<String> names) {
 		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 
 		CriteriaQuery<Employee> criteriaQuery = criteriaBuilder.createQuery(Employee.class);
 		Root<Employee> root = criteriaQuery.from(Employee.class);
 
+		root.fetch(Employee_.user);
+		root.fetch(Employee_.employeeRole, JoinType.LEFT);
+
 		List<Predicate> predicates = new ArrayList<>();
-
-		Join<Employee, User> userJoin = root.join(Employee_.user);
-		predicates.add(criteriaBuilder.notEqual(userJoin.get(User_.isActive), false));
-
-		Join<Employee, EmployeeRole> roleJoin = root.join(Employee_.employeeRole, JoinType.LEFT);
-		predicates.add(PeopleUtil.notGuestEmployeePredicate(criteriaBuilder, roleJoin));
 
 		predicates.add(
 				criteriaBuilder
 					.lower(criteriaBuilder.concat(criteriaBuilder.concat(root.get(Employee_.FIRST_NAME), " "),
 							root.get(Employee_.LAST_NAME)))
 					.in(names));
+		predicates.add(criteriaBuilder.notEqual(root.get(Employee_.ACCOUNT_STATUS), AccountStatus.DELETED));
 
 		Predicate[] predArray = new Predicate[predicates.size()];
 		predicates.toArray(predArray);

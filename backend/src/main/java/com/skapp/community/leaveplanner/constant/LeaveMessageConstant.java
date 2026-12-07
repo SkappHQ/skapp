@@ -150,7 +150,9 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_POLICY_LEAVE_INVALID_YEAR("api.error.leave.policy-leave-invalid-year"),
 	LEAVE_ERROR_POLICY_LEAVE_INVALID_PAGE_SIZE("api.error.leave.policy-leave-invalid-page-size"),
 	LEAVE_ERROR_POLICY_LEAVE_SEARCH_KEYWORD_MAX_LENGTH("api.error.leave.policy-leave-search-keyword-max-length"),
-	LEAVE_ERROR_POLICY_LEAVE_NOT_CURRENT_APPROVER("api.error.leave.policy-leave-not-current-approver");
+	LEAVE_ERROR_POLICY_LEAVE_NOT_CURRENT_APPROVER("api.error.leave.policy-leave-not-current-approver"),
+	LEAVE_ERROR_EMPLOYEE_NOT_ELIGIBLE_FOR_POLICY("api.error.leave.employee-not-eligible-for-policy"),
+	LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE("api.error.leave.bulk-employee-not-eligible");
 
 	private final String messageKey;
 
