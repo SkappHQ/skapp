@@ -24,7 +24,10 @@ import {
   PolicyType
 } from "~community/leave/types/LeavePolicyTypes";
 import { buildAccrualPreview } from "~community/leave/utils/accrualPreviewUtils";
-import { findSupersededAssignment } from "~community/leave/utils/leavePolicy/leavePolicyAssignmentUtils";
+import {
+  excludeAssignedPolicies,
+  findSupersededAssignment
+} from "~community/leave/utils/leavePolicy/leavePolicyAssignmentUtils";
 import { useGetEmployeeById } from "~community/people/api/PeopleApi";
 
 interface Props {
@@ -82,12 +85,22 @@ const AssignLeavePolicyModal: FC<Props> = ({
     enabled: isOpen
   });
 
+  const { data: existingAssignmentsPage } = useGetEmployeeLeavePolicies(
+    employeeId,
+    0,
+    UNPAGINATED_SIZE,
+    isOpen
+  );
+
   const assignablePolicies: LeavePolicyType[] = useMemo(
     () =>
-      (policyPages?.pages?.flatMap((page) => page?.items ?? []) ?? []).filter(
-        (policy) => policy.status === LeavePolicyStatus.ACTIVE
+      excludeAssignedPolicies(
+        (policyPages?.pages?.flatMap((page) => page?.items ?? []) ?? []).filter(
+          (policy) => policy.status === LeavePolicyStatus.ACTIVE
+        ),
+        existingAssignmentsPage?.items ?? []
       ),
-    [policyPages]
+    [policyPages, existingAssignmentsPage]
   );
 
   const policyOptions: PolicyOption[] = useMemo(
@@ -147,13 +160,6 @@ const AssignLeavePolicyModal: FC<Props> = ({
   );
 
   const isFlexiblePolicy = selectedPolicy?.policyType === PolicyType.FLEXIBLE;
-
-  const { data: existingAssignmentsPage } = useGetEmployeeLeavePolicies(
-    employeeId,
-    0,
-    UNPAGINATED_SIZE,
-    isOpen
-  );
 
   const employeeSubject =
     employeeName || translateText(["employeeFallbackSubject"]);
