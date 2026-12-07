@@ -269,7 +269,7 @@
     "bulkAssignModal": {
       "title": "Bulk Assign Leave Policies",
       "addPoliciesTitle": "Add policies",
-      "addPoliciesDescription": "Download the template and add one row per employee. Keep the column headers as they are so the policies map correctly.",
+      "addPoliciesDescription": "Download the template and add one row per employee. Keep the column headers as they are so the policies map correctly. A row that gives an employee a different policy for a leave type they already have replaces it, cancels any pending requests on it and revokes any approved future leave.",
       "uploadInstruction": "Upload your CSV file to assign policies to multiple employees.",
       "downloadTemplateLink": "Download CSV Template",
       "employeeNameHeader": "Employee Name",
@@ -528,7 +528,7 @@
       "accrualPreviewTitle": "Accrual Preview",
       "accrualPreviewTooltip": "This is a projection based on the selected policy and effective date. Actual balances may vary.",
       "flexibleInfoLabel": "This is a flexible policy. Leave taken will be recorded but is not deducted from any balance.",
-      "conflictWarning": "{{employeeName}} has an existing {{leaveType}} policy. Assigning this policy will replace it.",
+      "conflictWarning": "{{employeeName}} has an existing {{leaveType}} policy. Assigning this policy will replace it, cancel any pending requests on it and revoke any approved future leave. Approved past leave stays as it is.",
       "joinDateMissingLabel": "{{employeeName}} doesn't have a join date yet. Set one to accrue leave from their join date, or choose a specific date instead.",
       "joinDateNotSetError": "Join date not set. Ask a People Admin or choose a specific date.",
       "colDate": "DATE",
