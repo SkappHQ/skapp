@@ -1,9 +1,8 @@
+import { SmallModal } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 
 import AreYouSureModal from "~community/common/components/molecules/AreYouSureModal/AreYouSureModal";
-import Modal from "~community/common/components/organisms/Modal/Modal";
-import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import useFormChangeDetector from "~community/people/hooks/useFormChangeDetector";
 
@@ -14,11 +13,7 @@ const RouteChangeAreYouSureModal: React.FC = () => {
 
   const router = useRouter();
 
-  const translateText = useTranslator(
-    "peopleModule",
-    "addResource",
-    "commonText"
-  );
+  const translateText = useTranslator("peopleModule", "peoples");
   const { hasChanged } = useFormChangeDetector();
 
   const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -59,22 +54,17 @@ const RouteChangeAreYouSureModal: React.FC = () => {
   };
 
   return (
-    <Modal
-      isModalOpen={isAreYouSureModalOpen}
-      onCloseModal={() => {
-        setIsAreYouSureModalOpen(false);
-      }}
-      title={translateText(["areYouSureModalTitle"])}
-      isClosable={false}
-      modalWrapperStyles={{
-        zIndex: ZIndexEnums.MODAL
-      }}
-    >
-      <AreYouSureModal
-        onPrimaryBtnClick={handleModalResume}
-        onSecondaryBtnClick={handleModalLeave}
-      />
-    </Modal>
+    <SmallModal
+      isOpen={isAreYouSureModalOpen}
+      onClose={handleModalResume}
+      modalHeader={translateText(["unsavedModalTitle"])}
+      content={
+        <AreYouSureModal
+          onPrimaryBtnClick={handleModalResume}
+          onSecondaryBtnClick={handleModalLeave}
+        />
+      }
+    />
   );
 };
 
