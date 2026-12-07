@@ -11,7 +11,8 @@ import { TimeSheetRequestStates } from "../enums/timesheetEnums";
 const useApproveDenyTimeRequest = () => {
   const translateTexts = useTranslator("attendanceModule", "timesheet");
   const { setToastMessage } = useToast();
-  const [currentRequestAction, setCurrentRequestAction] = useState<string>();
+  const [currentRequestAction, setCurrentRequestAction] =
+    useState<TimeSheetRequestStates>();
   const [pendingTimeRequestId, setPendingTimeRequestId] = useState<
     number | null
   >(null);

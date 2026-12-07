@@ -143,16 +143,14 @@ export const useApproveDenyTimeRequest = (
     },
     onSuccess: () => {
       onSuccess();
-      queryClient
-        .invalidateQueries({
+      return Promise.all([
+        queryClient.invalidateQueries({
           queryKey: attendanceQueryKeys.getManagerRequests()
-        })
-        .catch(rejects);
-      queryClient
-        .invalidateQueries({
+        }),
+        queryClient.invalidateQueries({
           queryKey: dashboardQueryKeys.GET_PENDING_COUNTS
         })
-        .catch(rejects);
+      ]).catch(rejects);
     },
     onError: (error: ErrorResponse) => {
       onError(error?.response?.data?.results?.[0]?.messageKey ?? "");

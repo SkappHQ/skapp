@@ -50,7 +50,7 @@ interface Props {
   declineTimesheetRequest: (timeRequestId: number) => void;
   isApproveDenyLoading?: boolean;
   pendingTimeRequestId?: number | null;
-  pendingRequestAction?: string;
+  pendingRequestAction?: TimeSheetRequestStates;
   tableName: TableNames;
 }
 
@@ -185,6 +185,7 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
         timesheetRequest?.timeRequestId,
         TimeSheetRequestStates.APPROVED
       );
+      const isRowPending = isDeclinePending || isApprovePending;
 
       return {
         id: timesheetRequest.timeRequestId,
@@ -287,7 +288,11 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
                 sx={{
                   backgroundColor: theme.palette.grey[100],
                   margin: "0rem 0.75rem 0rem auto",
-                  ...classes.actionButtonDisabledStyles(isDeclinePending)
+                  ...classes.actionButtonStateStyles(
+                    isDeclinePending,
+                    isRowPending,
+                    theme.palette.grey[100]
+                  )
                 }}
                 disabled={isApproveDenyLoading}
                 aria-busy={isDeclinePending}
@@ -312,7 +317,11 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
                   backgroundColor: theme.palette.secondary.light,
                   border: `0.0625rem solid ${theme.palette.secondary.dark}`,
                   margin: "0rem auto 0rem 0rem",
-                  ...classes.actionButtonDisabledStyles(isApprovePending)
+                  ...classes.actionButtonStateStyles(
+                    isApprovePending,
+                    isRowPending,
+                    theme.palette.secondary.light
+                  )
                 }}
                 disabled={isApproveDenyLoading}
                 aria-busy={isApprovePending}
