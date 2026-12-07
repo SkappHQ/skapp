@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import FullScreenLoader from "~community/common/components/molecules/FullScreenLoader/FullScreenLoader";
 import { useGetEmployee } from "~community/people/api/PeopleApi";
 import useDefaultTabNavigation from "~community/people/hooks/useDefaultTabNavigation";
 import useRedirectOnEmployeeAccessDenied from "~community/people/hooks/useRedirectOnEmployeeAccessDenied";
@@ -36,10 +37,11 @@ const IndividualSectionWrapper = ({ employeeId }: Props) => {
     }
   }, [currentStep, nextStep, setCurrentStep]);
 
-  if (isAccessDenied) return null;
+  if (isAccessDenied) return <FullScreenLoader />;
 
   return (
     <>
+      {isLoading && <FullScreenLoader />}
       {employee && (
         <UserDetailsCentered
           selectedUser={employee}

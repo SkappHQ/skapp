@@ -1,6 +1,7 @@
 import { Box } from "@mui/material";
 import { useEffect, useRef } from "react";
 
+import FullScreenLoader from "~community/common/components/molecules/FullScreenLoader/FullScreenLoader";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useGetEmployee } from "~community/people/api/PeopleApi";
 import useDefaultTabNavigation from "~community/people/hooks/useDefaultTabNavigation";
@@ -78,7 +79,7 @@ const DirectoryEditSectionWrapper = ({ employeeId }: Props) => {
     setIsUnsavedChangesModalOpen
   ]);
 
-  if (isAccessDenied) return null;
+  if (isAccessDenied) return <FullScreenLoader />;
 
   return (
     <Box
@@ -87,6 +88,7 @@ const DirectoryEditSectionWrapper = ({ employeeId }: Props) => {
         name: `${employee?.personal?.general?.firstName} ${employee?.personal?.general?.lastName}`
       })}
     >
+      {isLoading && <FullScreenLoader />}
       <Box sx={{ mt: "0.75rem" }}>
         {isLoading ? <EditInfoCardSkeleton /> : <EditInfoCard />}
       </Box>

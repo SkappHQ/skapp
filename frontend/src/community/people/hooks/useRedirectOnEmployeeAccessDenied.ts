@@ -10,7 +10,7 @@ const useRedirectOnEmployeeAccessDenied = (
 ): boolean => {
   const router = useRouter();
 
-  const isAccessDenied = isEmployeeAccessDeniedError(error);
+  const isAccessDenied = error !== null && isEmployeeAccessDeniedError(error);
 
   useEffect(() => {
     if (isAccessDenied) {

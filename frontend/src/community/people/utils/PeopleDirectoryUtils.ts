@@ -150,8 +150,6 @@ export const getRoleTranslationKey = (role: SystemRole): string => {
   }
 };
 
-export const isEmployeeAccessDeniedError = (
-  error: ErrorResponse | null
-): boolean =>
-  error?.response?.data?.results?.[0]?.messageKey ===
+export const isEmployeeAccessDeniedError = (error: ErrorResponse): boolean =>
+  error.response?.data?.results?.[0]?.messageKey ===
   PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED;
