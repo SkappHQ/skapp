@@ -350,6 +350,7 @@ export interface EmployeeDetails {
       requestAuthorizer?: L4ManagerType;
     };
   };
+  isTimeClockEnabled?: boolean;
 }
 
 export interface FamilyMemberResponseType {

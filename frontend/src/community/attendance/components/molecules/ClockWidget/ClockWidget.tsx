@@ -23,7 +23,13 @@ import { IconName } from "~community/common/types/IconTypes";
 import { useDefaultCapacity } from "~community/configurations/api/timeConfigurationApi";
 import { DefaultDayCapacityType } from "~community/configurations/types/TimeConfigurationsTypes";
 
-const ClockWidget = (): JSX.Element => {
+interface ClockWidgetProps {
+  isTimeClockEnabled: boolean;
+}
+
+const ClockWidget = ({
+  isTimeClockEnabled
+}: ClockWidgetProps): JSX.Element | null => {
   const theme = useTheme();
   const translateAria = useTranslator("attendanceAria", "timeWidget");
 
@@ -143,6 +149,8 @@ const ClockWidget = (): JSX.Element => {
       </div>
     );
   }
+
+  if (!isTimeClockEnabled) return null;
 
   return (
     <Tooltip title={title} placement={TooltipPlacement.BOTTOM}>
