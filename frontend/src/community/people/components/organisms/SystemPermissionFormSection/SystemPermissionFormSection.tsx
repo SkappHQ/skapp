@@ -214,9 +214,14 @@ const SystemPermissionFormSection = ({
 
     if (
       (isLeaveDowngraded || isAttendanceDowngraded) &&
-      (supervisedData?.isPrimaryManager || supervisedData?.isTeamSupervisor)
+      (supervisedData?.isPrimaryManager ||
+        supervisedData?.isSecondaryManager ||
+        supervisedData?.isTeamSupervisor)
     ) {
-      if (supervisedData?.isPrimaryManager) {
+      if (
+        supervisedData?.isPrimaryManager ||
+        supervisedData?.isSecondaryManager
+      ) {
         setModalDescription(translateText(["demoteUserSupervisingEmployee"]));
         setOpenModal(true);
       } else if (supervisedData?.isTeamSupervisor) {
