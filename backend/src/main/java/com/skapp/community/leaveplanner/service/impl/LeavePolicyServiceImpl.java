@@ -316,6 +316,21 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 		return assignments.size();
 	}
 
+	@Override
+	@Transactional
+	public void voidEmployeePolicyLeaveRequests(Long employeeId, Long policyId) {
+		log.info("voidEmployeePolicyLeaveRequests: execution started");
+
+		voidPolicyLeaveRequests(policyLeaveRequestDao.findByEmployee_EmployeeIdAndPolicy_IdAndStatus(employeeId,
+				policyId, LeaveRequestStatus.PENDING), LeaveRequestStatus.CANCELLED);
+		voidPolicyLeaveRequests(
+				policyLeaveRequestDao.findByEmployee_EmployeeIdAndPolicy_IdAndStatusAndStartDateAfter(employeeId,
+						policyId, LeaveRequestStatus.APPROVED, timeZoneService.currentOrganizationDate()),
+				LeaveRequestStatus.REVOKED);
+
+		log.info("voidEmployeePolicyLeaveRequests: execution ended");
+	}
+
 	protected void addLeavePolicyRemovedTimelineRecords(List<EmployeeLeavePolicy> endedAssignments) {
 	}
 

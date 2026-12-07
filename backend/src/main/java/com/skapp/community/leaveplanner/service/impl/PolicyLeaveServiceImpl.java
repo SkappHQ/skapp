@@ -577,33 +577,6 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		return balancesByAssignment;
 	}
 
-	@Override
-	@Transactional
-	public void voidEmployeePolicyLeaveRequests(Long employeeId, Long policyId) {
-		log.info("voidEmployeePolicyLeaveRequests: execution started");
-
-		voidPolicyLeaveRequests(policyLeaveRequestDao.findByEmployee_EmployeeIdAndPolicy_IdAndStatus(employeeId,
-				policyId, LeaveRequestStatus.PENDING), LeaveRequestStatus.CANCELLED);
-		voidPolicyLeaveRequests(
-				policyLeaveRequestDao.findByEmployee_EmployeeIdAndPolicy_IdAndStatusAndStartDateAfter(employeeId,
-						policyId, LeaveRequestStatus.APPROVED, timeZoneService.currentOrganizationDate()),
-				LeaveRequestStatus.REVOKED);
-
-		log.info("voidEmployeePolicyLeaveRequests: execution ended");
-	}
-
-	private void voidPolicyLeaveRequests(List<PolicyLeaveRequest> policyLeaveRequests, LeaveRequestStatus status) {
-		if (policyLeaveRequests.isEmpty()) {
-			return;
-		}
-
-		policyLeaveRequests.forEach(policyLeaveRequest -> {
-			policyLeaveRequest.setStatus(status);
-			policyLeaveRequest.setReviewedDate(Instant.now());
-		});
-		policyLeaveRequestDao.saveAll(policyLeaveRequests);
-	}
-
 	private Notification findLastNudge(Long id) {
 		return notificationDao.findFirstByResourceIdAndNotificationTypeOrderByCreatedDateDesc(String.valueOf(id),
 				NotificationType.LEAVE_REQUEST_NUDGE);
