@@ -1,7 +1,7 @@
 import { Box, Stack, type SxProps, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
 import { useRouter } from "next/router";
-import { JSX, useEffect } from "react";
+import { JSX } from "react";
 import { type MouseEventHandler, useCallback, useMemo, useState } from "react";
 import { useDropzone } from "react-dropzone";
 
@@ -57,9 +57,6 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
   const translateText = useTranslator("peopleModule", "editAllInfo");
   const translateTerminationText = useTranslator("peopleModule", "termination");
   const translateStorageText = useTranslator("StorageToastMessage");
-  const deletionTranslateText = useTranslator("peopleModule", "deletion");
-
-  const [teams, setTeams] = useState<TeamType[]>([]);
 
   const AVAILABLE_FIELD_COUNT = 2;
 
@@ -85,16 +82,17 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
 
   const { data: teamData } = useGetAllTeams();
 
-  useEffect(() => {
-    if (teamData) {
-      const teams = teamData?.filter((project) =>
-        employee?.employment?.employmentDetails?.teamIds?.includes(
-          project.teamId as number
-        )
-      );
-      setTeams(teams);
-    }
-  }, [employee, teamData]);
+  const teams = useMemo<TeamType[]>(
+    () =>
+      teamData
+        ? teamData.filter((project) =>
+            employee?.employment?.employmentDetails?.teamIds?.includes(
+              project.teamId as number
+            )
+          )
+        : [],
+    [employee, teamData]
+  );
 
   const environment = useGetEnvironment();
 
@@ -115,9 +113,7 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
     user?.userId !== employee?.common?.employeeId &&
     !employee?.systemPermissions?.isSuperAdmin;
 
-  const [supervisor, setSupervisor] = useState<EmployeeManagerType | null>(
-    null
-  );
+  const [supervisor] = useState<EmployeeManagerType | null>(null);
 
   const checkHasSupervisorRoles = async () => {
     const { data } = await refetchSupervisorRoles();
