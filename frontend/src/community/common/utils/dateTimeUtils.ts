@@ -711,7 +711,7 @@ export const generateTimezoneList = (): TimeZoneOption[] => {
           label: `(GMT${formattedOffset}) ${timezone}`,
           value: timezone
         };
-      } catch (e) {
+      } catch {
         return null;
       }
     })
