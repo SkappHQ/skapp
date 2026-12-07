@@ -27,7 +27,6 @@ interface AvatarProps extends MuiAvatarProps {
   firstName: string;
   lastName: string;
   src: string;
-  staticImageSrc?: string;
   avatarStyles?: SxProps;
   getInputProps?: <T extends DropzoneInputProps>(props?: T) => T;
   handleUnSelectPhoto?: () => void;
@@ -45,7 +44,6 @@ const Avatar: FC<AvatarProps> = ({
   firstName,
   lastName,
   src,
-  staticImageSrc,
   avatarStyles,
   children,
   isOriginalImage = false,
@@ -81,6 +79,7 @@ const Avatar: FC<AvatarProps> = ({
     if (environment === appModes.COMMUNITY) {
       if (logoUrl) setImage(logoUrl);
       else if (src) setImage(src);
+      else setImage(null);
     } else if (environment === appModes.ENTERPRISE) {
       if (src) {
         if (src === notificationDefaultImage) {
@@ -88,6 +87,8 @@ const Avatar: FC<AvatarProps> = ({
         } else {
           setImage(s3FileUrls[src] ?? src);
         }
+      } else {
+        setImage(null);
       }
     }
   }, [logoUrl, src, s3FileUrls, environment]);
