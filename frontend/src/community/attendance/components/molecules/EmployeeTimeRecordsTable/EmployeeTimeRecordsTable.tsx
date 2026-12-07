@@ -445,6 +445,7 @@ const EmployeeTimeRecordsTable = ({
         );
 
         return {
+          id: employeeData?.employeeId,
           name: (
             <AvatarChip
               firstName={employeeData?.firstName ?? ""}
