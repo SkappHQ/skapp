@@ -1250,6 +1250,9 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		CriteriaQuery<Employee> criteriaQuery = criteriaBuilder.createQuery(Employee.class);
 		Root<Employee> root = criteriaQuery.from(Employee.class);
 
+		root.fetch(Employee_.user);
+		root.fetch(Employee_.employeeRole, JoinType.LEFT);
+
 		List<Predicate> predicates = new ArrayList<>();
 
 		predicates.add(

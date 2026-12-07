@@ -2,7 +2,6 @@ package com.skapp.community.leaveplanner.util;
 
 import com.skapp.community.common.exception.ModuleException;
 import com.skapp.community.common.type.EmailBodyTemplates;
-import com.skapp.community.common.util.CommonModuleUtils;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.UnassignLeavePolicyRequestDto;
@@ -49,10 +48,6 @@ public class EmployeeLeavePolicyUtil {
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_JOIN_DATE_UNAVAILABLE);
 		}
 		return employee.getJoinDate();
-	}
-
-	public static boolean isEligibleForPolicyAssignment(Employee employee) {
-		return Boolean.TRUE.equals(employee.getUser().getIsActive()) && !CommonModuleUtils.isGuestEmployee(employee);
 	}
 
 	public static EmailBodyTemplates getPolicyAssignedTemplate(PolicyType policyType) {

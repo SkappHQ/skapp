@@ -5,6 +5,7 @@ import com.skapp.community.common.exception.ModuleException;
 import com.skapp.community.common.payload.response.BulkStatusSummaryDto;
 import com.skapp.community.common.payload.response.PageDto;
 import com.skapp.community.common.payload.response.ResponseEntityDto;
+import com.skapp.community.common.util.CommonModuleUtils;
 import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.common.util.MessageUtil;
 import com.skapp.community.common.util.StringUtils;
@@ -85,7 +86,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		Employee employee = employeeDao.findByEmployeeId(assignLeavePolicyRequestDto.getEmployeeId())
 			.orElseThrow(() -> new EntityNotFoundException(LeaveMessageConstant.LEAVE_ERROR_EMPLOYEE_NOT_FOUND));
 
-		if (!EmployeeLeavePolicyUtil.isEligibleForPolicyAssignment(employee)) {
+		if (!CommonModuleUtils.isAssignableMember(employee)) {
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_EMPLOYEE_NOT_ELIGIBLE_FOR_POLICY);
 		}
 
@@ -143,6 +144,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		List<Long> employeeIds = employeesByName.values()
 			.stream()
 			.flatMap(List::stream)
+			.filter(CommonModuleUtils::isAssignableMember)
 			.map(Employee::getEmployeeId)
 			.toList();
 		List<EmployeeLeavePolicy> currentActiveAssignments = employeeIds.isEmpty() ? List.of()
@@ -259,7 +261,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 					new String[] { row.getEmployeeName() });
 		}
 		List<Employee> eligibleEmployees = matchingEmployees.stream()
-			.filter(EmployeeLeavePolicyUtil::isEligibleForPolicyAssignment)
+			.filter(CommonModuleUtils::isAssignableMember)
 			.toList();
 		if (eligibleEmployees.isEmpty()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE,
