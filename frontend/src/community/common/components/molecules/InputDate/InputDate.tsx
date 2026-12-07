@@ -25,7 +25,6 @@ import {
   MouseEvent,
   SetStateAction,
   useCallback,
-  useEffect,
   useState
 } from "react";
 
@@ -33,16 +32,24 @@ import Icon from "~community/common/components/atoms/Icon/Icon";
 import Tooltip from "~community/common/components/atoms/Tooltip/Tooltip";
 import { REVERSE_DATE_FORMAT } from "~community/common/constants/timeConstants";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import { LeaveStates } from "~community/common/types/CommonTypes";
 import { IconName } from "~community/common/types/IconTypes";
+import {
+  getMyLeaveRequestForDay,
+  isNotAWorkingDate
+} from "~community/common/utils/calendarDateRangePickerUtils";
 import { mergeSx } from "~community/common/utils/commonUtil";
 import { convertDateToFormat } from "~community/common/utils/dateTimeUtils";
 import {
   shouldCollapseDropdown,
   shouldExpandDropdown
 } from "~community/common/utils/keyboardUtils";
-import { LeaveState } from "~community/leave/types/EmployeeLeaveRequestTypes";
 import { MyLeaveRequestPayloadType } from "~community/leave/types/MyRequests";
-import { Holiday, addedHolidays } from "~community/people/types/HolidayTypes";
+import {
+  Holiday,
+  HolidayDurationType,
+  addedHolidays
+} from "~community/people/types/HolidayTypes";
 
 import CalendarHeader from "./CalendarHeader/CalendarHeader";
 import styles from "./styles";
@@ -79,6 +86,7 @@ interface Props {
   setSelectedDate: Dispatch<SetStateAction<DateTime | undefined>>;
   isYearHidden?: boolean;
   myLeaveRequests?: MyLeaveRequestPayloadType[];
+  workingDays?: string[];
   initialMonthlyView?: DateTime | undefined;
   accessibility?: {
     ariaLabel?: string;
@@ -106,6 +114,7 @@ const InputDate: FC<Props> = ({
   isYearHidden,
   readOnly = false,
   myLeaveRequests,
+  workingDays,
   initialMonthlyView,
   accessibility
 }) => {
@@ -116,22 +125,9 @@ const InputDate: FC<Props> = ({
 
   const lowerCaseLabel = label.toLowerCase();
 
-  const [leaveRequests, setLeaveRequests] = useState<
-    { date: string; leaveStates: string }[]
-  >([]);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [placement, setPlacement] = useState<PopperPlacementType>("bottom"); // TODO: Use enums
   const open: boolean = Boolean(anchorEl);
-
-  useEffect(() => {
-    if (myLeaveRequests) {
-      const appliedLeaves = myLeaveRequests?.map((leave) => ({
-        date: leave.startDate,
-        leaveStates: leave.leaveState
-      }));
-      setLeaveRequests(appliedLeaves);
-    }
-  }, [myLeaveRequests]);
 
   // TODO: Move the isHoliday function to a separate file and write tests for it
   const isHoliday = (day: DateTime) => {
@@ -146,13 +142,15 @@ const InputDate: FC<Props> = ({
   };
 
   const isLeave = (day: DateTime) => {
-    return leaveRequests?.find((leave) => {
-      const leaveDate = DateTime.fromISO(leave?.date);
-      if (!leaveDate.isValid) {
-        return false;
-      }
-      return leaveDate.hasSame(day, "day");
-    });
+    if (
+      workingDays &&
+      workingDays.length > 0 &&
+      isNotAWorkingDate({ date: day, workingDays })
+    ) {
+      return;
+    }
+
+    return getMyLeaveRequestForDay({ myLeaveRequests, date: day })?.[0];
   };
 
   // TODO: Move the HolidayPickersDay to a separate file and fix the type issues
@@ -161,10 +159,12 @@ const InputDate: FC<Props> = ({
     let backgroundStyle = {};
 
     const appliedHoliday = isHoliday(day);
-    const appliedLeave = leaveRequests && isLeave(day);
+    const isFullDayHoliday =
+      appliedHoliday?.holidayDuration === HolidayDurationType.FULLDAY;
+    const appliedLeave = !isFullDayHoliday && isLeave(day);
 
     if (appliedHoliday) {
-      if (appliedHoliday?.holidayDuration === "FULL_DAY") {
+      if (isFullDayHoliday) {
         backgroundStyle = {
           backgroundColor: theme.palette.grey[200]
         };
@@ -180,11 +180,11 @@ const InputDate: FC<Props> = ({
     }
 
     if (appliedLeave) {
-      if (appliedLeave.leaveStates === LeaveState.FULL_DAY) {
+      if (appliedLeave.leaveState === LeaveStates.FULL_DAY) {
         backgroundStyle = { ...classes.fullDayLeave };
-      } else if (appliedLeave.leaveStates === LeaveState.HALF_DAY_MORNING) {
+      } else if (appliedLeave.leaveState === LeaveStates.MORNING) {
         backgroundStyle = { ...classes.halfDayMorningLeave };
-      } else if (appliedLeave.leaveStates === LeaveState.HALF_DAY_EVENING) {
+      } else if (appliedLeave.leaveState === LeaveStates.EVENING) {
         backgroundStyle = {
           ...classes.halfDayEveningLeave
         };
