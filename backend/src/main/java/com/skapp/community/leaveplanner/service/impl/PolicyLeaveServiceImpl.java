@@ -597,10 +597,9 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 			return;
 		}
 
-		Instant reviewedDate = Instant.now();
 		policyLeaveRequests.forEach(policyLeaveRequest -> {
 			policyLeaveRequest.setStatus(status);
-			policyLeaveRequest.setReviewedDate(reviewedDate);
+			policyLeaveRequest.setReviewedDate(Instant.now());
 		});
 		policyLeaveRequestDao.saveAll(policyLeaveRequests);
 	}
