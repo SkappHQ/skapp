@@ -334,6 +334,9 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 	protected void addLeavePolicyRemovedTimelineRecords(List<EmployeeLeavePolicy> endedAssignments) {
 	}
 
+	protected void handlePolicyCalendarEventsDeletion(List<PolicyLeaveRequest> voidedLeaveRequests) {
+	}
+
 	private int voidPolicyLeaveRequests(List<PolicyLeaveRequest> policyLeaveRequests, LeaveRequestStatus status) {
 		if (policyLeaveRequests.isEmpty()) {
 			return 0;
@@ -344,6 +347,7 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 			policyLeaveRequest.setReviewedDate(Instant.now());
 		});
 		policyLeaveRequestDao.saveAll(policyLeaveRequests);
+		handlePolicyCalendarEventsDeletion(policyLeaveRequests);
 
 		return policyLeaveRequests.size();
 	}
