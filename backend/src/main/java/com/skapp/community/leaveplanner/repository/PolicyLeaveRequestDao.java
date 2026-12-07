@@ -16,4 +16,10 @@ public interface PolicyLeaveRequestDao extends JpaRepository<PolicyLeaveRequest,
 	List<PolicyLeaveRequest> findByPolicy_IdAndStatusAndStartDateAfter(Long policyId, LeaveRequestStatus status,
 			LocalDate startDate);
 
+	List<PolicyLeaveRequest> findByEmployee_EmployeeIdAndPolicy_IdAndStatus(Long employeeId, Long policyId,
+			LeaveRequestStatus status);
+
+	List<PolicyLeaveRequest> findByEmployee_EmployeeIdAndPolicy_IdAndStatusAndStartDateAfter(Long employeeId,
+			Long policyId, LeaveRequestStatus status, LocalDate startDate);
+
 }

@@ -195,6 +195,8 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			.orElseThrow(() -> new ModuleException(LeaveMessageConstant.LEAVE_ERROR_EMPLOYEE_LEAVE_POLICY_NOT_FOUND));
 
 		markEmployeeLeavePolicyEnded(activeEmployeeLeavePolicy);
+		policyLeaveService.voidEmployeePolicyLeaveRequests(activeEmployeeLeavePolicy.getEmployee().getEmployeeId(),
+				activeEmployeeLeavePolicy.getPolicy().getId());
 		addLeavePolicyRemovedTimelineRecord(activeEmployeeLeavePolicy.getEmployee(),
 				activeEmployeeLeavePolicy.getPolicy());
 

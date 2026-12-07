@@ -44,4 +44,6 @@ public interface PolicyLeaveService {
 	Map<Long, PolicyLeaveBalanceDto> calculateBalancesForYear(Long employeeId, List<EmployeeLeavePolicy> assignments,
 			Integer year);
 
+	void voidEmployeePolicyLeaveRequests(Long employeeId, Long policyId);
+
 }
