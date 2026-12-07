@@ -34,6 +34,10 @@ const Directory: NextPage = () => {
   useEffect(() => {
     setIsPendingInvitationListOpen(false);
     resetEmployeeDataParams();
+
+    return () => {
+      resetEmployeeDataParams();
+    };
   }, []);
 
   return (

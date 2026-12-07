@@ -28,6 +28,8 @@ public class EmployeeFilterDtoV2 {
 
 	private List<Long> team;
 
+	private List<Long> role;
+
 	private List<String> permissions;
 
 	private List<EmploymentType> employmentTypes;
