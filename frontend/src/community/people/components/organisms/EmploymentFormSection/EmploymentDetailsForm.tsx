@@ -42,6 +42,7 @@ const EmploymentDetailsForm = ({
   const employmentDetailsRef = useRef<FormMethods | null>(null);
   const identificationDetailsRef = useRef<FormMethods | null>(null);
   const billingDetailsRef = useRef<FormMethods | null>(null);
+  const careerProgressDetailsRef = useRef<FormMethods | null>(null);
 
   const {
     nextStep,
@@ -148,6 +149,9 @@ const EmploymentDetailsForm = ({
     const identificationFormErrors =
       (await identificationDetailsRef?.current?.validateForm()) || {};
     const billingFormErrors = await billingDetailsRef?.current?.validateForm();
+    const careerProgressFormErrors = isAddFlow
+      ? await careerProgressDetailsRef.current?.validateForm()
+      : undefined;
 
     if (
       employee?.employment?.employmentDetails?.email !==
@@ -169,16 +173,21 @@ const EmploymentDetailsForm = ({
       Object.keys(identificationFormErrors).length === 0;
     const billingFormIsValid =
       !billingFormErrors || Object.keys(billingFormErrors).length === 0;
+    const careerProgressFormIsValid =
+      !careerProgressFormErrors ||
+      Object.keys(careerProgressFormErrors).length === 0;
 
     if (
       employmentFormIsValid &&
       identificationFormIsValid &&
-      billingFormIsValid
+      billingFormIsValid &&
+      careerProgressFormIsValid
     ) {
       employmentDetailsRef?.current?.submitForm();
       identificationDetailsRef?.current?.submitForm();
       billingDetailsRef?.current?.submitForm();
       if (isAddFlow) {
+        await careerProgressDetailsRef.current?.submitForm();
         handleNext();
       } else {
         setCurrentStep(nextStep);
@@ -201,6 +210,7 @@ const EmploymentDetailsForm = ({
     employmentDetailsRef?.current?.resetForm();
     identificationDetailsRef?.current?.resetForm();
     billingDetailsRef?.current?.resetForm();
+    careerProgressDetailsRef.current?.resetForm();
 
     setEmployee(initialEmployee);
     setIsUnsavedChangesModalOpen(false);
@@ -237,6 +247,7 @@ const EmploymentDetailsForm = ({
         isReadOnly={isReadOnly}
       />
       <CareerProgressDetailsSection
+        ref={careerProgressDetailsRef}
         isProfileView={isProfileView}
         isInputsDisabled={isTerminatedEmployee}
         isReadOnly={isReadOnly}

@@ -1,7 +1,8 @@
 import { Grid2 as Grid } from "@mui/material";
 import { ButtonV2, Checkbox } from "@skapp/skapp-ui";
-import { useFormik } from "formik";
+import { FormikErrors, FormikHelpers, useFormik } from "formik";
 import { DateTime } from "luxon";
+import { Ref, useImperativeHandle } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import DropdownList from "~community/common/components/molecules/DropdownList/DropdownList";
@@ -20,6 +21,7 @@ import { JobFamilyActionModalEnums } from "~community/people/enums/JobFamilyEnum
 import { EmploymentTypes } from "~community/people/enums/PeopleEnums";
 import useCareerProgressionFormHandler from "~community/people/hooks/useCareerProgressionFormHandler";
 import { usePeopleStore } from "~community/people/store/store";
+import { FormMethods } from "~community/people/types/PeopleEditTypes";
 import { L3CareerProgressionDetailsType } from "~community/people/types/PeopleTypes";
 import { EmployeeTypesList } from "~community/people/utils/data/employeeSetupStaticData";
 import { employeeCareerDetailsValidation } from "~community/people/utils/peopleFormValidation";
@@ -31,12 +33,14 @@ interface Props {
   isReadOnly?: boolean;
   isProfileView?: boolean;
   isInputsDisabled?: boolean;
+  ref?: Ref<FormMethods>;
 }
 
 const CareerProgressDetailsSection = ({
   isReadOnly = false,
   isProfileView = false,
-  isInputsDisabled = false
+  isInputsDisabled = false,
+  ref
 }: Props) => {
   const translateText = useTranslator(
     "peopleModule",
@@ -53,6 +57,11 @@ const CareerProgressDetailsSection = ({
     "addResource",
     "careerProgression"
   );
+  const translateCommonText = useTranslator(
+    "peopleModule",
+    "addResource",
+    "commonText"
+  );
 
   const {
     setIsJobFamilyModalOpen,
@@ -63,8 +72,6 @@ const CareerProgressDetailsSection = ({
 
   const initialValues: L3CareerProgressionDetailsType = {
     employmentType: "" as EmploymentTypes,
-    jobFamilyId: 0,
-    jobTitleId: 0,
     startDate: "",
     endDate: "",
     isCurrentEmployment: false
@@ -80,7 +87,9 @@ const CareerProgressDetailsSection = ({
     { label: translateText(["tenure"]) }
   ];
 
-  const onSubmit = (values: L3CareerProgressionDetailsType) => {
+  const getOverlapErrors = (
+    values: L3CareerProgressionDetailsType
+  ): FormikErrors<L3CareerProgressionDetailsType> => {
     const positions = copyOfEmployeeCareerDetails || [];
     const { startDate, endDate, isCurrentEmployment } = values;
 
@@ -98,15 +107,28 @@ const CareerProgressDetailsSection = ({
       newCurrentPosition: isCurrentEmployment as boolean
     });
 
-    if (hasOverlap) {
-      if (overlapType === "startDate") {
-        setFieldError("startDate", translateText(["overlapError"]));
-      } else if (isCurrentEmployment && overlapType === "endDate") {
-        setFieldError("startDate", translateText(["overlapError"]));
-      } else if (!isCurrentEmployment && overlapType === "endDate") {
-        setFieldError("endDate", translateText(["overlapError"]));
-      }
+    if (!hasOverlap) {
+      return {};
+    }
 
+    if (overlapType === "endDate" && !isCurrentEmployment) {
+      return { endDate: translateText(["overlapError"]) };
+    }
+
+    return { startDate: translateText(["overlapError"]) };
+  };
+
+  const onSubmit = (
+    values: L3CareerProgressionDetailsType,
+    { setErrors }: FormikHelpers<L3CareerProgressionDetailsType>
+  ) => {
+    const positions = copyOfEmployeeCareerDetails || [];
+    const { startDate, isCurrentEmployment } = values;
+
+    const overlapErrors = getOverlapErrors(values);
+
+    if (Object.keys(overlapErrors).length > 0) {
+      setErrors(overlapErrors);
       return;
     }
 
@@ -132,7 +154,6 @@ const CareerProgressDetailsSection = ({
         ...positions[rowEdited],
         ...values
       };
-      setRowEdited(-1);
     } else {
       positions?.push(values);
     }
@@ -146,9 +167,7 @@ const CareerProgressDetailsSection = ({
       ...employee.employment,
       careerProgression: positions
     });
-    resetForm();
-    setSelectedEndDate(undefined);
-    setSelectedStartDate(undefined);
+    resetCareerForm();
   };
 
   const formik = useFormik({
@@ -181,13 +200,44 @@ const CareerProgressDetailsSection = ({
     resetForm,
     handleChange,
     setFieldValue,
-    setFieldError,
     handleSubmit
   } = useCareerProgressionFormHandler({
     formik,
     isManager: isReadOnly,
     isProfileView
   });
+
+  const resetCareerForm = () => {
+    setRowEdited(-1);
+    resetForm();
+    setSelectedEndDate(undefined);
+    setSelectedStartDate(undefined);
+  };
+
+  useImperativeHandle(ref, () => ({
+    validateForm: async () => {
+      if (!formik.dirty) {
+        return {};
+      }
+
+      const validationErrors = await formik.validateForm();
+
+      if (Object.keys(validationErrors).length > 0) {
+        return validationErrors;
+      }
+
+      const overlapErrors = getOverlapErrors(formik.values);
+      formik.setErrors(overlapErrors);
+
+      return overlapErrors;
+    },
+    submitForm: async () => {
+      if (formik.dirty) {
+        await formik.submitForm();
+      }
+    },
+    resetForm: resetCareerForm
+  }));
 
   return (
     <PeopleFormSectionWrapper
@@ -247,6 +297,7 @@ const CareerProgressDetailsSection = ({
                     id="add-new-job-title-button"
                     label={translateText(["jobFamily"])}
                     placeholder={translateText(["selectJobFamily"])}
+                    error={errors.jobFamilyId ?? ""}
                     componentStyle={{ mt: "0rem" }}
                     fieldButtonAction={() => {
                       setIsJobFamilyModalOpen(true);
@@ -263,7 +314,7 @@ const CareerProgressDetailsSection = ({
                     placeholder={translateText(["selectJobFamily"])}
                     onChange={(e) => {
                       handleChange(e);
-                      setFieldValue("jobTitle", "");
+                      setFieldValue("jobTitleId", "");
                     }}
                     onInput={handleInput}
                     error={errors.jobFamilyId ?? ""}
@@ -289,7 +340,7 @@ const CareerProgressDetailsSection = ({
                   label={translateText(["jobTitle"])}
                   inputName="jobTitleId"
                   placeholder={translateText(["selectJobTitle"])}
-                  value={values.jobTitleId}
+                  value={values.jobTitleId ?? ""}
                   onChange={handleChange}
                   onInput={handleInput}
                   error={errors.jobTitleId ?? ""}
@@ -368,31 +419,43 @@ const CareerProgressDetailsSection = ({
 
               <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 {!isInputsDisabled && (
-                  <ButtonV2
-                    onClick={() => handleSubmit()}
-                    variant={"secondary"}
-                    size={"md"}
-                    type={"submit"}
-                    disabled={isInputsDisabled}
-                    icon={
-                      rowEdited > -1 ? (
-                        <Icon
-                          name={IconName.TICK_ICON}
-                          fill="var(--color-primary-text)"
-                        />
-                      ) : (
-                        <Icon
-                          name={IconName.ADD_ICON}
-                          fill="var(--color-primary-text)"
-                        />
-                      )
-                    }
-                    iconPosition="end"
-                  >
-                    {rowEdited > -1
-                      ? translateButtonText(["saveChanges"])
-                      : translateButtonText(["add"])}
-                  </ButtonV2>
+                  <div className="flex gap-3">
+                    <ButtonV2
+                      onClick={() => handleSubmit()}
+                      variant={"secondary"}
+                      size={"md"}
+                      type={"submit"}
+                      disabled={isInputsDisabled}
+                      icon={
+                        rowEdited > -1 ? (
+                          <Icon
+                            name={IconName.TICK_ICON}
+                            fill="var(--color-primary-text)"
+                          />
+                        ) : (
+                          <Icon
+                            name={IconName.ADD_ICON}
+                            fill="var(--color-primary-text)"
+                          />
+                        )
+                      }
+                      iconPosition="end"
+                    >
+                      {rowEdited > -1
+                        ? translateButtonText(["saveChanges"])
+                        : translateButtonText(["add"])}
+                    </ButtonV2>
+                    {(formik.dirty || rowEdited > -1) && (
+                      <ButtonV2
+                        onClick={resetCareerForm}
+                        variant={"tertiary"}
+                        size={"md"}
+                        type={"button"}
+                      >
+                        {translateCommonText(["cancel"])}
+                      </ButtonV2>
+                    )}
+                  </div>
                 )}
               </Grid>
 
