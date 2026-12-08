@@ -26,7 +26,6 @@ interface actionsTypes {
   setTimesheetAnalyticsSelectedDates: (value: string[]) => void;
   setTimesheetAnalyticsMonthWeek: (value: string) => void;
   setTimesheetAnalyticsTeam: (value: number | string) => void;
-  setTimesheetAnalyticsTeamName: (teamName: string) => void;
   setTimesheetAnalyticsPagination: (page: number) => void;
   setIsPreMidnightClockOutAlertOpen: (value: boolean) => void;
   setIsAutoClockOutMidnightModalOpen: (value: boolean) => void;
@@ -76,7 +75,6 @@ export interface AttendanceStore extends actionsTypes {
     size: number;
   };
   timesheetAnalyticsSelectedDates: string[];
-  timesheetAnalyticsSelectedTeamName: string;
   isPreMidnightClockOutAlertOpen: boolean;
   isAutoClockOutMidnightModalOpen: boolean;
   selectedDailyRecord: DailyLogType | undefined;
@@ -96,7 +94,6 @@ export interface AttendanceStore extends actionsTypes {
   employeeTimesheetRequestsFilterValues: {
     status: { label: string; value: string }[];
   };
-  setTimesheetAnalyticsTeamName: (teamName: string) => void;
   timeAvailabilityForPeriod: TimeAvailabilityType;
   currentAddTimeChanges: CurrentAddTimeChangesType;
   directManualTimeEntryEligibleEmployee: DirectEntryEmployeeType | null;

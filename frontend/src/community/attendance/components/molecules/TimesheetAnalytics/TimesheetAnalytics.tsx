@@ -4,7 +4,6 @@ import { LeaveIcon, TimesheetIcon } from "@skapp/skapp-ui";
 import { JSX, useState } from "react";
 
 import { TimesheetAnalyticsTabTypes } from "~community/attendance/enums/timesheetEnums";
-import { useAttendanceStore } from "~community/attendance/store/attendanceStore";
 import { TimeRecordDataResponseType } from "~community/attendance/types/timeSheetTypes";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 
@@ -31,10 +30,6 @@ const TimesheetAnalytics = ({
 }: Props): JSX.Element => {
   const translateText = useTranslator("attendanceModule", "timesheet");
   const theme: Theme = useTheme();
-  const { timesheetAnalyticsSelectedTeamName } = useAttendanceStore(
-    (state) => state
-  );
-
   const [selectedTab, setSelectedTab] = useState(
     TimesheetAnalyticsTabTypes.WEEK
   );
@@ -78,7 +73,7 @@ const TimesheetAnalytics = ({
       <EmployeeTimeRecordsTable
         recordData={recordData}
         isRecordLoading={isRecordLoading}
-        teamName={selectedTeamName || timesheetAnalyticsSelectedTeamName}
+        teamName={selectedTeamName}
       />
     </>
   );

@@ -60,14 +60,12 @@ import {
 
 interface Props {
   recordData: TimeRecordDataResponseType;
-  orgName?: string;
   teamName?: string;
   isRecordLoading?: boolean;
 }
 
 const EmployeeTimeRecordsTable = ({
   recordData,
-  orgName,
   teamName,
   isRecordLoading
 }: Props): JSX.Element => {
@@ -507,10 +505,10 @@ const EmployeeTimeRecordsTable = ({
             if (exportRecordData) {
               downloadManagerTimesheetCsv(
                 exportRecordData,
+                translateText(["allTimesheetCsvFilePrefix"]),
                 timesheetAnalyticsParams?.startDate,
                 timesheetAnalyticsParams?.endDate,
-                teamName,
-                orgName
+                teamName
               );
             }
           }

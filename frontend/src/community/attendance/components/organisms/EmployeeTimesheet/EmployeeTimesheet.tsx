@@ -10,8 +10,12 @@ import TimesheetDailyLog from "~community/attendance/components/molecules/Timesh
 import TimesheetDailyLogFilter from "~community/attendance/components/molecules/TimesheetDailyLogFilter/TimesheetDailyLogFilter";
 import EmployeeTimesheetPopupController from "~community/attendance/components/organisms/EmployeeTimesheetPopupController/EmployeeTimesheetPopupController";
 import useManualEntryRestriction from "~community/attendance/hooks/useManualEntryRestriction";
-import { downloadEmployeeDailyLogCsv } from "~community/attendance/utils/TimesheetCsvUtil";
+import {
+  buildTimesheetCsvFileName,
+  downloadEmployeeDailyLogCsv
+} from "~community/attendance/utils/TimesheetCsvUtil";
 import { useAuth } from "~community/auth/providers/AuthProvider";
+import { useTranslator } from "~community/common/hooks/useTranslator";
 import { dateValidation } from "~community/common/utils/validation";
 import { useDefaultCapacity } from "~community/configurations/api/timeConfigurationApi";
 
@@ -19,6 +23,7 @@ const EmployeeTimesheet = (): JSX.Element => {
   const [startTime, setStartTime] = useState<string>("");
   const [endTime, setEndTime] = useState<string>("");
   const { user } = useAuth();
+  const translateText = useTranslator("attendanceModule", "timesheet");
   const { canDirectlyAddOrEditEntry } = useManualEntryRestriction();
 
   const { data: workSummaryData } = useGetEmployeeWorkSummary(
@@ -67,7 +72,12 @@ const EmployeeTimesheet = (): JSX.Element => {
             dailyLogData || [],
             user?.employee?.firstName || "",
             startTime,
-            endTime
+            endTime,
+            buildTimesheetCsvFileName(
+              translateText(["myTimesheetCsvFilePrefix"]),
+              startTime,
+              endTime
+            )
           );
         }}
         isDailyLogLoading={isDailyLogLoading}

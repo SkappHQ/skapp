@@ -33,8 +33,6 @@ export interface ManagerTimesheetFiltersSliceTypes extends Pick<
   | "setTimesheetAnalyticsMonthWeek"
   | "setTimesheetAnalyticsTeam"
   | "setTimesheetAnalyticsPagination"
-  | "timesheetAnalyticsSelectedTeamName"
-  | "setTimesheetAnalyticsTeamName"
 > {}
 
 export interface EmployeeTimesheetModalSliceType extends Pick<

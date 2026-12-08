@@ -150,11 +150,13 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({ selectedUser }) => {
               targetEmployeeDetails={targetEmployeeDetails}
               dailyLogData={dailyLogs || []}
               downloadEmployeeDailyLogCsv={() => {
+                const employeeFirstName = employeeDetails?.firstName || "";
                 downloadEmployeeDailyLogCsv(
                   dailyLogs || [],
-                  employeeDetails?.firstName || "",
+                  employeeFirstName,
                   getStartAndEndDateOfTheMonth().start,
-                  getStartAndEndDateOfTheMonth().end
+                  getStartAndEndDateOfTheMonth().end,
+                  employeeFirstName
                 );
               }}
               isDailyLogLoading={isDailyLogLoading}
