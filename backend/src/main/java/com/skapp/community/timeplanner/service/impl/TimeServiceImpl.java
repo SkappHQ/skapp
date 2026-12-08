@@ -1481,6 +1481,7 @@ public class TimeServiceImpl implements TimeService {
 		return removedSlots;
 	}
 
+	/** Removes [from, to) from the day: slot 9–12 cut 10–11 → 9–10 and 11–12; slot 9–10 inside the cut → removed. */
 	private List<TimeSlot> cutInterval(List<TimeSlot> daySlots, long from, long to) {
 		List<TimeSlot> removedSlots = new ArrayList<>();
 		List<TimeSlot> tailSlots = new ArrayList<>();
