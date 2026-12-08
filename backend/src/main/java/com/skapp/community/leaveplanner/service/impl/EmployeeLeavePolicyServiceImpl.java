@@ -148,17 +148,15 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 
 		Set<String> employeeEmails = assignmentRows.stream()
 			.map(row -> StringUtils.normalizeEmail(row.getEmployeeEmail()))
-			.filter(email -> !email.isEmpty())
 			.collect(Collectors.toSet());
 		Set<String> policyNames = assignmentRows.stream()
 			.map(row -> StringUtils.normalizeName(row.getPolicyName()))
 			.collect(Collectors.toSet());
 
-		Map<String, Employee> employeesByEmail = employeeEmails.isEmpty() ? Map.of()
-				: employeeDao.findEmployeesByEmailsIgnoreCase(employeeEmails)
-					.stream()
-					.collect(Collectors.toMap(employee -> StringUtils.normalizeEmail(employee.getUser().getEmail()),
-							Function.identity()));
+		Map<String, Employee> employeesByEmail = employeeDao.findEmployeesByEmailsIgnoreCase(employeeEmails)
+			.stream()
+			.collect(Collectors.toMap(employee -> StringUtils.normalizeEmail(employee.getUser().getEmail()),
+					Function.identity()));
 
 		Map<String, List<LeavePolicy>> policiesByName = leavePolicyDao
 			.findByNamesIgnoreCaseAndStatus(policyNames, LeavePolicyStatus.ACTIVE)
@@ -284,19 +282,18 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		if (employeeEmail.isEmpty()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_REQUIRED);
 		}
-		String rowEmail = row.getEmployeeEmail().strip();
 		if (!employeeEmail.matches(Validation.EMAIL_REGEX)) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_INVALID,
-					new String[] { rowEmail });
+					new String[] { row.getEmployeeEmail() });
 		}
 		Employee employee = employeesByEmail.get(employeeEmail);
 		if (employee == null) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND,
-					new String[] { rowEmail });
+					new String[] { row.getEmployeeEmail() });
 		}
 		if (!CommonModuleUtils.isAssignableMember(employee)) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE,
-					new String[] { rowEmail });
+					new String[] { row.getEmployeeEmail() });
 		}
 
 		List<LeavePolicy> policies = policiesByName.getOrDefault(StringUtils.normalizeName(row.getPolicyName()),
@@ -315,7 +312,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 				policy.getLeaveType().getId());
 		if (processedEmployeeLeaveTypes.contains(employeeLeaveTypeKey)) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_DUPLICATE_ROW,
-					new String[] { rowEmail, policy.getLeaveType().getName() });
+					new String[] { row.getEmployeeEmail(), policy.getLeaveType().getName() });
 		}
 
 		EmployeeLeavePolicy currentActiveAssignment = activeAssignments.get(employeeLeaveTypeKey);
@@ -329,7 +326,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		if (StringUtils.isNullOrBlank(row.getEffectiveDate())) {
 			if (employee.getJoinDate() == null) {
 				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_HIRE_DATE_UNAVAILABLE,
-						new String[] { rowEmail });
+						new String[] { row.getEmployeeEmail() });
 			}
 			effectiveDateType = EffectiveDateType.JOIN_DATE;
 			effectiveFrom = employee.getJoinDate();

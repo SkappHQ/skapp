@@ -6,7 +6,6 @@ import lombok.experimental.UtilityClass;
 import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
-import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -45,7 +44,7 @@ public class StringUtils {
 			return "";
 		}
 
-		return value.strip().toLowerCase(Locale.ROOT);
+		return value.toLowerCase();
 	}
 
 	public static String normalizeName(String value) {
