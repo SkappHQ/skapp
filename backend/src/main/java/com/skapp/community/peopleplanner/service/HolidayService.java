@@ -26,4 +26,6 @@ public interface HolidayService {
 
 	List<Holiday> getActiveHolidaysForEmployee(Employee employee);
 
+	List<Holiday> getActiveHolidaysForEmployeeBetween(Employee employee, LocalDate startDate, LocalDate endDate);
+
 }
