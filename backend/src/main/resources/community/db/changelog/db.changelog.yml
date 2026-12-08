@@ -120,3 +120,5 @@ databaseChangeLog:
       file: classpath:community/db/changelog/ddl-script/crm-ddl-script-v1-drop-table-crm-task-type.sql
   - include:
       file: classpath:community/db/changelog/ddl-script/common-ddl-script-v1-alter-table-notification-add-is-suppressed.sql
+  - include:
+      file: classpath:community/db/changelog/ddl-script/common-dml-script-v1-update-notification-set-is-suppressed.sql

@@ -131,7 +131,7 @@ public class NotificationServiceImpl implements NotificationService {
 			boolean isManagerNotification) {
 		NotificationSettingsType settingsType = switch (notificationType) {
 			case LEAVE_REQUEST -> isManagerNotification ? NotificationSettingsType.LEAVE_REQUEST : null;
-			case LEAVE_REQUEST_NUDGE -> NotificationSettingsType.LEAVE_REQUEST_NUDGE;
+			case LEAVE_REQUEST_NUDGE -> isManagerNotification ? NotificationSettingsType.LEAVE_REQUEST_NUDGE : null;
 			default -> null;
 		};
 
