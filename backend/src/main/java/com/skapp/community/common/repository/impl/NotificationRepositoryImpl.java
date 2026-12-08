@@ -188,6 +188,7 @@ public class NotificationRepositoryImpl implements NotificationRepository {
 		return entityManager.createQuery(update).executeUpdate();
 	}
 
+	/** The created-date bound guards against resource id collisions across the leave and time request tables. */
 	private <T extends Auditable<String>> Subquery<Long> ownResourceSubquery(CriteriaQuery<?> criteriaQuery,
 			Class<T> resourceClass, SingularAttribute<? super T, Long> idAttribute,
 			SingularAttribute<? super T, Employee> employeeAttribute, Root<Notification> root,
