@@ -117,7 +117,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			EmployeeLeavePolicyUtil
 				.validateSpecificEffectiveDate(effectiveFrom, employee, policyLeaveService.getCurrentLeaveCycle())
 				.ifPresent(error -> {
-					throw new ModuleException(error.messageKey(), error.messageArgs());
+					throw new ModuleException(error.getMessageKey(), error.getMessageArgs());
 				});
 		}
 
@@ -338,8 +338,8 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			Optional<EffectiveDateValidationErrorDto> effectiveDateError = EmployeeLeavePolicyUtil
 				.validateSpecificEffectiveDate(effectiveFrom, employee, currentLeaveCycle);
 			if (effectiveDateError.isPresent()) {
-				return messageUtil.getMessage(effectiveDateError.get().messageKey(),
-						effectiveDateError.get().messageArgs());
+				return messageUtil.getMessage(effectiveDateError.get().getMessageKey(),
+						effectiveDateError.get().getMessageArgs());
 			}
 			effectiveDateType = EffectiveDateType.SPECIFIC;
 		}

@@ -1,7 +1,19 @@
 package com.skapp.community.leaveplanner.payload;
 
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-public record EffectiveDateValidationErrorDto(LeaveMessageConstant messageKey, String[] messageArgs) {
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class EffectiveDateValidationErrorDto {
+
+	private LeaveMessageConstant messageKey;
+
+	private String[] messageArgs;
 
 }
