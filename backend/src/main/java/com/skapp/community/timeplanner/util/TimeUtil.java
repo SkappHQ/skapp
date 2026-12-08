@@ -1,11 +1,17 @@
 package com.skapp.community.timeplanner.util;
 
+import com.skapp.community.common.util.CommonModuleUtils;
 import com.skapp.community.timeplanner.model.TimeConfig;
+import com.skapp.community.timeplanner.model.TimeRecord;
+import com.skapp.community.timeplanner.model.TimeRequest;
+import com.skapp.community.timeplanner.model.TimeSlot;
+import com.skapp.community.timeplanner.type.SlotType;
 import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -72,6 +78,45 @@ public class TimeUtil {
 
 	public static long calculateExponentialBackoffMillis(int attempt, int maxBackoffSeconds, int jitterBoundMs) {
 		return (long) (Math.min(maxBackoffSeconds, Math.pow(2, attempt)) * 1000 + Math.random() * jitterBoundMs);
+	}
+
+	private static float sumClosedSlotHours(List<TimeSlot> slots, SlotType slotType) {
+		return slots.stream()
+			.filter(slot -> slot.getSlotType() == slotType && slot.getEndTime() != null)
+			.map(slot -> CommonModuleUtils.calculateHoursBetweenEpochMillis(slot.getStartTime(), slot.getEndTime()))
+			.reduce(0f, Float::sum);
+	}
+
+	public static void closeOpenSlots(List<TimeSlot> daySlots, long closingTime) {
+		daySlots.stream().filter(slot -> slot.getEndTime() == null).forEach(slot -> {
+			slot.setEndTime(closingTime);
+			slot.setActiveRightNow(false);
+		});
+	}
+
+	public static void applyDayBounds(TimeRecord timeRecord, List<TimeSlot> daySlots) {
+		daySlots.stream()
+			.map(TimeSlot::getStartTime)
+			.min(Comparator.naturalOrder())
+			.ifPresent(timeRecord::setClockInTime);
+		if (daySlots.stream().noneMatch(slot -> slot.getEndTime() == null)) {
+			daySlots.stream()
+				.map(TimeSlot::getEndTime)
+				.max(Comparator.naturalOrder())
+				.ifPresent(timeRecord::setClockOutTime);
+		}
+	}
+
+	public static void applySlotHoursToRecordAndRequest(TimeRecord timeRecord, TimeRequest timeRequest,
+			List<TimeSlot> daySlots) {
+		applySlotHoursToRequest(timeRequest, daySlots);
+		timeRecord.setWorkedHours(timeRequest.getWorkHours());
+		timeRecord.setBreakHours(timeRequest.getBreakHours());
+	}
+
+	public static void applySlotHoursToRequest(TimeRequest timeRequest, List<TimeSlot> daySlots) {
+		timeRequest.setWorkHours(sumClosedSlotHours(daySlots, SlotType.WORK));
+		timeRequest.setBreakHours(sumClosedSlotHours(daySlots, SlotType.BREAK));
 	}
 
 }

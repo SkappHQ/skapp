@@ -89,57 +89,6 @@ public class TimeSlotRepositoryImpl implements TimeSlotRepository {
 	}
 
 	@Override
-	public List<TimeSlot> getFullyAndPartiallyOverlappingSlots(Long recordId, Long startTime, Long endTime) {
-		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-
-		CriteriaQuery<TimeSlot> criteriaQuery = criteriaBuilder.createQuery(TimeSlot.class);
-		Root<TimeSlot> rootTimeSlot = criteriaQuery.from(TimeSlot.class);
-		List<Predicate> predicates = new ArrayList<>();
-
-		predicates.add(criteriaBuilder.equal(rootTimeSlot.get(TimeSlot_.TIME_RECORD).get(TimeRecord_.TIME_RECORD_ID),
-				recordId));
-		predicates.add(criteriaBuilder.or(
-				criteriaBuilder.and(criteriaBuilder.between(rootTimeSlot.get(TimeSlot_.START_TIME), startTime, endTime),
-						criteriaBuilder.between(rootTimeSlot.get(TimeSlot_.END_TIME), startTime, endTime)),
-				criteriaBuilder.and(criteriaBuilder.lessThan(rootTimeSlot.get(TimeSlot_.START_TIME), startTime),
-						criteriaBuilder.greaterThan(rootTimeSlot.get(TimeSlot_.END_TIME), startTime)),
-				criteriaBuilder.and(criteriaBuilder.lessThan(rootTimeSlot.get(TimeSlot_.START_TIME), endTime),
-						criteriaBuilder.greaterThan(rootTimeSlot.get(TimeSlot_.END_TIME), endTime))));
-		Predicate[] predArray = new Predicate[predicates.size()];
-		predicates.toArray(predArray);
-		criteriaQuery.where(predArray).orderBy(criteriaBuilder.asc(rootTimeSlot.get(TimeSlot_.START_TIME)));
-
-		TypedQuery<TimeSlot> query = entityManager.createQuery(criteriaQuery);
-		return query.getResultList();
-	}
-
-	@Override
-	public List<TimeSlot> getNotFullyOverlappingSlots(Long recordId, Long startTime, Long endTime) {
-		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-
-		CriteriaQuery<TimeSlot> criteriaQuery = criteriaBuilder.createQuery(TimeSlot.class);
-		Root<TimeSlot> rootTimeSlot = criteriaQuery.from(TimeSlot.class);
-		List<Predicate> predicates = new ArrayList<>();
-
-		predicates.add(criteriaBuilder.equal(rootTimeSlot.get(TimeSlot_.TIME_RECORD).get(TimeRecord_.TIME_RECORD_ID),
-				recordId));
-		predicates.add(criteriaBuilder.or(
-				criteriaBuilder.not(criteriaBuilder.and(
-						criteriaBuilder.between(rootTimeSlot.get(TimeSlot_.START_TIME), startTime, endTime),
-						criteriaBuilder.between(rootTimeSlot.get(TimeSlot_.END_TIME), startTime, endTime))),
-				criteriaBuilder.and(criteriaBuilder.lessThan(rootTimeSlot.get(TimeSlot_.START_TIME), startTime),
-						criteriaBuilder.greaterThan(rootTimeSlot.get(TimeSlot_.END_TIME), startTime)),
-				criteriaBuilder.and(criteriaBuilder.lessThan(rootTimeSlot.get(TimeSlot_.START_TIME), endTime),
-						criteriaBuilder.greaterThan(rootTimeSlot.get(TimeSlot_.END_TIME), endTime))));
-		Predicate[] predArray = new Predicate[predicates.size()];
-		predicates.toArray(predArray);
-		criteriaQuery.where(predArray).orderBy(criteriaBuilder.asc(rootTimeSlot.get(TimeSlot_.START_TIME)));
-
-		TypedQuery<TimeSlot> query = entityManager.createQuery(criteriaQuery);
-		return query.getResultList();
-	}
-
-	@Override
 	public Optional<TimeSlot> findByTimeRecordAndIsActiveRightNow(TimeRecord timeRecord, boolean isActive) {
 		CriteriaBuilder cb = entityManager.getCriteriaBuilder();
 		CriteriaQuery<TimeSlot> query = cb.createQuery(TimeSlot.class);
