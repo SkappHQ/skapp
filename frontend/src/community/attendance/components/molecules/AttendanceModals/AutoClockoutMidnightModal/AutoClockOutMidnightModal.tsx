@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { ButtonV2 } from "@skapp/skapp-ui";
-import { JSX, useMemo } from "react";
+import { FC, useMemo } from "react";
 
 import { useUpdateEmployeeStatus } from "~community/attendance/api/AttendanceApi";
 import { useAttendanceStore } from "~community/attendance/store/attendanceStore";
@@ -24,10 +24,10 @@ interface Props {
   organizationZone?: string;
 }
 
-const AutoClockOutMidnightModal = ({
+const AutoClockOutMidnightModal: FC<Props> = ({
   closeModal,
   organizationZone
-}: Props): JSX.Element => {
+}) => {
   const { setSlotType, attendanceParams } = useAttendanceStore(
     (state) => state
   );
