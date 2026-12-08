@@ -327,6 +327,18 @@ public class HolidayServiceImpl implements HolidayService {
 		return holidays;
 	}
 
+	@Override
+	public List<Holiday> getActiveHolidaysForEmployeeBetween(Employee employee, LocalDate startDate,
+			LocalDate endDate) {
+		log.info("getActiveHolidaysForEmployeeBetween: execution started");
+
+		List<Holiday> holidays = holidayDao.findAllActiveHolidaysBetweenForWorkLocation(startDate, endDate,
+				employee.getWorkLocation());
+
+		log.info("getActiveHolidaysForEmployeeBetween: execution ended");
+		return holidays;
+	}
+
 	private Page<Holiday> findHolidaysVisibleToCurrentUser(HolidayFilterDto holidayFilterDto, Pageable pageable) {
 		boolean canViewAllWorkLocations = PeopleUtil.isSuperAdminOrPeopleAdmin(userService.getCurrentUserRoles());
 		if (canViewAllWorkLocations && !Boolean.TRUE.equals(holidayFilterDto.getIsCurrentUserWorkLocationOnly())) {

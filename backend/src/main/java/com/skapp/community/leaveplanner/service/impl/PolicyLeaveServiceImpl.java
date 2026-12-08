@@ -72,7 +72,6 @@ import com.skapp.community.peopleplanner.model.EmployeeManager;
 import com.skapp.community.peopleplanner.model.Holiday;
 import com.skapp.community.peopleplanner.payload.response.HolidayResponseDto;
 import com.skapp.community.peopleplanner.repository.EmployeeManagerDao;
-import com.skapp.community.peopleplanner.repository.HolidayDao;
 import com.skapp.community.peopleplanner.service.HolidayService;
 import com.skapp.community.peopleplanner.util.PeopleUtil;
 import com.skapp.community.peopleplanner.type.HolidayDuration;
@@ -126,8 +125,6 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 	private final EmployeeLeavePolicyDao employeeLeavePolicyDao;
 
 	private final EmployeeManagerDao employeeManagerDao;
-
-	private final HolidayDao holidayDao;
 
 	private final HolidayService holidayService;
 
@@ -493,15 +490,15 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		PolicyEmployeesOnLeaveResponseDto responseDto = new PolicyEmployeesOnLeaveResponseDto();
 		responseDto.setDate(today);
 
+		User currentUser = userService.getCurrentUser();
 		List<HolidayResponseDto> holidays = leaveMapper.holidaysToHolidayResponseDtoList(
-				holidayDao.findAllActiveHolidaysBetweenForWorkLocation(today, today, null));
+				holidayService.getActiveHolidaysForEmployeeBetween(currentUser.getEmployee(), today, today));
 		if (!holidays.isEmpty() || !resolveWorkingDays().contains(today.getDayOfWeek())) {
 			responseDto.setIsNonWorkingDay(true);
 			responseDto.setHolidays(holidays);
 			return new ResponseEntityDto(false, responseDto);
 		}
 
-		User currentUser = userService.getCurrentUser();
 		Long supervisorEmployeeId = LeaveModuleUtil.isUserSuperAdminOrLeaveAdmin(currentUser) ? null
 				: currentUser.getEmployee().getEmployeeId();
 		List<Long> teamIds = resolveTeamIds(filterDto.getTeamIds());
@@ -539,8 +536,8 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 			.map(leaveMapper::policyLeaveRequestToPolicyResourceAvailabilityLeaveRequestResponseDto)
 			.toList();
 		long employeeCount = policyLeaveRequestDao.countEmployeesInScope(teamIds, viewerEmployeeId, true);
-		Map<LocalDate, List<Holiday>> holidaysByDate = holidayDao
-			.findAllByIsActiveTrueAndDateBetween(startDate, endDate)
+		Map<LocalDate, List<Holiday>> holidaysByDate = holidayService
+			.getActiveHolidaysForEmployeeBetween(currentUser.getEmployee(), startDate, endDate)
 			.stream()
 			.collect(Collectors.groupingBy(Holiday::getDate));
 		Set<DayOfWeek> workingDays = resolveWorkingDays();
