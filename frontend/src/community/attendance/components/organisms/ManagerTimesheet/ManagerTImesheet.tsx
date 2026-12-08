@@ -67,7 +67,7 @@ const ManagerTimesheet = ({
         isManager={true}
         isRecordLoading={isRecordLoading}
         isTeamSelectionAvailable={isTeamSelectionAvailable}
-        selectedTeamName={filteredTeamName ?? selectedTeamName}
+        selectedTeamName={filteredTeamName || selectedTeamName}
       />
       {showRequestTable && (
         <ManagerTimesheetRequestTable

@@ -36,13 +36,14 @@ export const getTeamNameById = (
   teamId: number | string,
   allTeams?: TeamType[],
   managerTeams?: ManagerTeamType[]
-): string | undefined => {
+): string => {
   const teamIdValue = teamId.toString();
   return (
     allTeams?.find((team) => team.teamId.toString() === teamIdValue)
       ?.teamName ??
     managerTeams?.find((team) => team.teamId.toString() === teamIdValue)
-      ?.teamName
+      ?.teamName ??
+    ""
   );
 };
 
