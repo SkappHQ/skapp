@@ -1,4 +1,4 @@
-import { Grid2 as Grid } from "@mui/material";
+import { Box, Grid2 as Grid } from "@mui/material";
 import { ButtonV2, Checkbox } from "@skapp/skapp-ui";
 import { FormikErrors, FormikHelpers, useFormik } from "formik";
 import { DateTime } from "luxon";
@@ -57,6 +57,10 @@ const CareerProgressDetailsSection = ({
     "addResource",
     "careerProgression"
   );
+  const translateCancelText = useTranslator(
+    "peopleModule",
+    "discardChangesModal"
+  );
 
   const {
     setIsJobFamilyModalOpen,
@@ -67,7 +71,6 @@ const CareerProgressDetailsSection = ({
 
   const initialValues: L3CareerProgressionDetailsType = {
     employmentType: "" as EmploymentTypes,
-    jobTitleId: 0,
     startDate: "",
     endDate: "",
     isCurrentEmployment: false
@@ -150,7 +153,6 @@ const CareerProgressDetailsSection = ({
         ...positions[rowEdited],
         ...values
       };
-      setRowEdited(-1);
     } else {
       positions?.push(values);
     }
@@ -164,9 +166,7 @@ const CareerProgressDetailsSection = ({
       ...employee.employment,
       careerProgression: positions
     });
-    resetForm();
-    setSelectedEndDate(undefined);
-    setSelectedStartDate(undefined);
+    resetCareerForm();
   };
 
   const formik = useFormik({
@@ -206,6 +206,13 @@ const CareerProgressDetailsSection = ({
     isProfileView
   });
 
+  const resetCareerForm = () => {
+    setRowEdited(-1);
+    resetForm();
+    setSelectedEndDate(undefined);
+    setSelectedStartDate(undefined);
+  };
+
   useImperativeHandle(ref, () => ({
     validateForm: async () => {
       if (!formik.dirty) {
@@ -228,12 +235,7 @@ const CareerProgressDetailsSection = ({
         await formik.submitForm();
       }
     },
-    resetForm: () => {
-      setRowEdited(-1);
-      resetForm();
-      setSelectedEndDate(undefined);
-      setSelectedStartDate(undefined);
-    }
+    resetForm: resetCareerForm
   }));
 
   return (
@@ -310,7 +312,7 @@ const CareerProgressDetailsSection = ({
                     placeholder={translateText(["selectJobFamily"])}
                     onChange={(e) => {
                       handleChange(e);
-                      setFieldValue("jobTitle", "");
+                      setFieldValue("jobTitleId", "");
                     }}
                     onInput={handleInput}
                     error={errors.jobFamilyId ?? ""}
@@ -336,7 +338,7 @@ const CareerProgressDetailsSection = ({
                   label={translateText(["jobTitle"])}
                   inputName="jobTitleId"
                   placeholder={translateText(["selectJobTitle"])}
-                  value={values.jobTitleId}
+                  value={values.jobTitleId ?? ""}
                   onChange={handleChange}
                   onInput={handleInput}
                   error={errors.jobTitleId ?? ""}
@@ -415,31 +417,43 @@ const CareerProgressDetailsSection = ({
 
               <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 {!isInputsDisabled && (
-                  <ButtonV2
-                    onClick={() => handleSubmit()}
-                    variant={"secondary"}
-                    size={"md"}
-                    type={"submit"}
-                    disabled={isInputsDisabled}
-                    icon={
-                      rowEdited > -1 ? (
-                        <Icon
-                          name={IconName.TICK_ICON}
-                          fill="var(--color-primary-text)"
-                        />
-                      ) : (
-                        <Icon
-                          name={IconName.ADD_ICON}
-                          fill="var(--color-primary-text)"
-                        />
-                      )
-                    }
-                    iconPosition="end"
-                  >
-                    {rowEdited > -1
-                      ? translateButtonText(["saveChanges"])
-                      : translateButtonText(["add"])}
-                  </ButtonV2>
+                  <Box sx={{ display: "flex", gap: "0.75rem" }}>
+                    <ButtonV2
+                      onClick={() => handleSubmit()}
+                      variant={"secondary"}
+                      size={"md"}
+                      type={"submit"}
+                      disabled={isInputsDisabled}
+                      icon={
+                        rowEdited > -1 ? (
+                          <Icon
+                            name={IconName.TICK_ICON}
+                            fill="var(--color-primary-text)"
+                          />
+                        ) : (
+                          <Icon
+                            name={IconName.ADD_ICON}
+                            fill="var(--color-primary-text)"
+                          />
+                        )
+                      }
+                      iconPosition="end"
+                    >
+                      {rowEdited > -1
+                        ? translateButtonText(["saveChanges"])
+                        : translateButtonText(["add"])}
+                    </ButtonV2>
+                    {(formik.dirty || rowEdited > -1) && (
+                      <ButtonV2
+                        onClick={resetCareerForm}
+                        variant={"tertiary"}
+                        size={"md"}
+                        type={"button"}
+                      >
+                        {translateCancelText(["cancel"])}
+                      </ButtonV2>
+                    )}
+                  </Box>
                 )}
               </Grid>
 
