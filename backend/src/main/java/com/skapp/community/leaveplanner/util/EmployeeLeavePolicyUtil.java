@@ -63,16 +63,22 @@ public class EmployeeLeavePolicyUtil {
 	public static Optional<EffectiveDateValidationErrorDto> validateSpecificEffectiveDate(LocalDate effectiveFrom,
 			Employee employee, PolicyLeaveDateWindowDto currentLeaveCycle) {
 		if (employee.getJoinDate() != null && effectiveFrom.isBefore(employee.getJoinDate())) {
-			return Optional.of(new EffectiveDateValidationErrorDto(
-					LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
-					new String[] { DateTimeUtils.formatDayMonthYearDate(employee.getJoinDate()) }));
+			EffectiveDateValidationErrorDto beforeJoinDateError = new EffectiveDateValidationErrorDto();
+			beforeJoinDateError
+				.setMessageKey(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE);
+			beforeJoinDateError
+				.setMessageArgs(new String[] { DateTimeUtils.formatDayMonthYearDate(employee.getJoinDate()) });
+			return Optional.of(beforeJoinDateError);
 		}
 		if (effectiveFrom.isBefore(currentLeaveCycle.getStartDate())
 				|| effectiveFrom.isAfter(currentLeaveCycle.getEndDate())) {
-			return Optional.of(new EffectiveDateValidationErrorDto(
-					LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE,
-					new String[] { DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getStartDate()),
-							DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getEndDate()) }));
+			EffectiveDateValidationErrorDto outsideLeaveCycleError = new EffectiveDateValidationErrorDto();
+			outsideLeaveCycleError
+				.setMessageKey(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE);
+			outsideLeaveCycleError
+				.setMessageArgs(new String[] { DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getStartDate()),
+						DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getEndDate()) });
+			return Optional.of(outsideLeaveCycleError);
 		}
 		return Optional.empty();
 	}
