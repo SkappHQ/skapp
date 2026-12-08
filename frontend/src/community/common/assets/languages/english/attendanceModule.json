@@ -124,13 +124,16 @@
       "title": "Time Entry Requests",
       "pageHead": "Time Entry Requests | Skapp"
     },
+    "cancelledStatusTooltip": "This time entry request was cancelled",
     "approveButton": {
       "label": "Approve {{recordName}} time entry request",
-      "description": ""
+      "description": "",
+      "tooltip": "Approve this time entry request"
     },
     "declineButton": {
       "label": "Decline {{recordName}} time entry request",
-      "description": ""
+      "description": "",
+      "tooltip": "Decline this time entry request"
     },
     "kebabMenu": {
       "label": "View more actions for {{recordName}} time entry request",
@@ -163,6 +166,8 @@
     "clockInLabel": "Clock in",
     "clockOutLabel": "Clock out",
     "workedHoursLabel": "Worked hours",
+    "workedHoursTooltip": "Automatically calculated from From Time and To Time",
+    "saveDisabledTooltip": "Make a change to enable Save",
     "breakLabel": "Break",
     "submitRequestBtnTxt": "Save and Submit for Approval",
     "directEntrySaveBtnTxt": "Save",

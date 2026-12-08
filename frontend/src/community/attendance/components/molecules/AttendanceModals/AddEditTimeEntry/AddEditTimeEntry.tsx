@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { ButtonV2 } from "@skapp/skapp-ui";
+import { ButtonV2, Tooltip } from "@skapp/skapp-ui";
 import { rejects } from "assert";
 import { useFormik } from "formik";
 import { DateTime } from "luxon";
@@ -418,6 +418,18 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
     employeeTimesheetModalType ===
       EmployeeTimesheetModalTypes.ADD_TIME_ENTRY_BY_TABLE;
 
+  const isSaveDisabled = isSubmitDisabled(
+    values,
+    isGetTimeAvailabilityLoading && getAvailabilityFetchStatus !== "idle"
+  );
+
+  const isSaveDisabledForNoChange =
+    isSaveDisabled &&
+    (employeeTimesheetModalType ===
+      EmployeeTimesheetModalTypes.EDIT_AVAILABLE_TIME_ENTRY ||
+      employeeTimesheetModalType ===
+        EmployeeTimesheetModalTypes.EDIT_LEAVE_TIME_ENTRY);
+
   return (
     <Form onSubmit={handleSubmit}>
       {directManualTimeEntryEligibleEmployee && !isSelfDirectTimeEntry && (
@@ -553,6 +565,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
         placeHolder="0h 00m"
         componentStyle={classes.inputField}
         labelStyles={classes.disabledInputFieldLabel}
+        tooltip={translateText(["workedHoursTooltip"])}
         isDisabled
       />
       {(employeeTimesheetModalType ===
@@ -579,21 +592,22 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
         >
           {translateText(["cancelBtnTxt"])}
         </ButtonV2>
-        <ButtonV2
-          variant={"primary"}
-          type={"submit"}
-          disabled={isSubmitDisabled(
-            values,
-            isGetTimeAvailabilityLoading &&
-              getAvailabilityFetchStatus !== "idle"
-          )}
-          icon={<Icon name={IconName.CHECK_ICON} />}
-          iconPosition="end"
+        <Tooltip
+          content={translateText(["saveDisabledTooltip"])}
+          disabled={!isSaveDisabledForNoChange}
         >
-          {directManualTimeEntryEligibleEmployee
-            ? translateText(["directEntrySaveBtnTxt"])
-            : translateText(["submitRequestBtnTxt"])}
-        </ButtonV2>
+          <ButtonV2
+            variant={"primary"}
+            type={"submit"}
+            disabled={isSaveDisabled}
+            icon={<Icon name={IconName.CHECK_ICON} />}
+            iconPosition="end"
+          >
+            {directManualTimeEntryEligibleEmployee
+              ? translateText(["directEntrySaveBtnTxt"])
+              : translateText(["submitRequestBtnTxt"])}
+          </ButtonV2>
+        </Tooltip>
       </div>
     </Form>
   );
