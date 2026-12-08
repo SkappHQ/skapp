@@ -41,10 +41,7 @@ import {
   peopleConfigQueryKeys,
   peopleQueryKeys
 } from "~community/people/api/utils/QueryKeys";
-import {
-  EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT,
-  EMPLOYEE_SEARCH_STALE_TIME_MS
-} from "~community/people/constants/configs";
+import { EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT } from "~community/people/constants/configs";
 import { PEOPLE_DIRECTORY_PAGE_SIZE } from "~community/people/constants/stringConstants";
 import { SkillTypes } from "~community/people/enums/PeopleEnums";
 import { usePeopleStore } from "~community/people/store/store";
@@ -320,7 +317,6 @@ export const useGetSearchedEmployees = (
     queryKey,
     queryFn,
     refetchOnWindowFocus: false,
-    staleTime: allowEmptySearchTerm ? EMPLOYEE_SEARCH_STALE_TIME_MS : 0,
     enabled:
       (allowEmptySearchTerm || debouncedSearchTerm.length > 0) &&
       debouncedSearchTerm === searchTerm

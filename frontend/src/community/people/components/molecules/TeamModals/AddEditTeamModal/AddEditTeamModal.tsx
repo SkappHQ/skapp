@@ -249,7 +249,7 @@ const AddEditTeamModal = ({
     useGetSearchedEmployees(
       searchTerm,
       SystemPermissionTypes.EMPLOYEES,
-      undefined,
+      null,
       isMemberDropdownOpen
     );
 
