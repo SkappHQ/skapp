@@ -49,9 +49,9 @@ export interface DateRangeMillis {
   endTime: number | null;
 }
 
-export interface YearBoundaries<T> {
-  startDateOfYear: T;
-  endDateOfYear: T;
+export interface YearBoundaries {
+  startDateOfYear: string;
+  endDateOfYear: string;
 }
 
 export interface ErrorResponse {

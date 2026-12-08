@@ -322,30 +322,16 @@ export const parseTimestampToDate = (timestamp: string): Date => {
   return new Date(timestamp);
 };
 
-export function getStartAndEndOfYear(
+export const getStartAndEndOfYear = (
   format: string,
   zone?: string
-): YearBoundaries<string>;
-export function getStartAndEndOfYear(): YearBoundaries<DateTime>;
-export function getStartAndEndOfYear(
-  format?: string,
-  zone?: string
-): YearBoundaries<string | DateTime> {
+): YearBoundaries => {
   const now = nowInZone(zone);
-  const startOfYear = now.startOf("year");
-  const endOfYear = now.endOf("year");
-  if (format) {
-    return {
-      startDateOfYear: startOfYear.toFormat(format),
-      endDateOfYear: endOfYear.toFormat(format)
-    };
-  } else {
-    return {
-      startDateOfYear: startOfYear,
-      endDateOfYear: endOfYear
-    };
-  }
-}
+  return {
+    startDateOfYear: now.startOf("year").toFormat(format),
+    endDateOfYear: now.endOf("year").toFormat(format)
+  };
+};
 
 export const getFirstDateOfYear = (year: number) => {
   return DateTime.fromObject({ year, month: 1, day: 1 }).startOf("day");
