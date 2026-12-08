@@ -101,7 +101,6 @@ import com.skapp.community.timeplanner.service.AttendanceNotificationService;
 import com.skapp.community.timeplanner.service.TimeEmailService;
 import com.skapp.community.timeplanner.service.TimeService;
 import com.skapp.community.timeplanner.type.AttendanceConfigType;
-import com.skapp.community.timeplanner.type.RecordType;
 import com.skapp.community.timeplanner.type.SlotType;
 import com.skapp.community.timeplanner.type.TimeBlocks;
 import com.skapp.community.timeplanner.type.TimeConfigFieldName;
@@ -890,52 +889,7 @@ public class TimeServiceImpl implements TimeService {
 		}
 		else if (timeRequestManagerPatchDto.getStatus().equals(RequestStatus.APPROVED)) {
 			log.info("handleEditTimeRecordRequests: approved, processing edit");
-			List<TimeSlot> timeSlots = timeSlotDao.findTimeSlotByTimeRecord(timeRequest.getTimeRecord())
-				.stream()
-				.sorted((o1, o2) -> (int) (o1.getStartTime() - o2.getStartTime()))
-				.toList();
-			TimeRecord timeRecord = timeRequest.getTimeRecord();
-			List<TimeSlot> timeSlotsToBeDeleted = new ArrayList<>();
-
-			if (timeRequest.getRequestedStartTime() <= timeRequest.getInitialClockIn()) {
-				handleExpandClockInClockOut(timeRequest, timeRecord, timeSlots, RecordType.CLOCK_IN);
-			}
-			else {
-				handleShrinkClockInClockOut(timeRequest, timeRecord, RecordType.CLOCK_IN, timeSlots,
-						timeSlotsToBeDeleted);
-			}
-
-			if (timeRequest.getInitialClockOut() == null
-					|| timeRequest.getRequestedEndTime() >= timeRequest.getInitialClockOut()) {
-				handleExpandClockInClockOut(timeRequest, timeRecord, timeSlots, RecordType.CLOCK_OUT);
-			}
-			else {
-				handleShrinkClockInClockOut(timeRequest, timeRecord, RecordType.CLOCK_OUT, timeSlots,
-						timeSlotsToBeDeleted);
-			}
-
-			float recalculatedWorkHours = 0f;
-			float recalculatedBreakHours = 0f;
-			for (TimeSlot slot : timeSlots) {
-				if (timeSlotsToBeDeleted.contains(slot) || slot.getEndTime() == null)
-					continue;
-				float hours = (slot.getEndTime() - slot.getStartTime()) / DateTimeUtils.MILLISECONDS_IN_AN_HOUR;
-				if (slot.getSlotType() == SlotType.WORK)
-					recalculatedWorkHours += hours;
-				else if (slot.getSlotType() == SlotType.BREAK)
-					recalculatedBreakHours += hours;
-			}
-			timeRecord.setWorkedHours(recalculatedWorkHours);
-			timeRecord.setBreakHours(recalculatedBreakHours);
-
-			timeRequest.setWorkHours(recalculatedWorkHours);
-			timeRequest.setBreakHours(recalculatedBreakHours);
-
-			timeSlotDao.saveAll(timeSlots);
-			if (!timeSlotsToBeDeleted.isEmpty()) {
-				timeSlotDao.deleteAll(timeSlotsToBeDeleted);
-			}
-			timeRecordDao.save(timeRecord);
+			applyApprovedEditRequest(timeRequest);
 			timeRequest.setStatus(RequestStatus.APPROVED);
 			timeRequestResponse = timeRequestDao.save(timeRequest);
 		}
@@ -953,27 +907,7 @@ public class TimeServiceImpl implements TimeService {
 			timeRequestResponse = deleteTimeRequest(timeRequest);
 		}
 		else if (timeRequestManagerPatchDto.getStatus().equals(RequestStatus.APPROVED)) {
-			TimeRecord timeRecord = Optional.ofNullable(timeRequest.getTimeRecord())
-				.or(() -> timeRecordDao.findByEmployeeAndDate(timeRequest.getEmployee(),
-						organizationDateOf(timeRequest)))
-				.orElse(null);
-			if (timeRecord != null && timeRequest.getTimeRecord() == null) {
-				timeRequest.setTimeRecord(timeRecord);
-				setRequestHours(timeRequest, timeRecord);
-			}
-			List<TimeSlot> overlappingSlots = new ArrayList<>();
-			if (timeRecord == null)
-				timeRecord = buildTimeRecord(timeRequest, timeRequest.getEmployee());
-			else {
-				overlappingSlots = timeSlotDao.getFullyAndPartiallyOverlappingSlots(timeRecord.getTimeRecordId(),
-						timeRequest.getRequestedStartTime(), timeRequest.getRequestedEndTime());
-			}
-
-			if (!overlappingSlots.isEmpty())
-				handleOverlappingSlots(overlappingSlots, timeRequest, timeRecord);
-			else
-				handleIndependentTimeSlots(timeRequest, timeRecord);
-
+			applyApprovedManualEntryRequest(timeRequest);
 			timeRequest.setStatus(RequestStatus.APPROVED);
 			timeRequestResponse = timeRequestDao.save(timeRequest);
 		}
@@ -1448,28 +1382,21 @@ public class TimeServiceImpl implements TimeService {
 		return timeRequestDao.save(timeRequest);
 	}
 
-	private void handleExpandClockInClockOut(TimeRequest timeRequest, TimeRecord timeRecord, List<TimeSlot> timeSlots,
-			RecordType recordType) {
-		// when a new clock in time is less than the current clockin value or the new
-		// clockout value is greater than the current clockout value, the initial time
-		// request period expands to the new time request period
-		if (recordType.equals(RecordType.CLOCK_IN)) {
-			if (timeRequest.getRequestedStartTime() < timeRequest.getInitialClockIn()) {
-				timeSlots.getFirst().setStartTime(timeRequest.getRequestedStartTime());
-				timeRecord.setClockInTime(timeRequest.getRequestedStartTime());
-			}
+	private void applyApprovedEditRequest(TimeRequest timeRequest) {
+		TimeRecord timeRecord = timeRequest.getTimeRecord();
+		List<TimeSlot> daySlots = new ArrayList<>(timeSlotDao.findTimeSlotByTimeRecord(timeRecord));
+		closeOpenSlots(daySlots, timeRequest.getRequestedEndTime());
+		if (timeRequest.getInitialClockOut() == null) {
+			timeRecord.setCompleted(true);
 		}
-		else {
-			if (timeRequest.getInitialClockOut() == null
-					|| timeRequest.getRequestedEndTime() > timeRequest.getInitialClockOut()) {
-				timeSlots.getLast().setEndTime(timeRequest.getRequestedEndTime());
-				timeRecord.setClockOutTime(timeRequest.getRequestedEndTime());
-				if (timeRequest.getInitialClockOut() == null) {
-					timeSlots.getLast().setActiveRightNow(false);
-					timeRecord.setCompleted(true);
-				}
-			}
-		}
+
+		List<TimeSlot> removedSlots = new ArrayList<>(
+				cutInterval(daySlots, Long.MIN_VALUE, timeRequest.getRequestedStartTime()));
+		removedSlots.addAll(cutInterval(daySlots, timeRequest.getRequestedEndTime(), Long.MAX_VALUE));
+		fillUncoveredRequestedBounds(daySlots, timeRecord, timeRequest.getRequestedStartTime(),
+				timeRequest.getRequestedEndTime());
+
+		saveMergedDay(timeRecord, timeRequest, daySlots, removedSlots);
 	}
 
 	private LocalDate organizationDateOf(TimeRequest timeRequest) {
@@ -1482,123 +1409,123 @@ public class TimeServiceImpl implements TimeService {
 				clockInDate);
 	}
 
-	private void handleShrinkClockInClockOut(TimeRequest timeRequest, TimeRecord timeRecord, RecordType recordType,
-			List<TimeSlot> timeSlots, List<TimeSlot> timeSlotsToBeDeleted) {
-		// when a new clock in time is greater than the current clockin value or the new
-		// clockout value is less than the current clockout value, the initial time
-		// request period shrink to the new time request period
-		if (recordType.equals(RecordType.CLOCK_IN)) {
-			handleShrinkClockIn(timeSlots, timeSlotsToBeDeleted, timeRequest);
-			timeRecord.setClockInTime(timeRequest.getRequestedStartTime());
-		}
-		else {
-			handleShrinkClockOut(timeSlots, timeSlotsToBeDeleted, timeRequest);
-			timeRecord.setClockOutTime(timeRequest.getRequestedEndTime());
-		}
-	}
-
-	private void handleShrinkClockIn(List<TimeSlot> timeSlots, List<TimeSlot> timeSlotsToBeDeleted,
-			TimeRequest timeRequest) {
-		// if the new clockin time is less than the current clockin time, the logic
-		// needed to be handled to reduce the time from existing time slots
-		for (TimeSlot slot : timeSlots) {
-			if (slot.getEndTime() == null) {
-				continue;
-			}
-			if (slot.getStartTime() < timeRequest.getRequestedStartTime()
-					&& slot.getEndTime() < timeRequest.getRequestedStartTime()) {
-				timeSlotsToBeDeleted.add(slot);
-			}
-			else if (slot.getStartTime() < timeRequest.getRequestedStartTime()
-					&& slot.getEndTime() > timeRequest.getRequestedStartTime()) {
-				slot.setStartTime(timeRequest.getRequestedStartTime());
-			}
-		}
-	}
-
-	private void handleOverlappingSlots(List<TimeSlot> overlappingSlots, TimeRequest timeRequest,
-			TimeRecord timeRecord) {
-		log.info("handleOverlappingSlots: executing overlapping slots method");
-		if (timeRequest.getRequestedStartTime() < timeRecord.getClockInTime())
-			timeRecord.setClockInTime(timeRequest.getRequestedStartTime());
-		if (timeRecord.getClockOutTime() == null || timeRequest.getRequestedEndTime() > timeRecord.getClockOutTime())
-			timeRecord.setClockOutTime(timeRequest.getRequestedEndTime());
-
-		List<TimeSlot> updatedTimeSlots = new ArrayList<>();
-		List<Long> timeSlotsToBeDeleted = new ArrayList<>();
-
-		for (TimeSlot timeSlot : overlappingSlots) {
-			if (timeSlot.getEndTime() == null) {
-				timeSlot.setEndTime(timeRequest.getRequestedEndTime());
-			}
-			if (timeSlot.getStartTime() >= timeRequest.getRequestedStartTime()
-					&& timeSlot.getEndTime() <= timeRequest.getRequestedEndTime()) {
-				timeSlotsToBeDeleted.add(timeSlot.getTimeSlotId());
-			}
-			else if (timeRequest.getRequestedStartTime() > timeSlot.getStartTime()
-					&& timeRequest.getRequestedStartTime() < timeSlot.getEndTime()) {
-				timeSlot.setEndTime(timeRequest.getRequestedStartTime());
-				updatedTimeSlots.add(timeSlot);
-			}
-			else if (timeRequest.getRequestedEndTime() > timeSlot.getStartTime()
-					&& timeRequest.getRequestedEndTime() < timeSlot.getEndTime()) {
-				timeSlot.setStartTime(timeRequest.getRequestedEndTime());
-				updatedTimeSlots.add(timeSlot);
-			}
-		}
+	private void applyApprovedManualEntryRequest(TimeRequest timeRequest) {
+		TimeRecord timeRecord = Optional.ofNullable(timeRequest.getTimeRecord())
+			.or(() -> timeRecordDao.findByEmployeeAndDate(timeRequest.getEmployee(), organizationDateOf(timeRequest)))
+			.orElseGet(() -> buildTimeRecord(timeRequest, timeRequest.getEmployee()));
+		List<TimeSlot> daySlots = timeRecord.getTimeRecordId() == null ? new ArrayList<>()
+				: new ArrayList<>(timeSlotDao.findTimeSlotByTimeRecord(timeRecord));
 
 		TimeSlot manualTimeSlot = timeMapper.newTimeSlotToTimeSlot(timeRequest.getRequestedStartTime(), SlotType.WORK,
 				false, timeRecord, true);
 		manualTimeSlot.setEndTime(timeRequest.getRequestedEndTime());
+		List<TimeSlot> removedSlots = mergeIncomingSlot(daySlots, manualTimeSlot);
 
-		timeRecord.setWorkedHours(timeRequest.getWorkHours());
-		timeRecord.setBreakHours(timeRequest.getBreakHours());
-
-		timeRecord = timeRecordDao.save(timeRecord);
-		if (timeRequest.getTimeRecord() == null) {
-			timeRequest.setTimeRecord(timeRecord);
-			timeRequestDao.save(timeRequest);
-		}
-		timeSlotDao.deleteAllById(timeSlotsToBeDeleted);
-		timeSlotDao.saveAll(updatedTimeSlots);
-		timeSlotDao.save(manualTimeSlot);
+		saveMergedDay(timeRecord, timeRequest, daySlots, removedSlots);
+		timeRequest.setTimeRecord(timeRecord);
 	}
 
-	private void handleShrinkClockOut(List<TimeSlot> timeSlots, List<TimeSlot> timeSlotsToBeDeleted,
-			TimeRequest timeRequest) {
-		// if the new clockout time is greater than the current clockout time, the logic
-		// needed to be handled to reduce the time from existing time slots
-		for (TimeSlot slot : timeSlots) {
-			if (slot.getEndTime() == null) {
-				slot.setEndTime(timeRequest.getRequestedEndTime());
-				continue;
-			}
-			if (slot.getEndTime() > timeRequest.getRequestedEndTime()
-					&& slot.getStartTime() > timeRequest.getRequestedEndTime()) {
-				timeSlotsToBeDeleted.add(slot);
-			}
-			else if (slot.getStartTime() < timeRequest.getRequestedEndTime()
-					&& slot.getEndTime() > timeRequest.getRequestedEndTime()) {
-				slot.setEndTime(timeRequest.getRequestedEndTime());
-			}
-		}
-	}
-
-	private void handleIndependentTimeSlots(TimeRequest timeRequest, TimeRecord timeRecord) {
-		log.info("handleIndependentTimeSlots: executing independent time slots method");
-		TimeSlot manualTimeSlot = timeMapper.newTimeSlotToTimeSlot(timeRequest.getRequestedStartTime(), SlotType.WORK,
-				false, timeRecord, true);
-		manualTimeSlot.setEndTime(timeRequest.getRequestedEndTime());
-
-		timeRecord.setWorkedHours(timeRequest.getWorkHours());
-		if (timeRecord.getClockInTime() == null || timeRequest.getRequestedStartTime() < timeRecord.getClockInTime())
-			timeRecord.setClockInTime(timeRequest.getRequestedStartTime());
-		if (timeRecord.getClockOutTime() != null && timeRequest.getRequestedEndTime() > timeRecord.getClockOutTime())
-			timeRecord.setClockOutTime(timeRequest.getRequestedEndTime());
-
+	private void saveMergedDay(TimeRecord timeRecord, TimeRequest timeRequest, List<TimeSlot> daySlots,
+			List<TimeSlot> removedSlots) {
+		applyDayBounds(timeRecord, daySlots);
+		applySlotHours(timeRecord, timeRequest, daySlots);
 		timeRecordDao.save(timeRecord);
-		timeSlotDao.save(manualTimeSlot);
-		log.info("handleIndependentTimeSlots: execution completed");
+		timeSlotDao.deleteAll(removedSlots);
+		timeSlotDao.saveAll(daySlots);
+	}
+
+	private void closeOpenSlots(List<TimeSlot> daySlots, long closingTime) {
+		daySlots.stream().filter(slot -> slot.getEndTime() == null).forEach(slot -> {
+			slot.setEndTime(closingTime);
+			slot.setActiveRightNow(false);
+		});
+	}
+
+	private void fillUncoveredRequestedBounds(List<TimeSlot> daySlots, TimeRecord timeRecord, long requestedStart,
+			long requestedEnd) {
+		long firstSlotStart = daySlots.stream()
+			.map(TimeSlot::getStartTime)
+			.min(Comparator.naturalOrder())
+			.orElse(requestedEnd);
+		long lastSlotEnd = daySlots.stream()
+			.map(TimeSlot::getEndTime)
+			.max(Comparator.naturalOrder())
+			.orElse(requestedEnd);
+		if (requestedStart < firstSlotStart) {
+			daySlots.add(buildClosedSlot(timeRecord, requestedStart, firstSlotStart));
+		}
+		if (lastSlotEnd < requestedEnd) {
+			daySlots.add(buildClosedSlot(timeRecord, lastSlotEnd, requestedEnd));
+		}
+	}
+
+	private TimeSlot buildClosedSlot(TimeRecord timeRecord, long startTime, long endTime) {
+		TimeSlot timeSlot = timeMapper.newTimeSlotToTimeSlot(startTime, SlotType.WORK, false, timeRecord, false);
+		timeSlot.setEndTime(endTime);
+		return timeSlot;
+	}
+
+	private List<TimeSlot> mergeIncomingSlot(List<TimeSlot> daySlots, TimeSlot incomingSlot) {
+		List<TimeSlot> removedSlots = cutInterval(daySlots, incomingSlot.getStartTime(), incomingSlot.getEndTime());
+		daySlots.add(incomingSlot);
+		return removedSlots;
+	}
+
+	private List<TimeSlot> cutInterval(List<TimeSlot> daySlots, long from, long to) {
+		List<TimeSlot> removedSlots = new ArrayList<>();
+		List<TimeSlot> tailSlots = new ArrayList<>();
+		for (TimeSlot slot : daySlots) {
+			if (slot.getEndTime() == null) {
+				continue;
+			}
+			if (slot.getStartTime() >= from && slot.getEndTime() <= to) {
+				removedSlots.add(slot);
+			}
+			else if (slot.getStartTime() < to && slot.getEndTime() > from) {
+				trimSlotToInterval(slot, from, to).ifPresent(tailSlots::add);
+			}
+		}
+		daySlots.removeAll(removedSlots);
+		daySlots.addAll(tailSlots);
+		return removedSlots;
+	}
+
+	private Optional<TimeSlot> trimSlotToInterval(TimeSlot slot, long from, long to) {
+		if (slot.getStartTime() >= from) {
+			slot.setStartTime(to);
+			return Optional.empty();
+		}
+		long slotEndTime = slot.getEndTime();
+		slot.setEndTime(from);
+		if (slotEndTime <= to) {
+			return Optional.empty();
+		}
+		TimeSlot tailSlot = timeMapper.newTimeSlotToTimeSlot(to, slot.getSlotType(), false, slot.getTimeRecord(),
+				slot.isManualEntry());
+		tailSlot.setEndTime(slotEndTime);
+		return Optional.of(tailSlot);
+	}
+
+	private void applyDayBounds(TimeRecord timeRecord, List<TimeSlot> daySlots) {
+		daySlots.stream()
+			.map(TimeSlot::getStartTime)
+			.min(Comparator.naturalOrder())
+			.ifPresent(timeRecord::setClockInTime);
+		if (daySlots.stream().noneMatch(slot -> slot.getEndTime() == null)) {
+			daySlots.stream()
+				.map(TimeSlot::getEndTime)
+				.max(Comparator.naturalOrder())
+				.ifPresent(timeRecord::setClockOutTime);
+		}
+	}
+
+	private void applySlotHours(TimeRecord timeRecord, TimeRequest timeRequest, List<TimeSlot> daySlots) {
+		float workedHours = TimeUtil.sumClosedSlotHours(daySlots, SlotType.WORK);
+		float breakHours = TimeUtil.sumClosedSlotHours(daySlots, SlotType.BREAK);
+		timeRecord.setWorkedHours(workedHours);
+		timeRecord.setBreakHours(breakHours);
+		timeRequest.setWorkHours(workedHours);
+		timeRequest.setBreakHours(breakHours);
 	}
 
 	private List<Long> validateFilteringTeamsByManager(List<Long> filteringTeams, Long managerId) {
@@ -2041,25 +1968,13 @@ public class TimeServiceImpl implements TimeService {
 	}
 
 	private float slotDurationAfterModifyInManualEntry(TimeRequest request, TimeSlot slot) {
-		Long startTime = slot.getStartTime();
-		Long endTime = slot.getEndTime();
-
-		boolean isRequestedStartTimeInBetween = (request.getRequestedStartTime() > slot.getStartTime()
-				&& request.getRequestedStartTime() < slot.getEndTime());
-		boolean isRequestedEndTimeInBetween = (request.getRequestedEndTime() > slot.getStartTime()
-				&& request.getRequestedEndTime() < slot.getEndTime());
-
-		// Only Slots those will be capped should enter this condition block
-		if (isRequestedStartTimeInBetween || isRequestedEndTimeInBetween) {
-			if (slot.getStartTime() < request.getRequestedStartTime()
-					&& slot.getEndTime() < request.getRequestedEndTime())
-				endTime = request.getRequestedStartTime();
-			else if (slot.getStartTime() > request.getRequestedStartTime())
-				startTime = request.getRequestedEndTime();
+		if (slot.getEndTime() == null) {
+			return 0f;
 		}
-
-		return (startTime.compareTo(endTime) != 0) ? ((endTime - startTime) / DateTimeUtils.MILLISECONDS_IN_AN_HOUR)
-				: 0;
+		long overlapMillis = Math.max(0, Math.min(slot.getEndTime(), request.getRequestedEndTime())
+				- Math.max(slot.getStartTime(), request.getRequestedStartTime()));
+		return CommonModuleUtils.calculateHoursBetweenEpochMillis(slot.getStartTime(),
+				slot.getEndTime() - overlapMillis);
 	}
 
 	private boolean validateDateTime(TimeRecord timeRecord, UpdateIncompleteTimeRecordsRequestDto requestDto) {

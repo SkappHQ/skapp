@@ -1,6 +1,9 @@
 package com.skapp.community.timeplanner.util;
 
+import com.skapp.community.common.util.CommonModuleUtils;
 import com.skapp.community.timeplanner.model.TimeConfig;
+import com.skapp.community.timeplanner.model.TimeSlot;
+import com.skapp.community.timeplanner.type.SlotType;
 import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDate;
@@ -72,6 +75,13 @@ public class TimeUtil {
 
 	public static long calculateExponentialBackoffMillis(int attempt, int maxBackoffSeconds, int jitterBoundMs) {
 		return (long) (Math.min(maxBackoffSeconds, Math.pow(2, attempt)) * 1000 + Math.random() * jitterBoundMs);
+	}
+
+	public static float sumClosedSlotHours(List<TimeSlot> slots, SlotType slotType) {
+		return slots.stream()
+			.filter(slot -> slot.getSlotType() == slotType && slot.getEndTime() != null)
+			.map(slot -> CommonModuleUtils.calculateHoursBetweenEpochMillis(slot.getStartTime(), slot.getEndTime()))
+			.reduce(0f, Float::sum);
 	}
 
 }
