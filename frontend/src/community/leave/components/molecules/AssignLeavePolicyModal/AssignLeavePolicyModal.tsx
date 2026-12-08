@@ -97,7 +97,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
             (
               policyPages?.pages?.flatMap((page) => page?.items ?? []) ?? []
             ).filter((policy) => policy.status === LeavePolicyStatus.ACTIVE),
-            existingAssignmentsPage?.items ?? []
+            existingAssignmentsPage.items
           )
         : [],
     [policyPages, existingAssignmentsPage, isExistingAssignmentsLoaded]
@@ -228,11 +228,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
   );
 
   const handleSave = (): void => {
-    if (
-      !effectiveSelectedPolicyId ||
-      !effectiveDateType ||
-      isJoinDateErrorVisible
-    ) {
+    if (!selectedPolicy || !effectiveDateType || isJoinDateErrorVisible) {
       return;
     }
     if (effectiveDateType === EffectiveDateType.SPECIFIC && !specificDate) {
@@ -243,7 +239,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
     }
     assignLeavePolicy({
       employeeId,
-      policyId: Number(effectiveSelectedPolicyId),
+      policyId: selectedPolicy.id,
       effectiveDateType,
       ...(effectiveDateType === EffectiveDateType.SPECIFIC
         ? { specificDate }
