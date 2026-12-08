@@ -48,6 +48,7 @@ import com.skapp.community.peopleplanner.payload.response.CreateEmployeeResponse
 import com.skapp.community.peopleplanner.payload.response.EmployeeAllDataExportResponseDto;
 import com.skapp.community.peopleplanner.payload.response.EmployeeBirthdayResponseDto;
 import com.skapp.community.peopleplanner.payload.response.EmployeeDataExportResponseDto;
+import com.skapp.community.peopleplanner.payload.response.CurrentEmployeeResponseDto;
 import com.skapp.community.peopleplanner.payload.response.EmployeeDetailedResponseDto;
 import com.skapp.community.peopleplanner.payload.response.EmployeeJobFamilyDto;
 import com.skapp.community.peopleplanner.payload.response.EmployeePeriodResponseDto;
@@ -64,6 +65,7 @@ import com.skapp.community.peopleplanner.payload.response.TeamBasicDetailsRespon
 import com.skapp.community.peopleplanner.payload.response.TeamDetailResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TeamEmployeeResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TeamResponseDto;
+import org.mapstruct.InheritConfiguration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -132,6 +134,10 @@ public interface PeopleMapper {
 	@Mapping(target = "managers", source = "employeeManagers")
 	@Mapping(target = "skills", source = "employeeSkills")
 	EmployeeDetailedResponseDto employeeToEmployeeDetailedResponseDto(Employee employee);
+
+	@InheritConfiguration(name = "employeeToEmployeeDetailedResponseDto")
+	@Mapping(target = "isTimeClockEnabled", ignore = true)
+	CurrentEmployeeResponseDto employeeToCurrentEmployeeResponseDto(Employee employee);
 
 	@Mapping(source = "skillId", target = "id")
 	EmployeeSkillResponseDto employeeSkillToEmployeeSkillResponseDto(EmployeeSkill employeeSkill);
