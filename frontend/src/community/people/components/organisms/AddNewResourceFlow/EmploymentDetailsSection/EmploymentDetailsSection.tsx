@@ -247,6 +247,7 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
     }));
 
     const { values, errors, setFieldValue, setFieldError } = formik;
+    const workTimeZone = toBrowserTimeZone(values.workTimeZone);
     const debouncedWorkEmail = useDebounce(values.workEmail);
     const debouncedEmployeeNumber = useDebounce(values.employeeNumber);
 
@@ -888,13 +889,13 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
                 inputName="workTimeZone"
                 label={translateText(["workTimeZone"])}
                 value={
-                  values?.workTimeZone
+                  workTimeZone
                     ? {
                         label: getTimeZoneLabel(
                           workTimeZoneDictionary,
-                          toBrowserTimeZone(values.workTimeZone)
+                          workTimeZone
                         ),
-                        value: toBrowserTimeZone(values.workTimeZone)
+                        value: workTimeZone
                       }
                     : undefined
                 }

@@ -6,9 +6,9 @@ import {
 import { EmployeeIdentificationContextType } from "~community/people/types/EmployeeTypes";
 
 const useEmployeeIdentificationContext = (
-  payrollId?: string,
-  tin?: string,
-  employeeId?: string
+  payrollId: string | undefined,
+  tin: string | undefined,
+  employeeId: string | undefined
 ): EmployeeIdentificationContextType => {
   const { isPeopleAdmin } = useSessionData();
 

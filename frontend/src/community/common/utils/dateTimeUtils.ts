@@ -869,8 +869,8 @@ export const clampToCurrentYear = (
   return { from: clamp(range.from), to: clamp(range.to) };
 };
 
-export const toBrowserTimeZone = (zone: string): string =>
-  zone && IANAZone.isValidZone(zone)
+export const toBrowserTimeZone = (zone?: string | null): string | undefined =>
+  isValidZone(zone)
     ? new Intl.DateTimeFormat("en-US", { timeZone: zone }).resolvedOptions()
         .timeZone
-    : zone;
+    : (zone ?? undefined);

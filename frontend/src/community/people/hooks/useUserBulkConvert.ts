@@ -50,7 +50,7 @@ const useUserBulkConvert = () => {
           tin: user?.tin,
           permission: SystemPermissionTypes.EMPLOYEES,
           timeZone:
-            user?.timeZone?.split(TIME_ZONE_LABEL_SEPARATOR)[0]?.trim() ?? null,
+            user?.timeZone?.split(TIME_ZONE_LABEL_SEPARATOR)[0].trim() ?? null,
           workLocation: user?.workLocation ?? null,
           businessUnit: user?.businessUnit ?? null,
           primaryManager: user?.primaryManager,
