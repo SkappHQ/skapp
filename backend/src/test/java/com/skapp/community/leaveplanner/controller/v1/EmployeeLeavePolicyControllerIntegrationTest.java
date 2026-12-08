@@ -3,6 +3,7 @@ package com.skapp.community.leaveplanner.controller.v1;
 import com.skapp.TestSkappApplication;
 import com.skapp.community.common.security.AuthorityService;
 import com.skapp.community.common.service.JwtService;
+import com.skapp.community.common.service.TimeZoneService;
 import com.skapp.support.MockUserFactory;
 import com.skapp.support.SecurityTestUtils;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 
 import static com.skapp.support.TestConstants.STATUS_PATH;
@@ -124,6 +126,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 
 	private final JwtService jwtService;
 
+	private final TimeZoneService timeZoneService;
+
 	private final UserDetailsService userDetailsService;
 
 	private final MockMvc mvc;
@@ -214,11 +218,72 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Leave admin assigns a policy on a specific date; window opens on that date")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void assign_SpecificDate_ReturnsCreatedWindowOnChosenDate() throws Exception {
-			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", "2024-03-01")).andDo(print())
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDateInCurrentYear(3, 1))).andDo(print())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].effectiveDateType").value("SPECIFIC"))
-				.andExpect(jsonPath("$.results[0].effectiveFrom").value("2024-03-01"))
+				.andExpect(jsonPath("$.results[0].effectiveFrom").value(isoDateInCurrentYear(3, 1)))
 				.andExpect(jsonPath("$.results[0].status").value("ACTIVE"));
+		}
+
+		@Test
+		@DisplayName("A specific date before the employee's join date is rejected and nothing is stored")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void assign_SpecificDateBeforeJoinDate_ReturnsBadRequest() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", "2022-05-16")).andDo(print())
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.results[0].messageKey")
+					.value("LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE"))
+				.andExpect(jsonPath("$.results[0].message", containsString("17/05/2022")));
+
+			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(0)));
+		}
+
+		@Test
+		@DisplayName("A specific date in the previous leave cycle is rejected")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void assign_SpecificDateInPreviousCycle_ReturnsBadRequest() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDate(currentYear() - 1, 6, 1)))
+				.andDo(print())
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.results[0].messageKey")
+					.value("LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE"))
+				.andExpect(jsonPath("$.results[0].message", containsString(csvDateInCurrentYear(1, 1))))
+				.andExpect(jsonPath("$.results[0].message", containsString(csvDateInCurrentYear(12, 31))));
+		}
+
+		@Test
+		@DisplayName("A specific date in the next leave cycle is rejected")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void assign_SpecificDateInNextCycle_ReturnsBadRequest() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDate(currentYear() + 1, 1, 1)))
+				.andDo(print())
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.results[0].messageKey")
+					.value("LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE"));
+		}
+
+		@Test
+		@DisplayName("The first and last days of the current leave cycle are both accepted")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void assign_SpecificDateOnCycleEdges_IsAccepted() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDateInCurrentYear(1, 1))).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].effectiveFrom").value(isoDateInCurrentYear(1, 1)));
+			performAssign(leaveAdminToken(), assignBody(1, 600, "SPECIFIC", isoDateInCurrentYear(12, 31)))
+				.andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].effectiveFrom").value(isoDateInCurrentYear(12, 31)));
+		}
+
+		@Test
+		@DisplayName("Re-assigning a held policy with an out-of-cycle date reports already assigned, as bulk does")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
+		void assign_HeldPolicyOutOfCycleDate_ReturnsAlreadyAssigned() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDate(currentYear() + 1, 1, 1)))
+				.andDo(print())
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.results[0].messageKey").value("LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED"));
 		}
 
 		@Test
@@ -227,7 +292,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		void assign_ConflictingLeaveType_ClosesPreviousWindow() throws Exception {
 			// Employee 1 already has an open window on policy 500 (leave type 100).
 			// Assigning policy 501 (also leave type 100) must close 500 and open 501.
-			performAssign(leaveAdminToken(), assignBody(1, 501, "SPECIFIC", "2024-06-01")).andDo(print())
+			performAssign(leaveAdminToken(), assignBody(1, 501, "SPECIFIC", isoDateInCurrentYear(6, 1))).andDo(print())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].policyId").value(501));
 
@@ -241,7 +306,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Assigning a policy on a different leave type does not affect the existing assignment")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void assign_DifferentLeaveType_KeepsBothWindows() throws Exception {
-			performAssign(leaveAdminToken(), assignBody(1, 600, "SPECIFIC", "2024-06-01")).andDo(print())
+			performAssign(leaveAdminToken(), assignBody(1, 600, "SPECIFIC", isoDateInCurrentYear(6, 1))).andDo(print())
 				.andExpect(status().isOk());
 
 			performGet(leaveAdminToken(), 1).andDo(print())
@@ -320,7 +385,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		void assign_FlexibleOverAccrualSameLeaveType_ClosesPreviousWindow() throws Exception {
 			// Employee 1 already has an open window on accrual policy 500 (leave type
 			// 100). Assigning flexible policy 700 (also leave type 100) must close it.
-			performAssign(leaveAdminToken(), assignBody(1, 700, "SPECIFIC", "2024-06-01")).andDo(print())
+			performAssign(leaveAdminToken(), assignBody(1, 700, "SPECIFIC", isoDateInCurrentYear(6, 1))).andDo(print())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].policyId").value(700));
 
@@ -335,22 +400,23 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Re-assigning the same policy on the same date is rejected and keeps the existing window")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void assign_IdenticalReassign_ReturnsBadRequest() throws Exception {
-			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", "2024-03-01")).andExpect(status().isOk());
-			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", "2024-03-01")).andDo(print())
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDateInCurrentYear(3, 1)))
+				.andExpect(status().isOk());
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDateInCurrentYear(3, 1))).andDo(print())
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.results[0].messageKey").value("LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED"));
 
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
 				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500))
-				.andExpect(jsonPath("$.results[0].items[0].effectiveFrom").value("2024-03-01"));
+				.andExpect(jsonPath("$.results[0].items[0].effectiveFrom").value(isoDateInCurrentYear(3, 1)));
 		}
 
 		@Test
 		@DisplayName("Re-assigning the same policy with a later effective date is rejected and keeps the existing window")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void assign_SamePolicyLaterDate_ReturnsBadRequest() throws Exception {
-			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", "2024-06-01")).andDo(print())
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDateInCurrentYear(6, 1))).andDo(print())
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.results[0].messageKey").value("LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED"));
 
@@ -513,14 +579,14 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500));
 
 			// 4. Assign policy 600 (leave type 200) - different type, so it coexists.
-			performAssign(token, assignBody(1, 600, "SPECIFIC", "2024-06-01")).andExpect(status().isOk());
+			performAssign(token, assignBody(1, 600, "SPECIFIC", isoDateInCurrentYear(6, 1))).andExpect(status().isOk());
 			performGet(token, 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(2)))
 				.andExpect(jsonPath("$.results[0].items[*].policyId", containsInAnyOrder(500, 600)));
 
 			// 5. Assign policy 501 (leave type 100) - same type as 500, so it supersedes
 			// 500.
-			performAssign(token, assignBody(1, 501, "SPECIFIC", "2024-09-01")).andExpect(status().isOk());
+			performAssign(token, assignBody(1, 501, "SPECIFIC", isoDateInCurrentYear(9, 1))).andExpect(status().isOk());
 			performGet(token, 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(2)))
 				.andExpect(jsonPath("$.results[0].items[*].policyId", containsInAnyOrder(501, 600)));
@@ -590,11 +656,31 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 	class BulkAssignPolicyTests {
 
 		@Test
+		@DisplayName("Rows with a date before the join date or outside the current cycle fail with the allowed dates; other rows succeed")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void bulkAssign_OutOfRangeEffectiveDates_RowsRejected() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "16/05/2022"),
+					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", csvDate(currentYear() + 1, 1, 1)),
+					bulkRow(EMPLOYEE_1_NAME, "Casual Basic", csvDateInCurrentYear(6, 1)));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(2))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(2)))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error",
+						containsString("can't be before the employee's join date (17/05/2022)")))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[1].error",
+						containsString("must be within the current leave cycle (" + csvDateInCurrentYear(1, 1) + " to "
+								+ csvDateInCurrentYear(12, 31) + ")")));
+		}
+
+		@Test
 		@DisplayName("All valid rows are assigned and summarised")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_AllValid_AssignsEveryRow() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
-					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -612,10 +698,10 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Valid rows are assigned and invalid rows are skipped with per-row errors")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_MixedRows_ProcessesValidSkipsInvalid() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
-					bulkRow("Ghost Person", "Annual Standard", "01/06/2024"),
-					bulkRow(EMPLOYEE_2_NAME, "Missing Policy", "01/06/2024"),
-					bulkRow(EMPLOYEE_2_NAME, "Annual Flexible", "01/06/2024"),
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow("Ghost Person", "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_NAME, "Missing Policy", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_NAME, "Annual Flexible", csvDateInCurrentYear(6, 1)),
 					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", "32/13/2024"));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
@@ -638,7 +724,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A flexible policy row is assigned")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_FlexiblePolicy_Assigned() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Flexible", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Flexible", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -656,7 +742,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A flexible policy row supersedes an existing accrual policy on the same leave type")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void bulkAssign_FlexibleSupersedesAccrual() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Flexible", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Flexible", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -673,8 +759,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Duplicate employee and leave type in the file processes the first row only")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_DuplicateLeaveType_ProcessesFirstOnly() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
-					bulkRow(EMPLOYEE_1_NAME, "Annual Senior", "01/07/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_1_NAME, "Annual Senior", csvDateInCurrentYear(7, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -691,8 +777,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A row naming a policy the employee already holds is rejected while the other rows still process")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void bulkAssign_SamePolicyAlreadyAssigned_RowRejected() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
-					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -713,8 +799,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A row after a rejected already-assigned row for the same leave type is rejected as a duplicate")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void bulkAssign_RowAfterAlreadyAssignedRow_RejectedAsDuplicate() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
-					bulkRow(EMPLOYEE_1_NAME, "Annual Senior", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_1_NAME, "Annual Senior", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -733,7 +819,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A conflicting active policy for the same leave type is silently superseded")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void bulkAssign_ConflictingLeaveType_Supersedes() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Senior", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Senior", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
@@ -748,7 +834,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("An ambiguous policy name is rejected instead of resolving to an arbitrary policy")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_AMBIGUOUS_POLICY_NAME })
 		void bulkAssign_AmbiguousPolicyName_Rejected() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -765,7 +851,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("An ambiguous employee name is rejected and names the offending value")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, RENAME_EMPLOYEE_2_TO_EMPLOYEE_1 })
 		void bulkAssign_AmbiguousEmployeeName_Rejected() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -779,7 +865,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("An employee name that differs only by case, spacing and accents still matches")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_LooselyFormattedEmployeeName_Matches() throws Exception {
-			String body = bulkBody(bulkRow("  employee user one   lastname one ", "annual standard", "01/06/2024"));
+			String body = bulkBody(
+					bulkRow("  employee user one   lastname one ", "annual standard", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -833,7 +920,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_TooManyRows_ReturnsBadRequest() throws Exception {
 			String[] rows = new String[1001];
-			Arrays.fill(rows, bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"));
+			Arrays.fill(rows, bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), bulkBody(rows)).andDo(print()).andExpect(status().isBadRequest());
 		}
@@ -842,7 +929,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("People admin cannot bulk assign")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, USER2_PEOPLE_ADMIN_ONLY })
 		void bulkAssign_PeopleAdmin_Forbidden() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
 			performBulk(user2Token(), body).andDo(print()).andExpect(status().isForbidden());
 		}
 
@@ -850,7 +937,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Super admin without leave admin cannot bulk assign")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, USER2_SUPER_ADMIN_ONLY })
 		void bulkAssign_SuperAdmin_Forbidden() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
 			performBulk(user2Token(), body).andDo(print()).andExpect(status().isForbidden());
 		}
 
@@ -858,10 +945,30 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Leave employee cannot bulk assign")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, DOWNGRADE_USER2_TO_EMPLOYEE })
 		void bulkAssign_LeaveEmployee_Forbidden() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
 			performBulk(user2Token(), body).andDo(print()).andExpect(status().isForbidden());
 		}
 
+	}
+
+	private int currentYear() {
+		return timeZoneService.currentOrganizationYear();
+	}
+
+	private String isoDateInCurrentYear(int month, int day) {
+		return isoDate(currentYear(), month, day);
+	}
+
+	private String csvDateInCurrentYear(int month, int day) {
+		return csvDate(currentYear(), month, day);
+	}
+
+	private static String isoDate(int year, int month, int day) {
+		return LocalDate.of(year, month, day).toString();
+	}
+
+	private static String csvDate(int year, int month, int day) {
+		return String.format("%02d/%02d/%d", day, month, year);
 	}
 
 }

@@ -158,6 +158,10 @@ public class DateTimeUtils {
 		}
 	}
 
+	public static String formatDayMonthYearDate(LocalDate date) {
+		return date.format(DAY_MONTH_YEAR_FORMATTER);
+	}
+
 	/**
 	 * Format a LocalDate to a UTC date string.
 	 * @param date LocalDate instance.

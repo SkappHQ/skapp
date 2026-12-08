@@ -153,7 +153,11 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_POLICY_LEAVE_NOT_CURRENT_APPROVER("api.error.leave.policy-leave-not-current-approver"),
 	LEAVE_ERROR_EMPLOYEE_NOT_ELIGIBLE_FOR_POLICY("api.error.leave.employee-not-eligible-for-policy"),
 	LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE("api.error.leave.bulk-employee-not-eligible"),
-	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED("api.error.leave.leave-policy-already-assigned");
+	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED("api.error.leave.leave-policy-already-assigned"),
+	LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE(
+			"api.error.leave.leave-policy-effective-date-before-join-date"),
+	LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE(
+			"api.error.leave.leave-policy-effective-date-outside-leave-cycle");
 
 	private final String messageKey;
 
