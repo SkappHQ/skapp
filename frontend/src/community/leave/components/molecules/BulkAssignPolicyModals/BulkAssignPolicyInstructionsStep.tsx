@@ -22,7 +22,7 @@ const BulkAssignPolicyInstructionsStep: FC<Props> = ({ onContinue }) => {
 
   const handleTemplateDownload = (): void => {
     downloadBulkAssignPolicyTemplate(csvHeaders, {
-      employeeName: translateText(["templateExampleEmployeeName"]),
+      employeeEmail: translateText(["templateExampleEmployeeEmail"]),
       policyName: translateText(["templateExamplePolicyName"]),
       effectiveDate: translateText(["templateExampleEffectiveDate"])
     });

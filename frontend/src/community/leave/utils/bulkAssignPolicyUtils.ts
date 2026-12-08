@@ -29,7 +29,7 @@ export const toCsvRow = (values: string[]): string =>
     .join(CSV_DELIMITER);
 
 const toCsvValues = (row: BulkAssignCsvHeaders): string[] => [
-  row.employeeName,
+  row.employeeEmail,
   row.policyName,
   row.effectiveDate
 ];
@@ -72,7 +72,7 @@ const buildBulkAssignPayload = (
   headers: BulkAssignCsvHeaders
 ): BulkAssignPolicyPayload => ({
   assignments: rows.map((row) => ({
-    employeeName: getCell(row, headers.employeeName),
+    employeeEmail: getCell(row, headers.employeeEmail),
     policyName: getCell(row, headers.policyName),
     effectiveDate: getCell(row, headers.effectiveDate)
   }))
