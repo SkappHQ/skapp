@@ -24,7 +24,10 @@ import {
   PolicyType
 } from "~community/leave/types/LeavePolicyTypes";
 import { buildAccrualPreview } from "~community/leave/utils/accrualPreviewUtils";
-import { findSupersededAssignment } from "~community/leave/utils/leavePolicy/leavePolicyAssignmentUtils";
+import {
+  excludeAssignedPolicies,
+  findSupersededAssignment
+} from "~community/leave/utils/leavePolicy/leavePolicyAssignmentUtils";
 import { useGetEmployeeById } from "~community/people/api/PeopleApi";
 
 interface Props {
@@ -82,12 +85,22 @@ const AssignLeavePolicyModal: FC<Props> = ({
     enabled: isOpen
   });
 
+  const {
+    data: existingAssignmentsPage,
+    isSuccess: isExistingAssignmentsLoaded
+  } = useGetEmployeeLeavePolicies(employeeId, 0, UNPAGINATED_SIZE, isOpen);
+
   const assignablePolicies: LeavePolicyType[] = useMemo(
     () =>
-      (policyPages?.pages?.flatMap((page) => page?.items ?? []) ?? []).filter(
-        (policy) => policy.status === LeavePolicyStatus.ACTIVE
-      ),
-    [policyPages]
+      isExistingAssignmentsLoaded
+        ? excludeAssignedPolicies(
+            (
+              policyPages?.pages?.flatMap((page) => page?.items ?? []) ?? []
+            ).filter((policy) => policy.status === LeavePolicyStatus.ACTIVE),
+            existingAssignmentsPage.items
+          )
+        : [],
+    [policyPages, existingAssignmentsPage, isExistingAssignmentsLoaded]
   );
 
   const policyOptions: PolicyOption[] = useMemo(
@@ -120,6 +133,8 @@ const AssignLeavePolicyModal: FC<Props> = ({
     [assignablePolicies, selectedPolicyId]
   );
 
+  const effectiveSelectedPolicyId = selectedPolicy ? selectedPolicyId : "";
+
   const selectedPolicyName = selectedPolicy?.name ?? "";
 
   const previewStartISO = useMemo(
@@ -147,13 +162,6 @@ const AssignLeavePolicyModal: FC<Props> = ({
   );
 
   const isFlexiblePolicy = selectedPolicy?.policyType === PolicyType.FLEXIBLE;
-
-  const { data: existingAssignmentsPage } = useGetEmployeeLeavePolicies(
-    employeeId,
-    0,
-    UNPAGINATED_SIZE,
-    isOpen
-  );
 
   const employeeSubject =
     employeeName || translateText(["employeeFallbackSubject"]);
@@ -220,7 +228,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
   );
 
   const handleSave = (): void => {
-    if (!selectedPolicyId || !effectiveDateType || isJoinDateErrorVisible) {
+    if (!selectedPolicy || !effectiveDateType || isJoinDateErrorVisible) {
       return;
     }
     if (effectiveDateType === EffectiveDateType.SPECIFIC && !specificDate) {
@@ -231,7 +239,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
     }
     assignLeavePolicy({
       employeeId,
-      policyId: Number(selectedPolicyId),
+      policyId: selectedPolicy.id,
       effectiveDateType,
       ...(effectiveDateType === EffectiveDateType.SPECIFIC
         ? { specificDate }
@@ -239,7 +247,8 @@ const AssignLeavePolicyModal: FC<Props> = ({
     });
   };
 
-  const isSaveDisabled = !selectedPolicyId || isPending || isEmployeeLoading;
+  const isSaveDisabled =
+    !effectiveSelectedPolicyId || isPending || isEmployeeLoading;
 
   return (
     <>
@@ -249,7 +258,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
         modalHeader={translateText(["assignModal", "title"])}
         content={
           <AssignLeavePolicyForm
-            selectedPolicyId={selectedPolicyId}
+            selectedPolicyId={effectiveSelectedPolicyId}
             policyOptions={policyOptions}
             onPolicyChange={setSelectedPolicyId}
             effectiveDateType={effectiveDateType}
