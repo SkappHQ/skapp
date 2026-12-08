@@ -88,8 +88,7 @@ public class NotificationServiceImpl implements NotificationService {
 		log.info("createNotification: execution started");
 
 		try {
-			boolean isTurnedOff = isNotificationTurnedOff(employee, notificationType, isManagerNotification);
-			if (isTurnedOff && notificationType != NotificationType.LEAVE_REQUEST_NUDGE) {
+			if (isNotificationTurnedOff(employee, notificationType, isManagerNotification)) {
 				log.info("createNotification: skipped as the user has turned off this notification type");
 				return;
 			}
@@ -105,7 +104,6 @@ public class NotificationServiceImpl implements NotificationService {
 
 			notification.setBody(body);
 			notification.setIsViewed(false);
-			notification.setIsSuppressed(isTurnedOff);
 			notification.setNotificationType(notificationType);
 
 			if (notification.getCreatedBy() == null && employee != null && employee.getEmployeeId() != null) {
@@ -114,10 +112,7 @@ public class NotificationServiceImpl implements NotificationService {
 
 			notificationDao.save(notification);
 
-			if (!isTurnedOff) {
-				pushNotificationService.sendNotification(notification.getEmployee().getEmployeeId(), notification,
-						title);
-			}
+			pushNotificationService.sendNotification(notification.getEmployee().getEmployeeId(), notification, title);
 		}
 		catch (Exception e) {
 			log.error("createNotification: ", e);
