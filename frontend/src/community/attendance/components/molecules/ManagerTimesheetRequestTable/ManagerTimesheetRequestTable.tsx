@@ -35,10 +35,10 @@ import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { IconName } from "~community/common/types/IconTypes";
-import { pascalCaseFormatter } from "~community/common/utils/commonUtil";
 import { formatDateWithOrdinalIndicator } from "~community/common/utils/dateTimeUtils";
 
 import TimesheetRequestFilterBody from "../TimesheetRequestFilterBody/TimesheetRequestFilterBody";
+import TimesheetRequestStatusBadge from "../TimesheetRequestStatusBadge/TimesheetRequestStatusBadge";
 import styles from "./styles";
 
 interface Props {
@@ -142,21 +142,6 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
 
   const { mutate: cancelMutate } = useCancelTimeRequest(onSuccess, onError);
 
-  const requestTypeSelector = (status: string): JSX.Element => {
-    switch (status) {
-      case TimeSheetRequestStates.PENDING:
-        return <Icon name={IconName.PENDING_STATUS_ICON} />;
-      case TimeSheetRequestStates.APPROVED:
-        return <Icon name={IconName.APPROVED_STATUS_ICON} />;
-      case TimeSheetRequestStates.DENIED:
-        return <Icon name={IconName.DENIED_STATUS_ICON} />;
-      case TimeSheetRequestStates.CANCELLED:
-        return <Icon name={IconName.CANCELLED_STATUS_ICON} />;
-      default:
-        return <></>;
-    }
-  };
-
   const columns = [
     { field: "name", headerName: translateText(["nameHeaderTxt"]) },
     { field: "date", headerName: translateText(["dateHeaderTxt"]) },
@@ -186,27 +171,6 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
         TimeSheetRequestStates.APPROVED
       );
       const isRowPending = isDeclinePending || isApprovePending;
-
-      const requestStatusBadge = (
-        <Badge
-          backgroundColor="bg-tertiary-background"
-          textColor="text-secondary-text"
-        >
-          <span role="img" aria-hidden="true">
-            {requestTypeSelector(timesheetRequest?.status)}
-          </span>
-          {pascalCaseFormatter(timesheetRequest?.status)}
-        </Badge>
-      );
-
-      const statusBadge =
-        timesheetRequest?.status === TimeSheetRequestStates.CANCELLED ? (
-          <Tooltip content={translateText(["cancelledStatusTooltip"])}>
-            {requestStatusBadge}
-          </Tooltip>
-        ) : (
-          requestStatusBadge
-        );
 
       return {
         id: timesheetRequest.timeRequestId,
@@ -375,7 +339,7 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
             </>
           ) : (
             <>
-              {statusBadge}
+              <TimesheetRequestStatusBadge status={timesheetRequest?.status} />
               {timesheetRequest?.status === TimeSheetRequestStates.PENDING && (
                 <Box sx={classes.kebabMenuBoxStyle}>
                   <KebabMenu
