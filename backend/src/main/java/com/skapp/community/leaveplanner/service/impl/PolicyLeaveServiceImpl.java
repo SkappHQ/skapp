@@ -1359,7 +1359,7 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 			dynamicFields.setEmployeeOrManagerName(fullName(approver));
 			sendEmailAfterCommit(template, dynamicFields, approver.getUser().getEmail());
 			notificationService.createNotification(approver, leaveRequest.getId().toString(), notificationType,
-					template, dynamicFields, NotificationCategory.LEAVE);
+					template, dynamicFields, NotificationCategory.LEAVE, true);
 		});
 	}
 

@@ -16,6 +16,7 @@ import com.skapp.community.common.service.PushNotificationService;
 import com.skapp.community.common.service.UserService;
 import com.skapp.community.common.type.EmailBodyTemplates;
 import com.skapp.community.common.type.NotificationCategory;
+import com.skapp.community.common.type.NotificationSettingsType;
 import com.skapp.community.common.type.NotificationType;
 import com.skapp.community.common.util.transformer.PageTransformer;
 import com.skapp.community.leaveplanner.service.LeavePolicyService;
@@ -76,9 +77,22 @@ public class NotificationServiceImpl implements NotificationService {
 	@Override
 	public void createNotification(Employee employee, String resourceId, NotificationType notificationType,
 			EmailBodyTemplates emailBodyTemplates, Object dynamicFields, NotificationCategory notificationCategory) {
+		createNotification(employee, resourceId, notificationType, emailBodyTemplates, dynamicFields,
+				notificationCategory, false);
+	}
+
+	@Override
+	public void createNotification(Employee employee, String resourceId, NotificationType notificationType,
+			EmailBodyTemplates emailBodyTemplates, Object dynamicFields, NotificationCategory notificationCategory,
+			boolean isManagerNotification) {
 		log.info("createNotification: execution started");
 
 		try {
+			if (isNotificationTurnedOff(employee, notificationType, isManagerNotification)) {
+				log.info("createNotification: skipped as the user has turned off this notification type");
+				return;
+			}
+
 			Notification notification = new Notification();
 			notification.setEmployee(employee);
 			notification.setResourceId(resourceId);
@@ -106,6 +120,24 @@ public class NotificationServiceImpl implements NotificationService {
 		}
 
 		log.info("createNotification: execution ended");
+	}
+
+	private boolean isNotificationTurnedOff(Employee employee, NotificationType notificationType,
+			boolean isManagerNotification) {
+		NotificationSettingsType settingsType = switch (notificationType) {
+			case LEAVE_REQUEST -> isManagerNotification ? NotificationSettingsType.LEAVE_REQUEST : null;
+			case LEAVE_REQUEST_NUDGE -> isManagerNotification ? NotificationSettingsType.LEAVE_REQUEST_NUDGE : null;
+			default -> null;
+		};
+
+		if (settingsType == null || employee == null || employee.getUser() == null
+				|| employee.getUser().getSettings() == null) {
+			return false;
+		}
+
+		JsonNode notifications = employee.getUser().getSettings().getNotifications();
+		JsonNode setting = notifications != null ? notifications.get(settingsType.getKey()) : null;
+		return setting != null && setting.isBoolean() && !setting.booleanValue();
 	}
 
 	private Map<String, String> getNotificationContent(EmailBodyTemplates emailBodyTemplates, Object dynamicFields,
