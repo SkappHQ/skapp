@@ -105,8 +105,7 @@ const LeaveDashboard = (): JSX.Element => {
     ? policyPendingLeaveCountQuery
     : legacyPendingLeavesQuery;
 
-  const isPendingLeaveCountStale =
-    pendingLeavesQuery.isFetching && !pendingLeavesQuery.isFetchedAfterMount;
+  const isPendingLeaveCountStale = !pendingLeavesQuery.isFetchedAfterMount;
 
   const legacyAbsenceRate = useGetAbsenceRate(teamId, isLegacyTeamDataEnabled);
 
