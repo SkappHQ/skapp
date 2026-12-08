@@ -1,5 +1,5 @@
 import { Badge, Tooltip } from "@skapp/skapp-ui";
-import { FC, JSX } from "react";
+import { FC } from "react";
 
 import { TimeSheetRequestStates } from "~community/attendance/enums/timesheetEnums";
 import Icon from "~community/common/components/atoms/Icon/Icon";
@@ -14,20 +14,22 @@ interface Props {
 const TimesheetRequestStatusBadge: FC<Props> = ({ status }) => {
   const translateText = useTranslator("attendanceModule", "timesheet");
 
-  const requestTypeSelector = (): JSX.Element => {
+  const getStatusIconName = (): IconName | undefined => {
     switch (status) {
       case TimeSheetRequestStates.PENDING:
-        return <Icon name={IconName.PENDING_STATUS_ICON} />;
+        return IconName.PENDING_STATUS_ICON;
       case TimeSheetRequestStates.APPROVED:
-        return <Icon name={IconName.APPROVED_STATUS_ICON} />;
+        return IconName.APPROVED_STATUS_ICON;
       case TimeSheetRequestStates.DENIED:
-        return <Icon name={IconName.DENIED_STATUS_ICON} />;
+        return IconName.DENIED_STATUS_ICON;
       case TimeSheetRequestStates.CANCELLED:
-        return <Icon name={IconName.CANCELLED_STATUS_ICON} />;
+        return IconName.CANCELLED_STATUS_ICON;
       default:
-        return <></>;
+        return undefined;
     }
   };
+
+  const iconName = getStatusIconName();
 
   const badge = (
     <Badge
@@ -35,7 +37,7 @@ const TimesheetRequestStatusBadge: FC<Props> = ({ status }) => {
       textColor="text-secondary-text"
     >
       <span role="img" aria-hidden="true">
-        {requestTypeSelector()}
+        {iconName && <Icon name={iconName} />}
       </span>
       {pascalCaseFormatter(status)}
     </Badge>

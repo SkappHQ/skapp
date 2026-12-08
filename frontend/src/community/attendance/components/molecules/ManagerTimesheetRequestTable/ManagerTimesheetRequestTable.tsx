@@ -2,7 +2,7 @@ import { Box, CircularProgress, IconButton, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
 import { Badge, ButtonV2, Tooltip } from "@skapp/skapp-ui";
 import { useRouter } from "next/navigation";
-import { FC, JSX } from "react";
+import { FC } from "react";
 
 import { useCancelTimeRequest } from "~community/attendance/api/AttendanceEmployeeApi";
 import { DEFAULT_TOTAL_HOURS } from "~community/attendance/constants/constants";
