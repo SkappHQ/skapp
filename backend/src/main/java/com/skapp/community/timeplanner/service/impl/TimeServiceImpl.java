@@ -1428,7 +1428,7 @@ public class TimeServiceImpl implements TimeService {
 	private void saveMergedDay(TimeRecord timeRecord, TimeRequest timeRequest, List<TimeSlot> daySlots,
 			List<TimeSlot> removedSlots) {
 		TimeUtil.applyDayBounds(timeRecord, daySlots);
-		TimeUtil.applySlotHours(timeRecord, timeRequest, daySlots);
+		TimeUtil.applySlotHoursToRecordAndRequest(timeRecord, timeRequest, daySlots);
 		timeRecordDao.save(timeRecord);
 		timeSlotDao.deleteAll(removedSlots);
 		timeSlotDao.saveAll(daySlots);
@@ -2046,7 +2046,7 @@ public class TimeServiceImpl implements TimeService {
 	}
 
 	protected void validateRequestParameters(TimeRequestDto timeRequestDto) throws ModuleException {
-		if (timeRequestDto.getEndTime().isBefore(timeRequestDto.getStartTime())) {
+		if (!timeRequestDto.getEndTime().isAfter(timeRequestDto.getStartTime())) {
 			throw new ModuleException(TimeMessageConstant.TIME_ERROR_END_TIME_BEFORE_START_TIME);
 		}
 

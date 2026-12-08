@@ -80,7 +80,7 @@ public class TimeUtil {
 		return (long) (Math.min(maxBackoffSeconds, Math.pow(2, attempt)) * 1000 + Math.random() * jitterBoundMs);
 	}
 
-	public static float sumClosedSlotHours(List<TimeSlot> slots, SlotType slotType) {
+	private static float sumClosedSlotHours(List<TimeSlot> slots, SlotType slotType) {
 		return slots.stream()
 			.filter(slot -> slot.getSlotType() == slotType && slot.getEndTime() != null)
 			.map(slot -> CommonModuleUtils.calculateHoursBetweenEpochMillis(slot.getStartTime(), slot.getEndTime()))
@@ -107,7 +107,8 @@ public class TimeUtil {
 		}
 	}
 
-	public static void applySlotHours(TimeRecord timeRecord, TimeRequest timeRequest, List<TimeSlot> daySlots) {
+	public static void applySlotHoursToRecordAndRequest(TimeRecord timeRecord, TimeRequest timeRequest,
+			List<TimeSlot> daySlots) {
 		float workedHours = sumClosedSlotHours(daySlots, SlotType.WORK);
 		float breakHours = sumClosedSlotHours(daySlots, SlotType.BREAK);
 		timeRecord.setWorkedHours(workedHours);
