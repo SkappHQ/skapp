@@ -146,6 +146,10 @@ public class DateTimeUtils {
 	 * @return LocalDate instance, or null when the string is blank or not a real calendar
 	 * date.
 	 */
+	public static String formatDayMonthYearDate(LocalDate date) {
+		return date.format(DAY_MONTH_YEAR_FORMATTER);
+	}
+
 	public static LocalDate parseDayMonthYearDate(String dateStr) {
 		if (StringUtils.isNullOrBlank(dateStr)) {
 			return null;

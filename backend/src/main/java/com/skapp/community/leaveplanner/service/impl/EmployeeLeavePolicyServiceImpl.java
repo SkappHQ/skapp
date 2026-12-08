@@ -14,6 +14,7 @@ import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.mapper.LeaveMapper;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
+import com.skapp.community.leaveplanner.payload.EffectiveDateValidationErrorDto;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveBalanceDto;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
@@ -103,14 +104,6 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		}
 
 		LocalDate effectiveFrom = EmployeeLeavePolicyUtil.resolveEffectiveFrom(assignLeavePolicyRequestDto, employee);
-		if (assignLeavePolicyRequestDto.getEffectiveDateType() == EffectiveDateType.SPECIFIC) {
-			EmployeeLeavePolicyUtil
-				.validateSpecificEffectiveDate(effectiveFrom, employee, policyLeaveService.getCurrentLeaveCycle())
-				.ifPresent(messageKey -> {
-					throw new ModuleException(messageKey);
-				});
-		}
-
 		EmployeeLeavePolicy currentActiveAssignment = employeeLeavePolicyDao
 			.findByEmployeeIdAndLeaveTypeIdAndStatus(employee.getEmployeeId(), policy.getLeaveType().getId(),
 					EmployeeLeavePolicyStatus.ACTIVE)
@@ -118,6 +111,14 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 
 		if (EmployeeLeavePolicyUtil.isPolicyAlreadyAssigned(currentActiveAssignment, policy)) {
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED);
+		}
+
+		if (assignLeavePolicyRequestDto.getEffectiveDateType() == EffectiveDateType.SPECIFIC) {
+			EmployeeLeavePolicyUtil
+				.validateSpecificEffectiveDate(effectiveFrom, employee, policyLeaveService.getCurrentLeaveCycle())
+				.ifPresent(error -> {
+					throw new ModuleException(error.messageKey(), error.messageArgs());
+				});
 		}
 
 		EmployeeLeavePolicy employeeLeavePolicy = assignPolicyToEmployee(employee, policy, effectiveFrom,
@@ -334,10 +335,11 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			if (effectiveFrom == null) {
 				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_INVALID_DATE);
 			}
-			Optional<LeaveMessageConstant> effectiveDateError = EmployeeLeavePolicyUtil
+			Optional<EffectiveDateValidationErrorDto> effectiveDateError = EmployeeLeavePolicyUtil
 				.validateSpecificEffectiveDate(effectiveFrom, employee, currentLeaveCycle);
 			if (effectiveDateError.isPresent()) {
-				return messageUtil.getMessage(effectiveDateError.get());
+				return messageUtil.getMessage(effectiveDateError.get().messageKey(),
+						effectiveDateError.get().messageArgs());
 			}
 			effectiveDateType = EffectiveDateType.SPECIFIC;
 		}

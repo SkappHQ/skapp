@@ -2,9 +2,11 @@ package com.skapp.community.leaveplanner.util;
 
 import com.skapp.community.common.exception.ModuleException;
 import com.skapp.community.common.type.EmailBodyTemplates;
+import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
+import com.skapp.community.leaveplanner.payload.EffectiveDateValidationErrorDto;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.UnassignLeavePolicyRequestDto;
@@ -58,14 +60,19 @@ public class EmployeeLeavePolicyUtil {
 		return currentActiveAssignment != null && currentActiveAssignment.getPolicy().getId().equals(policy.getId());
 	}
 
-	public static Optional<LeaveMessageConstant> validateSpecificEffectiveDate(LocalDate effectiveFrom,
+	public static Optional<EffectiveDateValidationErrorDto> validateSpecificEffectiveDate(LocalDate effectiveFrom,
 			Employee employee, PolicyLeaveDateWindowDto currentLeaveCycle) {
 		if (employee.getJoinDate() != null && effectiveFrom.isBefore(employee.getJoinDate())) {
-			return Optional.of(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE);
+			return Optional.of(new EffectiveDateValidationErrorDto(
+					LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
+					new String[] { DateTimeUtils.formatDayMonthYearDate(employee.getJoinDate()) }));
 		}
 		if (effectiveFrom.isBefore(currentLeaveCycle.getStartDate())
 				|| effectiveFrom.isAfter(currentLeaveCycle.getEndDate())) {
-			return Optional.of(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE);
+			return Optional.of(new EffectiveDateValidationErrorDto(
+					LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE,
+					new String[] { DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getStartDate()),
+							DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getEndDate()) }));
 		}
 		return Optional.empty();
 	}
