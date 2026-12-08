@@ -301,6 +301,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		}
 		EmployeeLeavePolicy currentActiveAssignment = activeAssignments.get(employeeLeaveTypeKey);
 		if (EmployeeLeavePolicyUtil.isPolicyAlreadyAssigned(currentActiveAssignment, policy)) {
+			processedEmployeeLeaveTypes.add(employeeLeaveTypeKey);
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED);
 		}
 

@@ -701,7 +701,27 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(1)))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].employeeName").value(EMPLOYEE_1_NAME))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error")
-					.value("This leave policy is already assigned to this employee."));
+					.value("This leave policy is already assigned to this employee"));
+
+			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500))
+				.andExpect(jsonPath("$.results[0].items[0].effectiveFrom").value("2023-01-01"));
+		}
+
+		@Test
+		@DisplayName("A row after a rejected already-assigned row for the same leave type is rejected as a duplicate")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
+		void bulkAssign_RowAfterAlreadyAssignedRow_RejectedAsDuplicate() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
+					bulkRow(EMPLOYEE_1_NAME, "Annual Senior", "01/06/2024"));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(0))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(2))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(2)))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[1].error", containsString("Duplicate entry")));
 
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))

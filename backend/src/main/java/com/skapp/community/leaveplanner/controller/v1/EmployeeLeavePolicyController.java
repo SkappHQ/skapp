@@ -30,7 +30,7 @@ public class EmployeeLeavePolicyController {
 	private final EmployeeLeavePolicyService employeeLeavePolicyService;
 
 	@Operation(summary = "Assign a leave policy to an employee",
-			description = "Opens an effective-dated assignment window; supersedes any open window of the same leave type")
+			description = "Opens an effective-dated assignment window; supersedes any open window of the same leave type and rejects a policy the employee already holds")
 	@PostMapping
 	@PreAuthorize("hasAnyRole('ROLE_SUPER_ADMIN', 'ROLE_PEOPLE_ADMIN', 'ROLE_LEAVE_ADMIN')")
 	public ResponseEntity<ResponseEntityDto> assignLeavePolicy(
