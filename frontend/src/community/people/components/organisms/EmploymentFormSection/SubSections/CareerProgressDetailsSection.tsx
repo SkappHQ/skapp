@@ -1,4 +1,4 @@
-import { Box, Grid2 as Grid } from "@mui/material";
+import { Grid2 as Grid } from "@mui/material";
 import { ButtonV2, Checkbox } from "@skapp/skapp-ui";
 import { FormikErrors, FormikHelpers, useFormik } from "formik";
 import { DateTime } from "luxon";
@@ -57,9 +57,10 @@ const CareerProgressDetailsSection = ({
     "addResource",
     "careerProgression"
   );
-  const translateCancelText = useTranslator(
+  const translateCommonText = useTranslator(
     "peopleModule",
-    "discardChangesModal"
+    "addResource",
+    "commonText"
   );
 
   const {
@@ -418,7 +419,7 @@ const CareerProgressDetailsSection = ({
 
               <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 {!isInputsDisabled && (
-                  <Box sx={{ display: "flex", gap: "0.75rem" }}>
+                  <div className="flex gap-3">
                     <ButtonV2
                       onClick={() => handleSubmit()}
                       variant={"secondary"}
@@ -451,10 +452,10 @@ const CareerProgressDetailsSection = ({
                         size={"md"}
                         type={"button"}
                       >
-                        {translateCancelText(["cancel"])}
+                        {translateCommonText(["cancel"])}
                       </ButtonV2>
                     )}
-                  </Box>
+                  </div>
                 )}
               </Grid>
 
