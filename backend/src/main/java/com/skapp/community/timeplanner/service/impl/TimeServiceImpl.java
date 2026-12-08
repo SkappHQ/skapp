@@ -1393,12 +1393,12 @@ public class TimeServiceImpl implements TimeService {
 		saveMergedDay(timeRecord, timeRequest, daySlots, removedSlots);
 	}
 
-	private List<TimeSlot> mergeRequestIntoDay(List<TimeSlot> daySlots, TimeRecord timeRecord,
-			TimeRequest timeRequest) {
+	private void mergeRequestIntoDay(List<TimeSlot> daySlots, TimeRecord timeRecord, TimeRequest timeRequest) {
 		if (timeRequest.getRequestType() == RequestType.EDIT_RECORD_REQUEST) {
-			return mergeEditIntoDay(daySlots, timeRecord, timeRequest);
+			mergeEditIntoDay(daySlots, timeRecord, timeRequest);
+			return;
 		}
-		return mergeManualEntryIntoDay(daySlots, timeRecord, timeRequest);
+		mergeManualEntryIntoDay(daySlots, timeRecord, timeRequest);
 	}
 
 	private List<TimeSlot> mergeEditIntoDay(List<TimeSlot> daySlots, TimeRecord timeRecord, TimeRequest timeRequest) {
@@ -1429,9 +1429,13 @@ public class TimeServiceImpl implements TimeService {
 				clockInDate);
 	}
 
+	private Optional<TimeRecord> findDayRecord(TimeRequest timeRequest) {
+		return Optional.ofNullable(timeRequest.getTimeRecord())
+			.or(() -> timeRecordDao.findByEmployeeAndDate(timeRequest.getEmployee(), organizationDateOf(timeRequest)));
+	}
+
 	private void applyApprovedManualEntryRequest(TimeRequest timeRequest) {
-		TimeRecord timeRecord = Optional.ofNullable(timeRequest.getTimeRecord())
-			.or(() -> timeRecordDao.findByEmployeeAndDate(timeRequest.getEmployee(), organizationDateOf(timeRequest)))
+		TimeRecord timeRecord = findDayRecord(timeRequest)
 			.orElseGet(() -> buildTimeRecord(timeRequest, timeRequest.getEmployee()));
 		List<TimeSlot> daySlots = timeRecord.getTimeRecordId() == null ? new ArrayList<>()
 				: new ArrayList<>(timeSlotDao.findTimeSlotByTimeRecord(timeRecord));
@@ -1798,18 +1802,19 @@ public class TimeServiceImpl implements TimeService {
 				timeRecord == null ? null : timeRecord.getClockOutTime(), timeRequestDto.getStartTime().toEpochMilli(),
 				timeRequestDto.getEndTime().toEpochMilli());
 
-		setRequestHours(timeRequest, timeRecord);
+		setRequestHours(timeRequest);
 
 		return timeRequest;
 	}
 
-	private void setRequestHours(TimeRequest timeRequest, TimeRecord timeRecord) {
-		List<TimeSlot> daySlotCopies = timeRecord == null ? new ArrayList<>()
-				: timeSlotDao.findTimeSlotByTimeRecord(timeRecord)
-					.stream()
-					.map(this::detachedCopyOf)
-					.collect(Collectors.toCollection(ArrayList::new));
-		mergeRequestIntoDay(daySlotCopies, timeRecord, timeRequest);
+	private void setRequestHours(TimeRequest timeRequest) {
+		Optional<TimeRecord> dayRecord = findDayRecord(timeRequest);
+		List<TimeSlot> daySlotCopies = dayRecord.map(timeSlotDao::findTimeSlotByTimeRecord)
+			.orElseGet(List::of)
+			.stream()
+			.map(this::detachedCopyOf)
+			.collect(Collectors.toCollection(ArrayList::new));
+		mergeRequestIntoDay(daySlotCopies, dayRecord.orElse(null), timeRequest);
 		TimeUtil.applySlotHoursToRequest(timeRequest, daySlotCopies);
 	}
 

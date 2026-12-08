@@ -14,10 +14,6 @@ public interface TimeSlotRepository {
 
 	Page<TimeSlot> getTimeSlotsByTimePeriod(TimeSlotFilterDto timeSlotFilterDto);
 
-	List<TimeSlot> getFullyAndPartiallyOverlappingSlots(Long recordId, Long startTime, Long endTime);
-
-	List<TimeSlot> getNotFullyOverlappingSlots(Long recordId, Long startTime, Long endTime);
-
 	Optional<TimeSlot> findByTimeRecordAndIsActiveRightNow(TimeRecord timeRecord, boolean isActive);
 
 }
