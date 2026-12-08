@@ -1396,9 +1396,10 @@ public class TimeServiceImpl implements TimeService {
 	private void mergeRequestIntoDay(List<TimeSlot> daySlots, TimeRecord timeRecord, TimeRequest timeRequest) {
 		if (timeRequest.getRequestType() == RequestType.EDIT_RECORD_REQUEST) {
 			mergeEditIntoDay(daySlots, timeRecord, timeRequest);
-			return;
 		}
-		mergeManualEntryIntoDay(daySlots, timeRecord, timeRequest);
+		else {
+			mergeManualEntryIntoDay(daySlots, timeRecord, timeRequest);
+		}
 	}
 
 	private List<TimeSlot> mergeEditIntoDay(List<TimeSlot> daySlots, TimeRecord timeRecord, TimeRequest timeRequest) {
