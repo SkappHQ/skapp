@@ -8,6 +8,7 @@ import com.skapp.community.common.repository.OrganizationDao;
 import com.skapp.community.common.service.TimeZoneService;
 import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.common.util.StringUtils;
+import com.skapp.community.peopleplanner.model.Employee;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,6 +58,15 @@ public class TimeZoneServiceImpl implements TimeZoneService {
 	public Instant currentRequestDayStart() {
 		ZoneId requestZone = requestTimezone();
 		return DateTimeUtils.currentDateAt(requestZone).atStartOfDay(requestZone).toInstant();
+	}
+
+	@Override
+	public ZoneId employeeTimezone(Employee employee) {
+		String timezone = employee.getTimeZone();
+		if (!StringUtils.isNullOrBlank(timezone) && DateTimeUtils.isValidTimeZone(timezone)) {
+			return ZoneId.of(timezone);
+		}
+		return organizationTimezone();
 	}
 
 	private String requestHeader(String name) {
