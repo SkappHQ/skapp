@@ -381,6 +381,17 @@ const resolveLeavePolicyManagementAccess: AccessGuard = ({
     ? redirectToUnauthorized(request)
     : null;
 
+const resolveLeavePoliciesPageAccess: AccessGuard = ({
+  request,
+  currentPath,
+  roles
+}) =>
+  (currentPath === ROUTES.LEAVE.LEAVE_POLICIES ||
+    currentPath.startsWith(`${ROUTES.LEAVE.LEAVE_POLICIES}/`)) &&
+  !roles.includes(EmployeeTypes.LEAVE_EMPLOYEE)
+    ? redirectToUnauthorized(request)
+    : null;
+
 const resolveLeaveBalanceReportAccess: AccessGuard = ({ request, roles }) =>
   checkAdminRestrictedRoutesAndRedirect(
     request,
@@ -497,6 +508,7 @@ const ROUTE_ACCESS_GUARDS: AccessGuard[] = [
 // Guards that only apply once the path is allowed for one of the user's roles
 const ALLOWED_ROUTE_GUARDS: AccessGuard[] = [
   resolveSignAccess,
+  resolveLeavePoliciesPageAccess,
   resolveIntegrationsAccess,
   resolveReportAccess,
   resolveLeaveBalanceReportAccess,

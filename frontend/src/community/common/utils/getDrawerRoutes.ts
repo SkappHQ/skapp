@@ -35,6 +35,7 @@ interface Props {
   notificationSignCount?: number;
   isLeavePoliciesEnabled?: boolean;
   isLeavePoliciesConfigError?: boolean;
+  canViewLeavePolicies: boolean;
 }
 
 const getDrawerRoutes = ({
@@ -49,7 +50,8 @@ const getDrawerRoutes = ({
   notificationTimesheetCount = 0,
   notificationSignCount = 0,
   isLeavePoliciesEnabled = false,
-  isLeavePoliciesConfigError = false
+  isLeavePoliciesConfigError = false,
+  canViewLeavePolicies
 }: Props) => {
   const allRoutes = isEnterprise
     ? getEnterpriseDrawerRoutes({
@@ -157,56 +159,33 @@ const getDrawerRoutes = ({
       }
 
       if (route?.name === "Leave") {
-        const canViewLeavePolicies = userRoles?.some((role) =>
-          [
-            AdminTypes.SUPER_ADMIN,
-            AdminTypes.LEAVE_ADMIN,
-            AdminTypes.PEOPLE_ADMIN
-          ].includes(role as AdminTypes)
-        );
-
-        const isLeavePoliciesVisible = Boolean(
-          canViewLeavePolicies &&
-          (isLeavePoliciesEnabled || isLeavePoliciesConfigError)
-        );
-
         if (!userRoles?.includes(EmployeeTypes.LEAVE_EMPLOYEE)) {
-          if (!isLeavePoliciesVisible) {
-            return null;
-          }
-
-          return {
-            id: route?.id,
-            name: "Leave Policies",
-            url: ROUTES.LEAVE.LEAVE_POLICIES,
-            icon: route?.icon,
-            hasSubTree: false,
-            featureBadge: (route as RouteWithBadge)?.badge
-          };
+          return null;
         }
 
-        const isLeaveEmployeeWithoutManagerOrAdminRole =
-          userRoles?.includes(EmployeeTypes.LEAVE_EMPLOYEE) &&
-          !userRoles?.some((role) =>
+        const isLeavePoliciesVisible =
+          canViewLeavePolicies &&
+          (isLeavePoliciesEnabled || isLeavePoliciesConfigError);
+
+        const isLeaveEmployeeWithoutManagerOrAdminRole = !userRoles?.some(
+          (role) =>
             [ManagerTypes.LEAVE_MANAGER, AdminTypes.LEAVE_ADMIN].includes(
               role as ManagerTypes | AdminTypes
             )
-          );
+        );
 
         if (
           isLeaveEmployeeWithoutManagerOrAdminRole &&
           !isLeavePoliciesVisible
         ) {
-          const hasAdditionalRolesForLeaveEmployee =
-            userRoles?.includes(EmployeeTypes.LEAVE_EMPLOYEE) &&
-            userRoles?.some((role) =>
-              [
-                ManagerTypes.PEOPLE_MANAGER,
-                ManagerTypes.ATTENDANCE_MANAGER,
-                AdminTypes.PEOPLE_ADMIN,
-                AdminTypes.ATTENDANCE_ADMIN
-              ].includes(role as ManagerTypes | AdminTypes)
-            );
+          const hasAdditionalRolesForLeaveEmployee = userRoles?.some((role) =>
+            [
+              ManagerTypes.PEOPLE_MANAGER,
+              ManagerTypes.ATTENDANCE_MANAGER,
+              AdminTypes.PEOPLE_ADMIN,
+              AdminTypes.ATTENDANCE_ADMIN
+            ].includes(role as ManagerTypes | AdminTypes)
+          );
 
           if (hasAdditionalRolesForLeaveEmployee) {
             return {
