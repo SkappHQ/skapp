@@ -64,6 +64,9 @@ const TimeWidgetPopupController = (): JSX.Element => {
   }, [status, isLeave]);
 
   useEffect(() => {
+    if (!organizationZone) {
+      return;
+    }
     const timeUntilAlert = millisUntilTodayAt(
       PRE_MIDNIGHT_ALERT_TIME,
       organizationZone
@@ -85,6 +88,9 @@ const TimeWidgetPopupController = (): JSX.Element => {
   }, [status, organizationZone]);
 
   useEffect(() => {
+    if (!organizationZone) {
+      return;
+    }
     const timeUntilAlert = millisUntilTodayAt(
       AUTO_CLOCK_OUT_TIME,
       organizationZone
@@ -157,7 +163,10 @@ const TimeWidgetPopupController = (): JSX.Element => {
       )}
 
       {isAutoClockOutMidnightModalOpen && (
-        <AutoClockOutMidnightModal closeModal={handleCloseMidnightModal} />
+        <AutoClockOutMidnightModal
+          closeModal={handleCloseMidnightModal}
+          organizationZone={organizationZone}
+        />
       )}
     </>
   );

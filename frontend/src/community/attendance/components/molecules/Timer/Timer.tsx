@@ -13,12 +13,13 @@ import { calculateWorkedDuration } from "~community/attendance/utils/CalculateWo
 import Tooltip from "~community/common/components/atoms/Tooltip/Tooltip";
 import { unitConversion } from "~community/common/constants/configs";
 import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
+import { useOrganizationZone } from "~community/common/hooks/useDisplayZone";
 import {
   MediaQueries,
   useMediaQuery
 } from "~community/common/hooks/useMediaQuery";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { parseTimestampToDate } from "~community/common/utils/dateTimeUtils";
+import { isDueToday } from "~community/common/utils/dateTimeUtils";
 
 import styles from "./styles";
 
@@ -36,7 +37,7 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
   } = useAttendanceStore((state) => state);
   const theme = useTheme();
   const classes = styles(theme);
-  const status = attendanceParams.slotType;
+  const { slotType: status, slotStartTime } = attendanceParams;
   const [timer, setTimer] = useState(calculateWorkedDuration(attendanceParams));
 
   const isBelow600 = useMediaQuery()(MediaQueries.BELOW_600);
@@ -46,11 +47,14 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
   const { data: employeeStatusData, refetch: refetchEmployeeStatus } =
     useGetEmployeeStatus(false);
   const { mutateAsync: updateEmployeeStatus } = useUpdateEmployeeStatus();
+  const organizationZone = useOrganizationZone();
 
-  const slotStart = attendanceParams.slotStartTime
-    ? parseTimestampToDate(attendanceParams.slotStartTime)
-    : null;
-  const slotStartDay = slotStart?.toDateString();
+  const hasSlotOrganizationDayEnded = useCallback((): boolean => {
+    if (!organizationZone || !slotStartTime) {
+      return false;
+    }
+    return !isDueToday(slotStartTime, organizationZone);
+  }, [organizationZone, slotStartTime]);
 
   const handleClockOut = useCallback(() => {
     setIsAttendanceModalOpen(true);
@@ -61,11 +65,9 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
   }, [setIsAutoClockOutMidnightModalOpen]);
 
   useEffect(() => {
-    const currentDate = new Date().toDateString();
     if (
       !employeeStatusData?.data?.results?.length ||
-      !slotStartDay ||
-      currentDate === slotStartDay
+      !hasSlotOrganizationDayEnded()
     ) {
       return;
     }
@@ -78,7 +80,7 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
         onSuccess: handleClockOutSuccess
       });
     }
-  }, [employeeStatusData, slotStartDay]);
+  }, [employeeStatusData, hasSlotOrganizationDayEnded]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
@@ -90,10 +92,9 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
         status === AttendanceSlotType.START) &&
       !isAttendanceModalOpen
     ) {
-      if (slotStartDay) {
+      if (slotStartTime) {
         interval = setInterval(() => {
-          const currentDay = new Date().toDateString();
-          if (currentDay !== slotStartDay) {
+          if (hasSlotOrganizationDayEnded()) {
             interval && clearInterval(interval);
             void refetchEmployeeStatus();
             return;
@@ -114,7 +115,12 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
     return () => {
       interval && clearInterval(interval);
     };
-  }, [status, attendanceParams, isAttendanceModalOpen, slotStartDay]);
+  }, [
+    status,
+    attendanceParams,
+    isAttendanceModalOpen,
+    hasSlotOrganizationDayEnded
+  ]);
 
   return (
     <Stack

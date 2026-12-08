@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { ButtonV2 } from "@skapp/skapp-ui";
-import { FC } from "react";
+import { FC, useMemo } from "react";
 
 import { useUpdateEmployeeStatus } from "~community/attendance/api/AttendanceApi";
 import { useAttendanceStore } from "~community/attendance/store/attendanceStore";
@@ -12,25 +12,30 @@ import {
 import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicChip";
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
 import Icon from "~community/common/components/atoms/Icon/Icon";
+import { TIME_FORMAT_24_HOUR } from "~community/common/constants/timeConstants";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
+import { nowInZone } from "~community/common/utils/dateTimeUtils";
 
 import styles from "./styles";
 
 interface Props {
   closeModal: () => void;
+  organizationZone?: string;
 }
 
-const AutoClockOutMidnightModal: FC<Props> = ({ closeModal }) => {
+const AutoClockOutMidnightModal: FC<Props> = ({
+  closeModal,
+  organizationZone
+}) => {
   const { setSlotType, attendanceParams } = useAttendanceStore(
     (state) => state
   );
   const classes = styles();
-  const clockOutTime = new Date().toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  });
+  const clockOutTime = useMemo(
+    () => nowInZone(organizationZone).toFormat(TIME_FORMAT_24_HOUR),
+    [organizationZone]
+  );
   const translateText = useTranslator("attendanceModule", "timeWidget");
 
   const { isPending, mutate } = useUpdateEmployeeStatus();

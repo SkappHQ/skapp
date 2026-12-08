@@ -318,10 +318,6 @@ export const formatInstant = (
   return zoned.isValid ? zoned.toFormat(format) : "";
 };
 
-export const parseTimestampToDate = (timestamp: string): Date => {
-  return new Date(timestamp);
-};
-
 export const getStartAndEndOfYear = (
   format: string,
   zone?: string
