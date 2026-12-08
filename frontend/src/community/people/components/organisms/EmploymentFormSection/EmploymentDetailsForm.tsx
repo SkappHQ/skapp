@@ -42,7 +42,7 @@ const EmploymentDetailsForm = ({
   const employmentDetailsRef = useRef<FormMethods | null>(null);
   const identificationDetailsRef = useRef<FormMethods | null>(null);
   const billingDetailsRef = useRef<FormMethods | null>(null);
-  const careerProgressDetailsRef = useRef<FormMethods>(null);
+  const careerProgressDetailsRef = useRef<FormMethods | null>(null);
 
   const {
     nextStep,

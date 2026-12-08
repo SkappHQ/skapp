@@ -230,7 +230,7 @@ const CareerProgressDetailsSection = ({
     },
     resetForm: () => {
       setRowEdited(-1);
-      formik.resetForm();
+      resetForm();
       setSelectedEndDate(undefined);
       setSelectedStartDate(undefined);
     }
