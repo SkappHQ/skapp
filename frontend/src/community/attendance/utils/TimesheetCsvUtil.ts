@@ -56,6 +56,8 @@ export const downloadManagerTimesheetCsv = (
   teamName?: string
 ) => {
   const { startDateOfYear, endDateOfYear } = getStartAndEndOfYear("yyyy-MM-dd");
+  const periodStart = startTime || (startDateOfYear as string);
+  const periodEnd = endTime || (endDateOfYear as string);
   const stream = new ReadableStream({
     start(controller) {
       if (teamName) {
@@ -65,12 +67,9 @@ export const downloadManagerTimesheetCsv = (
       }
       controller.enqueue(
         `For the period from ${convertDateToFormat(
-          new Date(startTime || (startDateOfYear as string)),
+          new Date(periodStart),
           "dd/MM/yyyy"
-        )} to ${convertDateToFormat(
-          new Date(endTime || (endDateOfYear as string)),
-          "dd/MM/yyyy"
-        )}\n`
+        )} to ${convertDateToFormat(new Date(periodEnd), "dd/MM/yyyy")}\n`
       );
       controller.enqueue("\n");
       controller.enqueue("\n");
@@ -108,8 +107,8 @@ export const downloadManagerTimesheetCsv = (
     stream,
     buildTimesheetCsvFileName(
       ALL_TIMESHEET_CSV_FILE_PREFIX,
-      startTime,
-      endTime,
+      periodStart,
+      periodEnd,
       teamName
     )
   );
