@@ -46,7 +46,7 @@ export const useTimesheetRequestFilterState = (
 
   const [appliedStartDate, appliedEndDate] = appliedDates;
   const filterCount =
-    appliedStatus.length + (appliedStartDate && appliedEndDate ? 1 : 0);
+    appliedStatus.length + (appliedStartDate || appliedEndDate ? 1 : 0);
 
   useEffect(() => {
     if (!shouldRegisterCleanup) return;

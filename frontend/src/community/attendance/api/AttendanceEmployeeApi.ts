@@ -31,7 +31,7 @@ import {
 } from "~community/common/types/CommonTypes";
 import authFetch from "~community/common/utils/axiosInterceptor";
 import {
-  calendarDayStartMillis,
+  getDateRangeMillis,
   getStartAndEndOfYear,
   nowInZone
 } from "~community/common/utils/dateTimeUtils";
@@ -182,7 +182,10 @@ export const useGetTimeSheetRequests = () => {
   );
   const { startDate, endDate, page, size, status } =
     employeeTimesheetRequestParams;
-  const { startDateOfYear, endDateOfYear } = getStartAndEndOfYear(DATE_FORMAT);
+  const { startDateOfYear, endDateOfYear } = getStartAndEndOfYear(
+    DATE_FORMAT,
+    displayZone
+  );
   return useQuery({
     queryKey: [
       ...attendanceQueryKeys.getEmployeeRequests({
@@ -198,6 +201,11 @@ export const useGetTimeSheetRequests = () => {
     ],
     queryFn: async () => {
       const url = employeeAttendanceEndpoints.EMPLOYEE_REQUESTS;
+      const { startTime, endTime } = getDateRangeMillis(
+        startDate,
+        endDate,
+        displayZone
+      );
       return await authFetch.get(url, {
         params: {
           startDate: startDate || startDateOfYear,
@@ -207,10 +215,8 @@ export const useGetTimeSheetRequests = () => {
           pageSize: size,
           sortBy: SortOrderTypes.DESC,
           sortKey: SortKeyTypes.CREATION_DATE,
-          startTime: startDate
-            ? calendarDayStartMillis(startDate, displayZone)
-            : null,
-          endTime: endDate ? calendarDayStartMillis(endDate, displayZone) : null
+          startTime,
+          endTime
         }
       });
     },

@@ -9,10 +9,12 @@ import {
   monthAbbreviations
 } from "~community/common/constants/timeConstants";
 import {
+  DateRangeMillis,
   OptionType,
   TimeOfDayType,
   TimeZoneOption,
-  TranslatorFunctionType
+  TranslatorFunctionType,
+  YearBoundaries
 } from "~community/common/types/CommonTypes";
 
 export const formatDateToISOString = (date: Date) => {
@@ -262,6 +264,27 @@ export const calendarDayStartMillis = (
     .startOf("day")
     .toMillis();
 
+export const calendarDayEndMillis = (date: string, zone?: string): number =>
+  DateTime.fromISO(date, { zone: isValidZone(zone) ? zone : "local" })
+    .endOf("day")
+    .toMillis();
+
+export const getDateRangeMillis = (
+  startDate: string,
+  endDate: string,
+  zone?: string
+): DateRangeMillis => {
+  if (!startDate && !endDate) return { startTime: null, endTime: null };
+  const { startDateOfYear, endDateOfYear } = getStartAndEndOfYear(
+    DATE_FORMAT,
+    zone
+  );
+  return {
+    startTime: calendarDayStartMillis(startDate || startDateOfYear, zone),
+    endTime: calendarDayEndMillis(endDate || endDateOfYear, zone)
+  };
+};
+
 export const readsSameWallClock = (
   zone: string,
   otherZone: string
@@ -300,24 +323,14 @@ export const parseTimestampToDate = (timestamp: string): Date => {
 };
 
 export const getStartAndEndOfYear = (
-  format?: string
-): {
-  startDateOfYear: string | DateTime;
-  endDateOfYear: string | DateTime;
-} => {
-  const startOfYear = DateTime.local().startOf("year");
-  const endOfYear = DateTime.local().endOf("year");
-  if (format) {
-    return {
-      startDateOfYear: startOfYear.toFormat(format),
-      endDateOfYear: endOfYear.toFormat(format)
-    };
-  } else {
-    return {
-      startDateOfYear: startOfYear,
-      endDateOfYear: endOfYear
-    };
-  }
+  format: string,
+  zone?: string
+): YearBoundaries => {
+  const now = nowInZone(zone);
+  return {
+    startDateOfYear: now.startOf("year").toFormat(format),
+    endDateOfYear: now.endOf("year").toFormat(format)
+  };
 };
 
 export const getFirstDateOfYear = (year: number) => {
@@ -677,7 +690,7 @@ export const generateTimezoneList = (): TimeZoneOption[] => {
           label: `(GMT${formattedOffset}) ${timezone}`,
           value: timezone
         };
-      } catch (e) {
+      } catch {
         return null;
       }
     })
@@ -829,14 +842,18 @@ export const getLocaleDateString = (date: Date) => {
   });
 };
 
+const convertYYYYMMDDToDateRangeValue = (value: string): DateRange["from"] => {
+  if (value) return convertYYYYMMDDToDateTime(value).toJSDate();
+};
+
 export const convertDateRangeArrayToDateRange = (
   dates: string[]
 ): DateRange | undefined => {
   const [from, to] = dates;
   if (!(from || to)) return undefined;
   return {
-    from: convertYYYYMMDDToDateTime(from).toJSDate(),
-    to: convertYYYYMMDDToDateTime(to).toJSDate()
+    from: convertYYYYMMDDToDateRangeValue(from),
+    to: convertYYYYMMDDToDateRangeValue(to)
   };
 };
 
