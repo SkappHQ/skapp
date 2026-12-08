@@ -1512,6 +1512,10 @@ public class PeopleServiceImpl implements PeopleService {
 	public ResponseEntityDto searchEmployeesByNameOrEmail(PermissionFilterDto permissionFilterDto) {
 		log.info("searchEmployeesByNameOrEmail: execution started");
 
+		if (permissionFilterDto.getLimit() != null && permissionFilterDto.getLimit() < 1) {
+			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_INVALID_SEARCH_LIMIT);
+		}
+
 		List<Employee> employees = employeeDao.findEmployeeByNameEmail(permissionFilterDto.getKeyword(),
 				permissionFilterDto);
 		List<EmployeeDetailedResponseDto> employeeResponseDtos = peopleMapper

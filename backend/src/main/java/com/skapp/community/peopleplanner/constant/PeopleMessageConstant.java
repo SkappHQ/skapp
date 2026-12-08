@@ -68,6 +68,7 @@ public enum PeopleMessageConstant implements MessageConstant {
 	PEOPLE_ERROR_USER_EMAIL_ALREADY_EXIST("api.error.people.employee.user.email.exist"),
 	PEOPLE_ERROR_RESOURCE_NOT_FOUND("api.error.people.employee.resource.not-found"),
 	PEOPLE_ERROR_INVALID_START_END_DATE("api.error.people.employee.invalid.dates"),
+	PEOPLE_ERROR_INVALID_SEARCH_LIMIT("api.error.people.employee.invalid.search-limit"),
 	PEOPLE_ERROR_USER_NOT_HAVING_MANAGER_PERMISSIONS("api.error.people.manager-permission-not.found"),
 	PEOPLE_ERROR_DUPLICATE_IDENTIFICATION_NO("api.error.people.parameter.duplicate.identification.no"),
 	PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED(

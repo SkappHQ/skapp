@@ -303,9 +303,10 @@ export const useGetSearchedEmployees = (
       params: {
         keyword: sanitizedSearchTerm,
         permission: permission,
-        ...(allowEmptySearchTerm && {
-          limit: EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT
-        }),
+        ...(allowEmptySearchTerm &&
+          sanitizedSearchTerm.length === 0 && {
+            limit: EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT
+          }),
         ...(selectedEmployeeId != null && { selectedEmployeeId })
       }
     });
