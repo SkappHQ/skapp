@@ -13,6 +13,10 @@ public interface NotificationService {
 			EmailBodyTemplates emailBodyTemplates, Object commonEmailDynamicFields,
 			NotificationCategory notificationCategory);
 
+	void createNotification(Employee employee, String resourceId, NotificationType notificationType,
+			EmailBodyTemplates emailBodyTemplates, Object commonEmailDynamicFields,
+			NotificationCategory notificationCategory, boolean isManagerNotification);
+
 	ResponseEntityDto getAllNotifications(NotificationsFilterDto notificationsFilterDto);
 
 	ResponseEntityDto markNotificationAsRead(Long id);

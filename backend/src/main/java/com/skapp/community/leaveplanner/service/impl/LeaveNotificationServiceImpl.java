@@ -430,7 +430,7 @@ public class LeaveNotificationServiceImpl implements LeaveNotificationService {
 		PeopleUtil.filterManagersByLeaveRoles(managers)
 			.forEach(employeeManager -> notificationService.createNotification(employeeManager.getManager(),
 					leaveRequestId, notificationType, emailBodyTemplates, leaveEmailDynamicFields,
-					NotificationCategory.LEAVE));
+					NotificationCategory.LEAVE, true));
 	}
 
 }

@@ -77,14 +77,23 @@ public class NotificationServiceImpl implements NotificationService {
 	@Override
 	public void createNotification(Employee employee, String resourceId, NotificationType notificationType,
 			EmailBodyTemplates emailBodyTemplates, Object dynamicFields, NotificationCategory notificationCategory) {
+		createNotification(employee, resourceId, notificationType, emailBodyTemplates, dynamicFields,
+				notificationCategory, false);
+	}
+
+	@Override
+	public void createNotification(Employee employee, String resourceId, NotificationType notificationType,
+			EmailBodyTemplates emailBodyTemplates, Object dynamicFields, NotificationCategory notificationCategory,
+			boolean isManagerNotification) {
 		log.info("createNotification: execution started");
 
-		if (isNotificationDisabledByUser(employee, notificationType)) {
-			log.info("createNotification: skipped as the user has turned off this notification type");
-			return;
-		}
-
 		try {
+			boolean isTurnedOff = isNotificationTurnedOff(employee, notificationType, isManagerNotification);
+			if (isTurnedOff && notificationType != NotificationType.LEAVE_REQUEST_NUDGE) {
+				log.info("createNotification: skipped as the user has turned off this notification type");
+				return;
+			}
+
 			Notification notification = new Notification();
 			notification.setEmployee(employee);
 			notification.setResourceId(resourceId);
@@ -104,7 +113,10 @@ public class NotificationServiceImpl implements NotificationService {
 
 			notificationDao.save(notification);
 
-			pushNotificationService.sendNotification(notification.getEmployee().getEmployeeId(), notification, title);
+			if (!isTurnedOff) {
+				pushNotificationService.sendNotification(notification.getEmployee().getEmployeeId(), notification,
+						title);
+			}
 		}
 		catch (Exception e) {
 			log.error("createNotification: ", e);
@@ -114,9 +126,10 @@ public class NotificationServiceImpl implements NotificationService {
 		log.info("createNotification: execution ended");
 	}
 
-	private boolean isNotificationDisabledByUser(Employee employee, NotificationType notificationType) {
+	private boolean isNotificationTurnedOff(Employee employee, NotificationType notificationType,
+			boolean isManagerNotification) {
 		NotificationSettingsType settingsType = switch (notificationType) {
-			case LEAVE_REQUEST -> NotificationSettingsType.LEAVE_REQUEST;
+			case LEAVE_REQUEST -> isManagerNotification ? NotificationSettingsType.LEAVE_REQUEST : null;
 			case LEAVE_REQUEST_NUDGE -> NotificationSettingsType.LEAVE_REQUEST_NUDGE;
 			default -> null;
 		};
@@ -127,8 +140,8 @@ public class NotificationServiceImpl implements NotificationService {
 		}
 
 		JsonNode notifications = employee.getUser().getSettings().getNotifications();
-		return notifications != null && notifications.has(settingsType.getKey())
-				&& !notifications.get(settingsType.getKey()).asBoolean();
+		JsonNode setting = notifications != null ? notifications.get(settingsType.getKey()) : null;
+		return setting != null && setting.isBoolean() && !setting.booleanValue();
 	}
 
 	private Map<String, String> getNotificationContent(EmailBodyTemplates emailBodyTemplates, Object dynamicFields,
