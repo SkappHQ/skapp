@@ -37,7 +37,7 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
   } = useAttendanceStore((state) => state);
   const theme = useTheme();
   const classes = styles(theme);
-  const status = attendanceParams.slotType;
+  const { slotType: status, slotStartTime } = attendanceParams;
   const [timer, setTimer] = useState(calculateWorkedDuration(attendanceParams));
 
   const isBelow600 = useMediaQuery()(MediaQueries.BELOW_600);
@@ -48,7 +48,6 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
     useGetEmployeeStatus(false);
   const { mutateAsync: updateEmployeeStatus } = useUpdateEmployeeStatus();
   const organizationZone = useOrganizationZone();
-  const { slotStartTime } = attendanceParams;
 
   const hasSlotOrganizationDayEnded = useCallback((): boolean => {
     if (!organizationZone || !slotStartTime) {
