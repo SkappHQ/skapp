@@ -187,6 +187,27 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
       );
       const isRowPending = isDeclinePending || isApprovePending;
 
+      const requestStatusBadge = (
+        <Badge
+          backgroundColor="bg-tertiary-background"
+          textColor="text-secondary-text"
+        >
+          <span role="img" aria-hidden="true">
+            {requestTypeSelector(timesheetRequest?.status)}
+          </span>
+          {pascalCaseFormatter(timesheetRequest?.status)}
+        </Badge>
+      );
+
+      const statusBadge =
+        timesheetRequest?.status === TimeSheetRequestStates.CANCELLED ? (
+          <Tooltip content={translateText(["cancelledStatusTooltip"])}>
+            {requestStatusBadge}
+          </Tooltip>
+        ) : (
+          requestStatusBadge
+        );
+
       return {
         id: timesheetRequest.timeRequestId,
         name: (
@@ -354,22 +375,7 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
             </>
           ) : (
             <>
-              <Tooltip
-                content={translateText(["cancelledStatusTooltip"])}
-                disabled={
-                  timesheetRequest?.status !== TimeSheetRequestStates.CANCELLED
-                }
-              >
-                <Badge
-                  backgroundColor="bg-tertiary-background"
-                  textColor="text-secondary-text"
-                >
-                  <span role="img" aria-hidden="true">
-                    {requestTypeSelector(timesheetRequest?.status)}
-                  </span>
-                  {pascalCaseFormatter(timesheetRequest?.status)}
-                </Badge>
-              </Tooltip>
+              {statusBadge}
               {timesheetRequest?.status === TimeSheetRequestStates.PENDING && (
                 <Box sx={classes.kebabMenuBoxStyle}>
                   <KebabMenu
