@@ -7,12 +7,15 @@ import {
   DailyLogType,
   TimeRecordDataResponseType
 } from "~community/attendance/types/timeSheetTypes";
+import { ManagerTeamType } from "~community/common/types/CommonTypes";
 import { createCSV } from "~community/common/utils/bulkUploadUtils";
+import { concatStrings } from "~community/common/utils/commonUtil";
 import {
   convertDateToFormat,
   getStartAndEndOfYear,
   isDateGraterThanToday
 } from "~community/common/utils/dateTimeUtils";
+import { TeamType } from "~community/people/types/TeamTypes";
 
 import { convertTo24HourByDateString } from "./TimeUtils";
 
@@ -22,11 +25,28 @@ export const buildTimesheetCsvFileName = (
   endDate: string,
   teamName?: string
 ): string => {
-  const dateRange = [startDate, endDate].join(CSV_FILE_NAME_DATE_SEPARATOR);
+  const dateRange = concatStrings(
+    [startDate, endDate],
+    CSV_FILE_NAME_DATE_SEPARATOR
+  );
   const segments = teamName
     ? [prefix, teamName, dateRange]
     : [prefix, dateRange];
-  return segments.join(CSV_FILE_NAME_SEPARATOR);
+  return concatStrings(segments, CSV_FILE_NAME_SEPARATOR);
+};
+
+export const getTeamNameById = (
+  teamId: number | string,
+  allTeams?: TeamType[],
+  managerTeams?: ManagerTeamType[]
+): string | undefined => {
+  const teamIdValue = teamId.toString();
+  return (
+    allTeams?.find((team) => team.teamId.toString() === teamIdValue)
+      ?.teamName ??
+    managerTeams?.find((team) => team.teamId.toString() === teamIdValue)
+      ?.teamName
+  );
 };
 
 export const downloadManagerTimesheetCsv = (

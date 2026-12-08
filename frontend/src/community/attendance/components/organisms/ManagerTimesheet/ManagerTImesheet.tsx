@@ -9,9 +9,15 @@ import ManagerTimesheetRequestTable from "~community/attendance/components/molec
 import TimesheetAnalytics from "~community/attendance/components/molecules/TimesheetAnalytics/TimesheetAnalytics";
 import EmployeeTimesheetPopupController from "~community/attendance/components/organisms/EmployeeTimesheetPopupController/EmployeeTimesheetPopupController";
 import useApproveDenyTimeRequest from "~community/attendance/hooks/useApproveDenyTimeRequest";
+import { useAttendanceStore } from "~community/attendance/store/attendanceStore";
 import { TimeRecordDataResponseType } from "~community/attendance/types/timeSheetTypes";
+import { getTeamNameById } from "~community/attendance/utils/TimesheetCsvUtil";
 import { TableNames } from "~community/common/enums/Table";
 import { useDefaultCapacity } from "~community/configurations/api/timeConfigurationApi";
+import {
+  useGetAllManagerTeams,
+  useGetAllTeams
+} from "~community/people/api/TeamApi";
 
 interface ManagerTimesheetProps {
   showRequestTable?: boolean;
@@ -41,6 +47,18 @@ const ManagerTimesheet = ({
 
   const { data: timeConfigData } = useDefaultCapacity();
 
+  const selectedTeamId = useAttendanceStore(
+    (state) => state.timesheetAnalyticsParams.teamId
+  );
+  const { data: allTeams } = useGetAllTeams();
+  const { data: managerTeamsData } = useGetAllManagerTeams();
+
+  const filteredTeamName = getTeamNameById(
+    selectedTeamId,
+    allTeams,
+    managerTeamsData?.managerTeams
+  );
+
   return (
     <>
       <TimesheetAnalytics
@@ -49,7 +67,7 @@ const ManagerTimesheet = ({
         isManager={true}
         isRecordLoading={isRecordLoading}
         isTeamSelectionAvailable={isTeamSelectionAvailable}
-        selectedTeamName={selectedTeamName}
+        selectedTeamName={filteredTeamName ?? selectedTeamName}
       />
       {showRequestTable && (
         <ManagerTimesheetRequestTable
