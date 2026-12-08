@@ -367,9 +367,11 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 				.in(employeeExportFilterDto.getPermissions());
 			Predicate leaveRolePredicate = roleJoin.get(EmployeeRole_.LEAVE_ROLE)
 				.in(employeeExportFilterDto.getPermissions());
+			Predicate pmRolePredicate = roleJoin.get(EmployeeRole_.PM_ROLE)
+				.in(employeeExportFilterDto.getPermissions());
 
 			Predicate rolePredicate = criteriaBuilder.or(attendanceRolePredicate, peopleRolePredicate,
-					leaveRolePredicate);
+					leaveRolePredicate, pmRolePredicate);
 			predicates.add(rolePredicate);
 			predicates.add(criteriaBuilder.equal(roleJoin.get(EmployeeRole_.IS_SUPER_ADMIN), false));
 		}
