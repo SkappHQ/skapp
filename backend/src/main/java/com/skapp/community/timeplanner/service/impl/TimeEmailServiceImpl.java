@@ -315,8 +315,7 @@ public class TimeEmailServiceImpl implements TimeEmailService {
 	}
 
 	private void setEmailTimeEntryDateFields(AttendanceEmailDynamicFields fields, TimeRequest request) {
-		ZoneId profileZone = timeZoneService.employeeProfileZone(request.getEmployee());
-		ZoneId zoneId = profileZone != null ? profileZone : timeZoneService.organizationTimezone();
+		ZoneId zoneId = timeZoneService.employeeTimezone(request.getEmployee());
 		fields.setTimeEntryDate(DateTimeUtils.toDateAt(request.getRequestedStartTime(), zoneId).toString());
 		fields.setStartTime(DateTimeUtils.epochMillisToAmPmString(request.getRequestedStartTime(), zoneId));
 		fields.setEndTime(DateTimeUtils.epochMillisToAmPmString(request.getRequestedEndTime(), zoneId));

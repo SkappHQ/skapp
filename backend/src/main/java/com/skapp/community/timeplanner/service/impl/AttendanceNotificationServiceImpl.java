@@ -278,8 +278,7 @@ public class AttendanceNotificationServiceImpl implements AttendanceNotification
 	}
 
 	private void setTimeEntryDate(AttendanceEmailDynamicFields fields, TimeRequest request) {
-		ZoneId profileZone = timeZoneService.employeeProfileZone(request.getEmployee());
-		ZoneId zoneId = profileZone != null ? profileZone : timeZoneService.organizationTimezone();
+		ZoneId zoneId = timeZoneService.employeeTimezone(request.getEmployee());
 		fields.setTimeEntryDate(DateTimeUtils.toDateAt(request.getRequestedStartTime(), zoneId).toString());
 	}
 

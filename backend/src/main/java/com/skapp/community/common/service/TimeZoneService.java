@@ -18,6 +18,6 @@ public interface TimeZoneService {
 
 	Instant currentRequestDayStart();
 
-	ZoneId employeeProfileZone(Employee employee);
+	ZoneId employeeTimezone(Employee employee);
 
 }

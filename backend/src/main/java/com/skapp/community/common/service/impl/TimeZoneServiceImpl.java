@@ -61,12 +61,12 @@ public class TimeZoneServiceImpl implements TimeZoneService {
 	}
 
 	@Override
-	public ZoneId employeeProfileZone(Employee employee) {
+	public ZoneId employeeTimezone(Employee employee) {
 		String timezone = employee.getTimeZone();
-		if (StringUtils.isNullOrBlank(timezone) || !DateTimeUtils.isValidTimeZone(timezone)) {
-			return null;
+		if (!StringUtils.isNullOrBlank(timezone) && DateTimeUtils.isValidTimeZone(timezone)) {
+			return ZoneId.of(timezone);
 		}
-		return ZoneId.of(timezone);
+		return organizationTimezone();
 	}
 
 	private String requestHeader(String name) {
