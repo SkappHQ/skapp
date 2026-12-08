@@ -27,7 +27,8 @@ import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import {
   convertDateToFormat,
-  getTimeZoneLabel
+  getTimeZoneLabel,
+  toBrowserTimeZone
 } from "~community/common/utils/dateTimeUtils";
 import useMultiLevelApprovalEnabled from "~community/leave/hooks/useMultiLevelApprovalEnabled";
 import SupervisorSelector from "~community/people/components/molecules/SupervisorSelector/SupervisorSelector";
@@ -668,9 +669,9 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
                     ? {
                         label: getTimeZoneLabel(
                           workTimeZoneDictionary,
-                          values.workTimeZone
+                          toBrowserTimeZone(values.workTimeZone)
                         ),
-                        value: values.workTimeZone
+                        value: toBrowserTimeZone(values.workTimeZone)
                       }
                     : undefined
                 }

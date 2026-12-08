@@ -35,7 +35,8 @@ import {
   convertDateToFormat,
   generateTimeZoneDictionary,
   generateTimezoneList,
-  getTimeZoneLabel
+  getTimeZoneLabel,
+  toBrowserTimeZone
 } from "~community/common/utils/dateTimeUtils";
 import { isValidEmailPattern } from "~community/common/utils/validation";
 import useMultiLevelApprovalEnabled from "~community/leave/hooks/useMultiLevelApprovalEnabled";
@@ -891,9 +892,9 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
                     ? {
                         label: getTimeZoneLabel(
                           workTimeZoneDictionary,
-                          values.workTimeZone
+                          toBrowserTimeZone(values.workTimeZone)
                         ),
-                        value: values.workTimeZone
+                        value: toBrowserTimeZone(values.workTimeZone)
                       }
                     : undefined
                 }

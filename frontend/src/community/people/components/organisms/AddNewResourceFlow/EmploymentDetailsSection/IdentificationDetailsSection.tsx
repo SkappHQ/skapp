@@ -7,6 +7,7 @@ import InputField from "~community/common/components/molecules/InputField/InputF
 import PeopleLayout from "~community/common/components/templates/PeopleLayout/PeopleLayout";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { numberPattern } from "~community/common/regex/regexPatterns";
+import useEmployeeIdentificationContext from "~community/people/hooks/useEmployeeIdentificationContext";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   EEOJobCategoryList,
@@ -38,6 +39,8 @@ const IdentificationDetailsSection = forwardRef<FormMethods, props>(
       setEmployeeIdentificationAndDiversityDetails
     } = usePeopleStore((state) => state);
 
+    const context = useEmployeeIdentificationContext();
+
     const initialValues = useMemo(
       () => ({
         ssn: employeeIdentificationAndDiversityDetails?.ssn || "",
@@ -64,7 +67,10 @@ const IdentificationDetailsSection = forwardRef<FormMethods, props>(
 
     const formik = useFormik({
       initialValues,
-      validationSchema: employeeIdentificationDetailsValidation(translateText),
+      validationSchema: employeeIdentificationDetailsValidation(
+        context,
+        translateText
+      ),
       onSubmit: () => {},
       validateOnChange: false,
       validateOnBlur: true,

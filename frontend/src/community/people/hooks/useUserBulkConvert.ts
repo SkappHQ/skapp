@@ -1,4 +1,5 @@
 import { AccountStatus } from "~community/leave/types/LeaveTypes";
+import { TIME_ZONE_LABEL_SEPARATOR } from "~community/people/constants/stringConstants";
 import { SystemPermissionTypes } from "~community/people/types/AddNewResourceTypes";
 import {
   BulkEmployeeDetails,
@@ -48,7 +49,8 @@ const useUserBulkConvert = () => {
           payrollId: user?.payrollId,
           tin: user?.tin,
           permission: SystemPermissionTypes.EMPLOYEES,
-          timeZone: String(user?.timeZone?.split("-")[0])?.trim(),
+          timeZone:
+            user?.timeZone?.split(TIME_ZONE_LABEL_SEPARATOR)[0]?.trim() ?? null,
           workLocation: user?.workLocation ?? null,
           businessUnit: user?.businessUnit ?? null,
           primaryManager: user?.primaryManager,

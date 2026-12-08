@@ -8,15 +8,11 @@ import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { numberPattern } from "~community/common/regex/regexPatterns";
 import {
-  useCheckPayrollIdExists,
-  useCheckTinExists
-} from "~community/people/api/PeopleApi";
-import {
   PAYROLL_ID_LENGTH,
   TIN_LENGTH
 } from "~community/people/constants/stringConstants";
+import useEmployeeIdentificationContext from "~community/people/hooks/useEmployeeIdentificationContext";
 import { usePeopleStore } from "~community/people/store/store";
-import { EmployeeIdentificationContextType } from "~community/people/types/EmployeeTypes";
 import { FormMethods } from "~community/people/types/PeopleEditTypes";
 import { L3IdentificationAndDiversityDetailsType } from "~community/people/types/PeopleTypes";
 import {
@@ -49,27 +45,11 @@ const IdentificationDetailsSection = forwardRef<FormMethods, Props>(
 
     const { isPeopleAdmin } = useSessionData();
 
-    const employeeIdForExistCheck = employee?.common?.employeeId;
-    const payrollId =
-      employee?.employment?.identificationAndDiversityDetails?.payrollId;
-    const tin = employee?.employment?.identificationAndDiversityDetails?.tin;
-
-    const { data: payrollIdValidation } = useCheckPayrollIdExists(
-      payrollId,
-      employeeIdForExistCheck
+    const context = useEmployeeIdentificationContext(
+      employee?.employment?.identificationAndDiversityDetails?.payrollId,
+      employee?.employment?.identificationAndDiversityDetails?.tin,
+      employee?.common?.employeeId
     );
-
-    const { data: tinValidation } = useCheckTinExists(
-      tin,
-      employeeIdForExistCheck
-    );
-
-    const context: EmployeeIdentificationContextType = {
-      isPayrollIdExists: !(
-        isPeopleAdmin && payrollIdValidation?.isPayrollIdExists
-      ),
-      isTinExists: !(isPeopleAdmin && tinValidation?.isTinExists)
-    };
 
     const initialValues = useMemo<L3IdentificationAndDiversityDetailsType>(
       () =>
