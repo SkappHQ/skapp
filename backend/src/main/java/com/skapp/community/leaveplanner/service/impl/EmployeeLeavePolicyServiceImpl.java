@@ -15,6 +15,7 @@ import com.skapp.community.leaveplanner.mapper.LeaveMapper;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveBalanceDto;
+import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.BulkAssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.BulkAssignPolicyRowDto;
@@ -51,6 +52,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -101,6 +103,14 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		}
 
 		LocalDate effectiveFrom = EmployeeLeavePolicyUtil.resolveEffectiveFrom(assignLeavePolicyRequestDto, employee);
+		if (assignLeavePolicyRequestDto.getEffectiveDateType() == EffectiveDateType.SPECIFIC) {
+			EmployeeLeavePolicyUtil
+				.validateSpecificEffectiveDate(effectiveFrom, employee, policyLeaveService.getCurrentLeaveCycle())
+				.ifPresent(messageKey -> {
+					throw new ModuleException(messageKey);
+				});
+		}
+
 		EmployeeLeavePolicy currentActiveAssignment = employeeLeavePolicyDao
 			.findByEmployeeIdAndLeaveTypeIdAndStatus(employee.getEmployeeId(), policy.getLeaveType().getId(),
 					EmployeeLeavePolicyStatus.ACTIVE)
@@ -165,13 +175,14 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		BulkStatusSummaryDto summary = new BulkStatusSummaryDto();
 		Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes = new HashSet<>();
 		TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+		PolicyLeaveDateWindowDto currentLeaveCycle = policyLeaveService.getCurrentLeaveCycle();
 
 		for (int rowIndex = 0; rowIndex < assignmentRows.size(); rowIndex++) {
 			BulkAssignPolicyRowDto row = assignmentRows.get(rowIndex);
 			String error;
 			try {
 				error = transactionTemplate.execute(status -> validateAndAssignRow(row, employeesByName, policiesByName,
-						activeAssignments, processedEmployeeLeaveTypes));
+						activeAssignments, processedEmployeeLeaveTypes, currentLeaveCycle));
 			}
 			catch (Exception exception) {
 				log.error("bulkAssignLeavePolicies: unexpected failure for row {}", rowIndex, exception);
@@ -263,7 +274,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 	private String validateAndAssignRow(BulkAssignPolicyRowDto row, Map<String, List<Employee>> employeesByName,
 			Map<String, List<LeavePolicy>> policiesByName,
 			Map<EmployeeLeaveTypeKey, EmployeeLeavePolicy> activeAssignments,
-			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes) {
+			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes, PolicyLeaveDateWindowDto currentLeaveCycle) {
 		List<Employee> matchingEmployees = employeesByName
 			.getOrDefault(StringUtils.normalizeName(row.getEmployeeName()), List.of());
 		if (matchingEmployees.isEmpty()) {
@@ -322,6 +333,11 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			effectiveFrom = DateTimeUtils.parseDayMonthYearDate(row.getEffectiveDate());
 			if (effectiveFrom == null) {
 				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_INVALID_DATE);
+			}
+			Optional<LeaveMessageConstant> effectiveDateError = EmployeeLeavePolicyUtil
+				.validateSpecificEffectiveDate(effectiveFrom, employee, currentLeaveCycle);
+			if (effectiveDateError.isPresent()) {
+				return messageUtil.getMessage(effectiveDateError.get());
 			}
 			effectiveDateType = EffectiveDateType.SPECIFIC;
 		}
