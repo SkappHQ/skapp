@@ -1,5 +1,7 @@
 package com.skapp.community.common.constant;
 
+import java.util.Map;
+
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -38,5 +40,8 @@ public class CommonConstants {
 	public static final String IMAGE_CONTENT_TYPE_PREFIX = "image/";
 
 	public static final String TIMEZONE_HEADER = "X-Timezone";
+
+	public static final Map<String, String> LEGACY_FIXED_OFFSET_ZONE_IDS = Map.of("EST", "America/Panama", "MST",
+			"America/Phoenix", "HST", "Pacific/Honolulu");
 
 }
