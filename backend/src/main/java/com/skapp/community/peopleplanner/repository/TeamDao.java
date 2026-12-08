@@ -33,4 +33,6 @@ public interface TeamDao extends JpaRepository<Team, Long>, TeamRepository {
 
 	Team findByTeamId(Long teamId);
 
+	List<Team> findByTeamIdInAndIsActiveTrue(List<Long> teamIds);
+
 }
