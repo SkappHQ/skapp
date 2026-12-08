@@ -92,3 +92,5 @@ export enum HttpMethods {
 }
 
 export const ORGANIZATION_THEME_COLOR_KEY = "organizationThemeColor";
+
+export const HYPHEN = "-";

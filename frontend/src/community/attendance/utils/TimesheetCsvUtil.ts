@@ -6,6 +6,7 @@ import {
   DailyLogType,
   TimeRecordDataResponseType
 } from "~community/attendance/types/timeSheetTypes";
+import { HYPHEN } from "~community/common/constants/stringConstants";
 import { ManagerTeamType } from "~community/common/types/CommonTypes";
 import { createCSV } from "~community/common/utils/bulkUploadUtils";
 import { concatStrings } from "~community/common/utils/commonUtil";
@@ -15,7 +16,6 @@ import {
   isDateGraterThanToday
 } from "~community/common/utils/dateTimeUtils";
 import { TeamType } from "~community/people/types/TeamTypes";
-import { HYPHEN } from "~enterprise/common/constants/stringConstants";
 
 import { convertTo24HourByDateString } from "./TimeUtils";
 
