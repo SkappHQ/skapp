@@ -21,6 +21,7 @@ import AddTeamSelectMembers from "~community/people/components/molecules/AddTeam
 import { characterLengths } from "~community/people/constants/stringConstants";
 import { MemberTypes } from "~community/people/enums/TeamEnums";
 import { usePeopleStore } from "~community/people/store/store";
+import { SystemPermissionTypes } from "~community/people/types/AddNewResourceTypes";
 import {
   EmployeeDataType,
   EmployeeType
@@ -235,7 +236,10 @@ const AddEditTeamModal = ({
   };
 
   const { data: searchedEmployeesData } = useGetSearchedEmployees(
-    searchTerm?.length > 0 ? searchTerm : ""
+    searchTerm?.length > 0 ? searchTerm : "",
+    SystemPermissionTypes.EMPLOYEES,
+    undefined,
+    true
   );
 
   const suggestions = useMemo(() => {

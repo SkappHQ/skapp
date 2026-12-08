@@ -278,7 +278,8 @@ export const useAddUserBulkEntitlementsWithoutCSV = (
 export const useGetSearchedEmployees = (
   searchTerm: string,
   permission: SystemPermissionTypes = SystemPermissionTypes.EMPLOYEES,
-  selectedEmployeeId?: number | null
+  selectedEmployeeId?: number | null,
+  allowEmptySearchTerm: boolean = false
 ) => {
   const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_DELAY);
   const queryKey = peopleQueryKeys.EMPLOYEE_SEARCH(
@@ -311,7 +312,8 @@ export const useGetSearchedEmployees = (
     queryFn,
     refetchOnWindowFocus: false,
     enabled:
-      debouncedSearchTerm.length > 0 && debouncedSearchTerm === searchTerm
+      (allowEmptySearchTerm || debouncedSearchTerm.length > 0) &&
+      debouncedSearchTerm === searchTerm
   });
 };
 
