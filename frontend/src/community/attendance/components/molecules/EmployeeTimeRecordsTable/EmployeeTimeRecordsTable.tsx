@@ -505,6 +505,7 @@ const EmployeeTimeRecordsTable = ({
             if (exportRecordData) {
               downloadManagerTimesheetCsv(
                 exportRecordData,
+                translateText(["allTimesheetCsvFilePrefix"]),
                 timesheetAnalyticsParams?.startDate,
                 timesheetAnalyticsParams?.endDate,
                 teamName

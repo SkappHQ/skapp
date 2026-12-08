@@ -1,12 +1,11 @@
 import {
-  ALL_TIMESHEET_CSV_FILE_PREFIX,
-  CSV_FILE_NAME_SEPARATOR
-} from "~community/attendance/constants/constants";
-import {
   DailyLogType,
   TimeRecordDataResponseType
 } from "~community/attendance/types/timeSheetTypes";
-import { HYPHEN } from "~community/common/constants/stringConstants";
+import {
+  HYPHEN,
+  UNDERSCORE
+} from "~community/common/constants/stringConstants";
 import { ManagerTeamType } from "~community/common/types/CommonTypes";
 import { createCSV } from "~community/common/utils/bulkUploadUtils";
 import { concatStrings } from "~community/common/utils/commonUtil";
@@ -29,7 +28,7 @@ export const buildTimesheetCsvFileName = (
   const segments = teamName
     ? [prefix, teamName, dateRange]
     : [prefix, dateRange];
-  return concatStrings(segments, CSV_FILE_NAME_SEPARATOR);
+  return concatStrings(segments, UNDERSCORE);
 };
 
 export const getTeamNameById = (
@@ -49,6 +48,7 @@ export const getTeamNameById = (
 
 export const downloadManagerTimesheetCsv = (
   recordData: TimeRecordDataResponseType,
+  fileNamePrefix: string,
   startTime: string,
   endTime: string,
   teamName?: string
@@ -103,12 +103,7 @@ export const downloadManagerTimesheetCsv = (
   });
   createCSV(
     stream,
-    buildTimesheetCsvFileName(
-      ALL_TIMESHEET_CSV_FILE_PREFIX,
-      periodStart,
-      periodEnd,
-      teamName
-    )
+    buildTimesheetCsvFileName(fileNamePrefix, periodStart, periodEnd, teamName)
   );
 };
 
