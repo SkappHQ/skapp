@@ -102,7 +102,10 @@ const EmployeeAutocompleteSearch = ({
       onOpen={onOpen}
       onClose={onClose}
       inputValue={inputValue}
-      slotProps={{ popper: { sx: { zIndex: ZIndexEnums.NEWMODAL } } }}
+      slotProps={{
+        popper: { sx: { zIndex: ZIndexEnums.NEWMODAL } },
+        listbox: { sx: { maxHeight: "15rem" } }
+      }}
       onInputChange={(_event, value, reason) => onInputChange(value, reason)}
       onChange={(_event, value: EmployeeOptionType | null) => {
         if (value !== null) {
