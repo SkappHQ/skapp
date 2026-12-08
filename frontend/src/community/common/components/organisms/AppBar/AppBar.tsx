@@ -91,8 +91,9 @@ const AppBar = ({ isDrawerAvailable = true }: Props) => {
     localStorage.setItem("unReadMsgCount", unreadCount.toString());
   }, [setNotifyData, unreadCount]);
 
-  const isAttendanceEmployee =
-    user?.roles?.includes(EmployeeTypes.ATTENDANCE_EMPLOYEE) ?? false;
+  const isAttendanceEmployee = user?.roles?.includes(
+    EmployeeTypes.ATTENDANCE_EMPLOYEE
+  );
   const isTimeClockEnabled = employee?.isTimeClockEnabled !== false;
 
   return (
