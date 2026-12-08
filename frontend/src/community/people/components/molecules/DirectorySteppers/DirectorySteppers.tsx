@@ -42,7 +42,8 @@ const DirectorySteppers = ({
 
   const router = useRouter();
 
-  const { isSuperAdmin, isPeopleAdmin, userId } = useSessionData();
+  const { isSuperAdmin, isPeopleAdmin, isPeopleManager, userId } =
+    useSessionData();
 
   const { setNextStep, currentStep } = usePeopleStore((state) => state);
 
@@ -71,6 +72,11 @@ const DirectorySteppers = ({
     ManagerTypes.ATTENDANCE_MANAGER || AdminTypes.ATTENDANCE_ADMIN
   );
 
+  const isSupervisor =
+    supervisedData?.isPrimaryManager ||
+    supervisedData?.isSecondaryManager ||
+    supervisedData?.isTeamSupervisor;
+
   const isEditView = !isIndividualView && !isAccountView;
   const isSelfView = employeeId === userId;
 
@@ -81,21 +87,13 @@ const DirectorySteppers = ({
       if (isLeaveAdmin || canAssignLeavePolicies) {
         setIsLeaveTabVisible(true);
       } else if (supervisedData && isLeaveManager) {
-        const isManager =
-          supervisedData.isPrimaryManager ||
-          supervisedData.isSecondaryManager ||
-          supervisedData.isTeamSupervisor;
-        setIsLeaveTabVisible(isManager);
+        setIsLeaveTabVisible(isSupervisor);
       }
 
       if (isAttendanceAdmin) {
         setIsTimeTabVisible(true);
       } else if (supervisedData && isAttendanceManager) {
-        const isManager =
-          supervisedData.isPrimaryManager ||
-          supervisedData.isSecondaryManager ||
-          supervisedData.isTeamSupervisor;
-        setIsTimeTabVisible(isManager);
+        setIsTimeTabVisible(isSupervisor);
       }
     }
   }, [supervisorDataLoading, supervisedData, canAssignLeavePolicies]);
@@ -107,7 +105,8 @@ const DirectorySteppers = ({
     ...(isEditView
       ? [translateText(["editAllInfo", "systemPermissions"])]
       : []),
-    ...(isEditView && (isSuperAdmin || isPeopleAdmin)
+    ...(isEditView &&
+    (isSuperAdmin || isPeopleAdmin || (isPeopleManager && isSupervisor))
       ? [translateText(["editAllInfo", "timeline"])]
       : []),
     ...(isLeaveTabVisible &&
