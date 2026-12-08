@@ -157,6 +157,10 @@ const getDrawerRoutes = ({
       }
 
       if (route?.name === "Leave") {
+        if (!userRoles?.includes(EmployeeTypes.LEAVE_EMPLOYEE)) {
+          return null;
+        }
+
         const canViewLeavePolicies = userRoles?.some((role) =>
           [
             AdminTypes.SUPER_ADMIN,
@@ -169,10 +173,6 @@ const getDrawerRoutes = ({
           canViewLeavePolicies &&
           (isLeavePoliciesEnabled || isLeavePoliciesConfigError)
         );
-
-        if (!userRoles?.includes(EmployeeTypes.LEAVE_EMPLOYEE)) {
-          return null;
-        }
 
         const isLeaveEmployeeWithoutManagerOrAdminRole =
           userRoles?.includes(EmployeeTypes.LEAVE_EMPLOYEE) &&
