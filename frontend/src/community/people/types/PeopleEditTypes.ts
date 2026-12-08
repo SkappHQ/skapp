@@ -20,7 +20,7 @@ export enum EditPeopleFormStatus {
 
 export interface FormMethods {
   validateForm: () => Promise<Record<string, string>>;
-  submitForm: () => void;
+  submitForm: () => Promise<void>;
   resetForm: () => void;
   setFieldError?: (field: string, error: string) => void;
 }
