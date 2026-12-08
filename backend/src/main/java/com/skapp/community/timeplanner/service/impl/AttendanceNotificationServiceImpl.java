@@ -2,7 +2,7 @@ package com.skapp.community.timeplanner.service.impl;
 
 import com.skapp.community.common.model.User;
 import com.skapp.community.common.service.NotificationService;
-import com.skapp.community.common.service.OrganizationService;
+import com.skapp.community.common.service.TimeZoneService;
 import com.skapp.community.common.type.EmailBodyTemplates;
 import com.skapp.community.common.type.NotificationCategory;
 import com.skapp.community.common.type.NotificationType;
@@ -32,7 +32,7 @@ public class AttendanceNotificationServiceImpl implements AttendanceNotification
 
 	private final EmployeeManagerDao employeeManagerDao;
 
-	private final OrganizationService organizationService;
+	private final TimeZoneService timeZoneService;
 
 	@Override
 	public void sendTimeEntryRequestSubmittedEmployeeNotification(TimeRequest timeRequest) {
@@ -278,7 +278,8 @@ public class AttendanceNotificationServiceImpl implements AttendanceNotification
 	}
 
 	private void setTimeEntryDate(AttendanceEmailDynamicFields fields, TimeRequest request) {
-		ZoneId zoneId = organizationService.getOrganizationZoneId();
+		ZoneId profileZone = timeZoneService.employeeProfileZone(request.getEmployee());
+		ZoneId zoneId = profileZone != null ? profileZone : timeZoneService.organizationTimezone();
 		fields.setTimeEntryDate(DateTimeUtils.toDateAt(request.getRequestedStartTime(), zoneId).toString());
 	}
 

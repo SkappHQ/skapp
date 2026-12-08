@@ -2,7 +2,7 @@ package com.skapp.community.timeplanner.service.impl;
 
 import com.skapp.community.common.model.User;
 import com.skapp.community.common.service.EmailService;
-import com.skapp.community.common.service.OrganizationService;
+import com.skapp.community.common.service.TimeZoneService;
 import com.skapp.community.common.type.EmailBodyTemplates;
 import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.leaveplanner.model.LeaveRequest;
@@ -30,7 +30,7 @@ public class TimeEmailServiceImpl implements TimeEmailService {
 
 	private final EmployeeManagerDao employeeManagerDao;
 
-	private final OrganizationService organizationService;
+	private final TimeZoneService timeZoneService;
 
 	@Override
 	public void sendNonWorkingDaySingleDayPendingLeaveRequestCancelEmployeeEmail(LeaveRequest leaveRequest) {
@@ -315,7 +315,8 @@ public class TimeEmailServiceImpl implements TimeEmailService {
 	}
 
 	private void setEmailTimeEntryDateFields(AttendanceEmailDynamicFields fields, TimeRequest request) {
-		ZoneId zoneId = organizationService.getOrganizationZoneId();
+		ZoneId profileZone = timeZoneService.employeeProfileZone(request.getEmployee());
+		ZoneId zoneId = profileZone != null ? profileZone : timeZoneService.organizationTimezone();
 		fields.setTimeEntryDate(DateTimeUtils.toDateAt(request.getRequestedStartTime(), zoneId).toString());
 		fields.setStartTime(DateTimeUtils.epochMillisToAmPmString(request.getRequestedStartTime(), zoneId));
 		fields.setEndTime(DateTimeUtils.epochMillisToAmPmString(request.getRequestedEndTime(), zoneId));
