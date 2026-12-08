@@ -449,8 +449,7 @@
         "peopleModule": "People Module",
         "esignModule": "E-Signature Module",
         "pmModule": "Project Management",
-        "invoiceModule": "Invoice",
-        "crmModule": "CRM"
+        "crmModule": "CRM Module"
       },
       "selectedFiltersFilterItems": {
         "male": "Male",
@@ -479,8 +478,6 @@
         "esign_employee": "E-Sign Employee",
         "pm_admin": "Project Management Admin",
         "pm_employee": "Project Management Employee",
-        "invoice_admin": "Invoice Admin",
-        "invoice_manager": "Invoice Manager",
         "crm_admin": "CRM Admin",
         "crm_sales_manager": "CRM Sales Manager",
         "crm_sales_representative": "CRM Sales Representative"

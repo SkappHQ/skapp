@@ -369,13 +369,9 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 				.in(employeeExportFilterDto.getPermissions());
 			Predicate pmRolePredicate = roleJoin.get(EmployeeRole_.PM_ROLE)
 				.in(employeeExportFilterDto.getPermissions());
-			Predicate invoiceRolePredicate = roleJoin.get(EmployeeRole_.INVOICE_ROLE)
-				.in(employeeExportFilterDto.getPermissions());
-			Predicate crmRolePredicate = roleJoin.get(EmployeeRole_.CRM_ROLE)
-				.in(employeeExportFilterDto.getPermissions());
 
 			Predicate rolePredicate = criteriaBuilder.or(attendanceRolePredicate, peopleRolePredicate,
-					leaveRolePredicate, pmRolePredicate, invoiceRolePredicate, crmRolePredicate);
+					leaveRolePredicate, pmRolePredicate);
 			predicates.add(rolePredicate);
 			predicates.add(criteriaBuilder.equal(roleJoin.get(EmployeeRole_.IS_SUPER_ADMIN), false));
 		}
@@ -1519,8 +1515,6 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		if (roleRoot != null && rolePredicates != null) {
 			rolePredicates.add(roleRoot.get(EmployeeRole_.ESIGN_ROLE).in(employeeFilterDto.getPermissions()));
 			rolePredicates.add(roleRoot.get(EmployeeRole_.PM_ROLE).in(employeeFilterDto.getPermissions()));
-			rolePredicates.add(roleRoot.get(EmployeeRole_.INVOICE_ROLE).in(employeeFilterDto.getPermissions()));
-			rolePredicates.add(roleRoot.get(EmployeeRole_.CRM_ROLE).in(employeeFilterDto.getPermissions()));
 		}
 	}
 
