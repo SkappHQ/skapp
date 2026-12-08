@@ -425,6 +425,11 @@ public class DateTimeUtils {
 		return AVAILABLE_ZONE_IDS.contains(timeZone);
 	}
 
+	/**
+	 * Maps a legacy short zone id to its region id; other ids are returned unchanged. For
+	 * example, {@code IST} gives {@code Asia/Kolkata}, {@code EST} gives
+	 * {@code America/Panama} and {@code Asia/Colombo} stays {@code Asia/Colombo}.
+	 */
 	public static String toRegionZoneId(String timeZone) {
 		if (timeZone == null || AVAILABLE_ZONE_IDS.contains(timeZone)) {
 			return timeZone;
