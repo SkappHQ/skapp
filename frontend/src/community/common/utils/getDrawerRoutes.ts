@@ -171,18 +171,7 @@ const getDrawerRoutes = ({
         );
 
         if (!userRoles?.includes(EmployeeTypes.LEAVE_EMPLOYEE)) {
-          if (!isLeavePoliciesVisible) {
-            return null;
-          }
-
-          return {
-            id: route?.id,
-            name: "Leave Policies",
-            url: ROUTES.LEAVE.LEAVE_POLICIES,
-            icon: route?.icon,
-            hasSubTree: false,
-            featureBadge: (route as RouteWithBadge)?.badge
-          };
+          return null;
         }
 
         const isLeaveEmployeeWithoutManagerOrAdminRole =
