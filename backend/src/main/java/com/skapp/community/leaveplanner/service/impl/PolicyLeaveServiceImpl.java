@@ -540,7 +540,8 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 			.toList();
 		long employeeCount = policyLeaveRequestDao.countEmployeesInScope(teamIds, viewerEmployeeId, true);
 		Map<LocalDate, List<Holiday>> holidaysByDate = holidayDao
-			.findAllByIsActiveTrueAndDateBetween(startDate, endDate)
+			.findAllActiveHolidaysBetweenForWorkLocation(startDate, endDate,
+					currentUser.getEmployee().getWorkLocation())
 			.stream()
 			.collect(Collectors.groupingBy(Holiday::getDate));
 		Set<DayOfWeek> workingDays = resolveWorkingDays();
