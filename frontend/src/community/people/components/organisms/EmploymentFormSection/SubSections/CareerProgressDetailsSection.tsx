@@ -296,6 +296,7 @@ const CareerProgressDetailsSection = ({
                     id="add-new-job-title-button"
                     label={translateText(["jobFamily"])}
                     placeholder={translateText(["selectJobFamily"])}
+                    error={errors.jobFamilyId ?? ""}
                     componentStyle={{ mt: "0rem" }}
                     fieldButtonAction={() => {
                       setIsJobFamilyModalOpen(true);
