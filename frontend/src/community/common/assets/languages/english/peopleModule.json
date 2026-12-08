@@ -448,6 +448,7 @@
         "leaveModule": "Leave Module",
         "peopleModule": "People Module",
         "esignModule": "E-Signature Module",
+        "pmModule": "Project Management",
         "crmModule": "CRM Module"
       },
       "selectedFiltersFilterItems": {
@@ -475,6 +476,8 @@
         "esign_admin": "E-Sign Admin",
         "esign_sender": "E-Sign Sender",
         "esign_employee": "E-Sign Employee",
+        "pm_admin": "Project Management Admin",
+        "pm_employee": "Project Management Employee",
         "crm_admin": "CRM Admin",
         "crm_sales_manager": "CRM Sales Manager",
         "crm_sales_representative": "CRM Sales Representative"
