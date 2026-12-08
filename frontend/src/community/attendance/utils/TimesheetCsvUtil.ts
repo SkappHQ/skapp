@@ -1,6 +1,5 @@
 import {
   ALL_TIMESHEET_CSV_FILE_PREFIX,
-  CSV_FILE_NAME_DATE_SEPARATOR,
   CSV_FILE_NAME_SEPARATOR
 } from "~community/attendance/constants/constants";
 import {
@@ -16,6 +15,7 @@ import {
   isDateGraterThanToday
 } from "~community/common/utils/dateTimeUtils";
 import { TeamType } from "~community/people/types/TeamTypes";
+import { HYPHEN } from "~enterprise/common/constants/stringConstants";
 
 import { convertTo24HourByDateString } from "./TimeUtils";
 
@@ -25,10 +25,7 @@ export const buildTimesheetCsvFileName = (
   endDate: string,
   teamName?: string
 ): string => {
-  const dateRange = concatStrings(
-    [startDate, endDate],
-    CSV_FILE_NAME_DATE_SEPARATOR
-  );
+  const dateRange = concatStrings([startDate, endDate], HYPHEN);
   const segments = teamName
     ? [prefix, teamName, dateRange]
     : [prefix, dateRange];

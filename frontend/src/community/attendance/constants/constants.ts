@@ -55,5 +55,3 @@ export const MY_TIMESHEET_CSV_FILE_PREFIX = "MyTimesheet";
 export const ALL_TIMESHEET_CSV_FILE_PREFIX = "AllTimesheet";
 
 export const CSV_FILE_NAME_SEPARATOR = "_";
-
-export const CSV_FILE_NAME_DATE_SEPARATOR = "-";
