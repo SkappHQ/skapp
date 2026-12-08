@@ -237,12 +237,20 @@ const AddEditTeamModal = ({
     setFieldValue("teamSupervisors", teamMembers?.supervisor);
   };
 
+  const handleMemberDropdownOpen = () => {
+    setIsMemberDropdownOpen(true);
+  };
+
+  const handleMemberDropdownClose = () => {
+    setIsMemberDropdownOpen(false);
+  };
+
   const { data: searchedEmployeesData, isFetching: isSearchingEmployees } =
     useGetSearchedEmployees(
       searchTerm,
       SystemPermissionTypes.EMPLOYEES,
       undefined,
-      isPeopleAdmin && isMemberDropdownOpen
+      isMemberDropdownOpen
     );
 
   const suggestions = useMemo(() => {
@@ -380,8 +388,8 @@ const AddEditTeamModal = ({
             value={undefined}
             inputValue={searchTerm}
             isLoading={isSearchingEmployees}
-            onOpen={() => setIsMemberDropdownOpen(true)}
-            onClose={() => setIsMemberDropdownOpen(false)}
+            onOpen={handleMemberDropdownOpen}
+            onClose={handleMemberDropdownClose}
             onInputChange={(value) => setSearchTerm(value)}
             onChange={(value) => onSelectUser(value)}
             error={searchErrors}

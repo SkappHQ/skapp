@@ -10,10 +10,7 @@ import {
 import { rejects } from "assert";
 import { AxiosError, AxiosResponse } from "axios";
 
-import {
-  EMPLOYEE_SEARCH_STALE_TIME_MS,
-  SEARCH_DEBOUNCE_DELAY
-} from "~community/common/constants/commonConstants";
+import { SEARCH_DEBOUNCE_DELAY } from "~community/common/constants/commonConstants";
 import { appModes } from "~community/common/constants/configs";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import useDebounce from "~community/common/hooks/useDebounce";
@@ -44,6 +41,10 @@ import {
   peopleConfigQueryKeys,
   peopleQueryKeys
 } from "~community/people/api/utils/QueryKeys";
+import {
+  EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT,
+  EMPLOYEE_SEARCH_STALE_TIME_MS
+} from "~community/people/constants/configs";
 import { PEOPLE_DIRECTORY_PAGE_SIZE } from "~community/people/constants/stringConstants";
 import { SkillTypes } from "~community/people/enums/PeopleEnums";
 import { usePeopleStore } from "~community/people/store/store";
@@ -302,6 +303,9 @@ export const useGetSearchedEmployees = (
       params: {
         keyword: sanitizedSearchTerm,
         permission: permission,
+        ...(allowEmptySearchTerm && {
+          limit: EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT
+        }),
         ...(selectedEmployeeId != null && { selectedEmployeeId })
       }
     });
