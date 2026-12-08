@@ -1,7 +1,6 @@
 import { Badge, Box, Skeleton, Stack } from "@mui/material";
 import { Breadcrumb, PageHeader } from "@skapp/skapp-ui";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 
 import ClockWidget from "~community/attendance/components/molecules/ClockWidget/ClockWidget";
@@ -33,12 +32,10 @@ interface Props {
 }
 
 const AppBar = ({ isDrawerAvailable = true }: Props) => {
-  const router = useRouter();
   const classes = styles();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [menuTitle, setMenuTitle] = useState<AppBarItemTypes | null>(null);
-  const [showClockWidget, setShowClockWidget] = useState(false);
 
   const queryMatches = useMediaQuery();
   const isBelow600 = queryMatches(MediaQueries.BELOW_600);
@@ -92,11 +89,10 @@ const AppBar = ({ isDrawerAvailable = true }: Props) => {
     localStorage.setItem("unReadMsgCount", unreadCount.toString());
   }, [setNotifyData, unreadCount]);
 
-  useEffect(() => {
-    setShowClockWidget(
-      user?.roles?.includes(EmployeeTypes.ATTENDANCE_EMPLOYEE) || false
-    );
-  }, [user]);
+  const isAttendanceEmployee = user?.roles?.includes(
+    EmployeeTypes.ATTENDANCE_EMPLOYEE
+  );
+  const isTimeClockEnabled = employee?.isTimeClockEnabled !== false;
 
   return (
     <>
@@ -113,7 +109,9 @@ const AppBar = ({ isDrawerAvailable = true }: Props) => {
           <div className="flex w-full flex-row items-center justify-between gap-4">
             {employee ? (
               <Stack sx={classes.userInfoPanelWrapper} ref={userInfoRef}>
-                {showClockWidget && <ClockWidget />}
+                {isAttendanceEmployee && (
+                  <ClockWidget isTimeClockEnabled={isTimeClockEnabled} />
+                )}
                 <div
                   className="cursor-pointer"
                   onClick={() => handleOpenMenu(AppBarItemTypes.NOTIFICATION)}
