@@ -1766,7 +1766,9 @@ public class TimeServiceImpl implements TimeService {
 		}
 		else {
 
-			if (timeRequestDto.getStartTime().isAfter(Instant.now())) {
+			ZoneId organizationZone = timeZoneService.organizationTimezone();
+			if (DateTimeUtils.toDateAt(timeRequestDto.getStartTime(), organizationZone)
+				.isAfter(DateTimeUtils.currentDateAt(organizationZone))) {
 				throw new ModuleException(TimeMessageConstant.TIME_ERROR_CANNOT_ADD_REQUEST_FOR_FUTURE);
 			}
 
