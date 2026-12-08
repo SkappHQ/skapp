@@ -42,9 +42,6 @@ public class Notification extends Auditable<String> {
 	@Column(name = "is_type_viewed")
 	private Boolean isTypeViewed = false;
 
-	@Column(name = "is_suppressed")
-	private Boolean isSuppressed = false;
-
 	@Enumerated(EnumType.STRING)
 	@Column(name = "notification_type", columnDefinition = "varchar(255)")
 	private NotificationType notificationType;
