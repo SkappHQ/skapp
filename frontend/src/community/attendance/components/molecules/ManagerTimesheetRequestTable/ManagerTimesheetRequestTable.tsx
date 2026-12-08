@@ -1,8 +1,8 @@
 import { Box, CircularProgress, IconButton, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { Badge, ButtonV2 } from "@skapp/skapp-ui";
+import { Badge, ButtonV2, Tooltip } from "@skapp/skapp-ui";
 import { useRouter } from "next/navigation";
-import { FC, JSX } from "react";
+import { FC } from "react";
 
 import { useCancelTimeRequest } from "~community/attendance/api/AttendanceEmployeeApi";
 import { DEFAULT_TOTAL_HOURS } from "~community/attendance/constants/constants";
@@ -35,10 +35,10 @@ import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { IconName } from "~community/common/types/IconTypes";
-import { pascalCaseFormatter } from "~community/common/utils/commonUtil";
 import { formatDateWithOrdinalIndicator } from "~community/common/utils/dateTimeUtils";
 
 import TimesheetRequestFilterBody from "../TimesheetRequestFilterBody/TimesheetRequestFilterBody";
+import TimesheetRequestStatusBadge from "../TimesheetRequestStatusBadge/TimesheetRequestStatusBadge";
 import styles from "./styles";
 
 interface Props {
@@ -141,21 +141,6 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
   ];
 
   const { mutate: cancelMutate } = useCancelTimeRequest(onSuccess, onError);
-
-  const requestTypeSelector = (status: string): JSX.Element => {
-    switch (status) {
-      case TimeSheetRequestStates.PENDING:
-        return <Icon name={IconName.PENDING_STATUS_ICON} />;
-      case TimeSheetRequestStates.APPROVED:
-        return <Icon name={IconName.APPROVED_STATUS_ICON} />;
-      case TimeSheetRequestStates.DENIED:
-        return <Icon name={IconName.DENIED_STATUS_ICON} />;
-      case TimeSheetRequestStates.CANCELLED:
-        return <Icon name={IconName.CANCELLED_STATUS_ICON} />;
-      default:
-        return <></>;
-    }
-  };
 
   const columns = [
     { field: "name", headerName: translateText(["nameHeaderTxt"]) },
@@ -284,75 +269,77 @@ const ManagerTimesheetRequestTable: FC<Props> = ({
         status:
           timesheetRequest?.status === TimeSheetRequestStates.PENDING ? (
             <>
-              <IconButton
-                sx={{
-                  backgroundColor: theme.palette.grey[100],
-                  margin: "0rem 0.75rem 0rem auto",
-                  ...classes.actionButtonStateStyles(
-                    isDeclinePending,
-                    isRowPending,
-                    theme.palette.grey[100]
-                  )
-                }}
-                disabled={isApproveDenyLoading}
-                aria-busy={isDeclinePending}
-                aria-label={translateText(["declineButton.label"], {
-                  recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-                })}
-                aria-description={translateText(["declineButton.description"], {
-                  recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-                })}
-                onClick={() => {
-                  declineTimesheetRequest(timesheetRequest?.timeRequestId);
-                }}
-              >
-                {isDeclinePending ? (
-                  <CircularProgress size={20} />
-                ) : (
-                  <CloseIcon fill="black" />
-                )}
-              </IconButton>
-              <IconButton
-                sx={{
-                  backgroundColor: theme.palette.secondary.light,
-                  border: `0.0625rem solid ${theme.palette.secondary.dark}`,
-                  margin: "0rem auto 0rem 0rem",
-                  ...classes.actionButtonStateStyles(
-                    isApprovePending,
-                    isRowPending,
-                    theme.palette.secondary.light
-                  )
-                }}
-                disabled={isApproveDenyLoading}
-                aria-busy={isApprovePending}
-                aria-label={translateText(["approveButton.label"], {
-                  recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-                })}
-                aria-description={translateText(["approveButton.description"], {
-                  recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
-                })}
-                onClick={() => {
-                  approveTimesheetRequest(timesheetRequest?.timeRequestId);
-                }}
-              >
-                {isApprovePending ? (
-                  <CircularProgress size={20} />
-                ) : (
-                  <CheckIcon fill={theme.palette.primary.dark} />
-                )}
-              </IconButton>
+              <Tooltip content={translateText(["declineButton.tooltip"])}>
+                <IconButton
+                  sx={{
+                    backgroundColor: theme.palette.grey[100],
+                    margin: "0rem 0.75rem 0rem auto",
+                    ...classes.actionButtonStateStyles(
+                      isDeclinePending,
+                      isRowPending,
+                      theme.palette.grey[100]
+                    )
+                  }}
+                  disabled={isApproveDenyLoading}
+                  aria-busy={isDeclinePending}
+                  aria-label={translateText(["declineButton.label"], {
+                    recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                  })}
+                  aria-description={translateText(
+                    ["declineButton.description"],
+                    {
+                      recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                    }
+                  )}
+                  onClick={() => {
+                    declineTimesheetRequest(timesheetRequest?.timeRequestId);
+                  }}
+                >
+                  {isDeclinePending ? (
+                    <CircularProgress size={20} />
+                  ) : (
+                    <CloseIcon fill="black" />
+                  )}
+                </IconButton>
+              </Tooltip>
+              <Tooltip content={translateText(["approveButton.tooltip"])}>
+                <IconButton
+                  sx={{
+                    backgroundColor: theme.palette.secondary.light,
+                    border: `0.0625rem solid ${theme.palette.secondary.dark}`,
+                    margin: "0rem auto 0rem 0rem",
+                    ...classes.actionButtonStateStyles(
+                      isApprovePending,
+                      isRowPending,
+                      theme.palette.secondary.light
+                    )
+                  }}
+                  disabled={isApproveDenyLoading}
+                  aria-busy={isApprovePending}
+                  aria-label={translateText(["approveButton.label"], {
+                    recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                  })}
+                  aria-description={translateText(
+                    ["approveButton.description"],
+                    {
+                      recordName: `${timesheetRequest?.employee?.firstName} ${timesheetRequest?.employee?.lastName}`
+                    }
+                  )}
+                  onClick={() => {
+                    approveTimesheetRequest(timesheetRequest?.timeRequestId);
+                  }}
+                >
+                  {isApprovePending ? (
+                    <CircularProgress size={20} />
+                  ) : (
+                    <CheckIcon fill={theme.palette.primary.dark} />
+                  )}
+                </IconButton>
+              </Tooltip>
             </>
           ) : (
             <>
-              <Badge
-                backgroundColor="bg-tertiary-background"
-                textColor="text-secondary-text"
-              >
-                <span role="img" aria-hidden="true">
-                  {requestTypeSelector(timesheetRequest?.status)}
-                </span>
-                {pascalCaseFormatter(timesheetRequest?.status)}
-              </Badge>
+              <TimesheetRequestStatusBadge status={timesheetRequest?.status} />
               {timesheetRequest?.status === TimeSheetRequestStates.PENDING && (
                 <Box sx={classes.kebabMenuBoxStyle}>
                   <KebabMenu

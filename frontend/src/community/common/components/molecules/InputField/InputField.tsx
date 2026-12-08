@@ -52,6 +52,7 @@ interface Props {
   inputBaseStyle?: SxProps;
   tooltip?: string;
   isDisabled?: boolean;
+  isTooltipDisabled?: boolean;
   labelStyles?: SxProps;
   onMouseEnter?: () => void | Promise<void>;
   onMouseLeave?: () => void | Promise<void>;
@@ -100,6 +101,7 @@ const InputField = ({
   helperTxtStyles,
   tooltip,
   isDisabled = false,
+  isTooltipDisabled = isDisabled,
   labelStyles,
   startAdornment = null,
   endAdornment = null,
@@ -227,7 +229,7 @@ const InputField = ({
           >
             <Tooltip
               error={!!error}
-              isDisabled={isDisabled}
+              isDisabled={isTooltipDisabled}
               title={tooltip}
               open={open}
               id={tooltipId}
