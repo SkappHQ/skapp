@@ -105,9 +105,11 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			.findByEmployeeIdAndLeaveTypeIdAndStatus(employee.getEmployeeId(), policy.getLeaveType().getId(),
 					EmployeeLeavePolicyStatus.ACTIVE)
 			.orElse(null);
+
 		if (EmployeeLeavePolicyUtil.isPolicyAlreadyAssigned(currentActiveAssignment, policy)) {
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED);
 		}
+
 		EmployeeLeavePolicy employeeLeavePolicy = assignPolicyToEmployee(employee, policy, effectiveFrom,
 				assignLeavePolicyRequestDto.getEffectiveDateType(), currentActiveAssignment);
 
@@ -299,6 +301,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_DUPLICATE_ROW,
 					new String[] { employee.getFullName(), policy.getLeaveType().getName() });
 		}
+
 		EmployeeLeavePolicy currentActiveAssignment = activeAssignments.get(employeeLeaveTypeKey);
 		if (EmployeeLeavePolicyUtil.isPolicyAlreadyAssigned(currentActiveAssignment, policy)) {
 			processedEmployeeLeaveTypes.add(employeeLeaveTypeKey);
