@@ -3,7 +3,11 @@ import { RefObject } from "react";
 
 import { useAuth } from "~community/auth/providers/AuthProvider";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { EmployeeTypes } from "~community/common/types/AuthTypes";
+import {
+  EmployeeTypes,
+  ManagerTypes,
+  RepresentativeTypes
+} from "~community/common/types/AuthTypes";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   EmployeeDataFilterTypes,
@@ -58,7 +62,21 @@ const UserRolesSection = ({
 
   const pmRoles = [
     { label: translateText(["admin"]), value: Role.PM_ADMIN },
-    { label: translateText(["member"]), value: Role.PM_EMPLOYEE }
+    { label: translateText(["employee"]), value: Role.PM_EMPLOYEE }
+  ];
+
+  const invoiceRoles = [
+    { label: translateText(["admin"]), value: Role.INVOICE_ADMIN },
+    { label: translateText(["manager"]), value: Role.INVOICE_MANAGER }
+  ];
+
+  const crmRoles = [
+    { label: translateText(["admin"]), value: Role.CRM_ADMIN },
+    { label: translateText(["salesManager"]), value: Role.CRM_SALES_MANAGER },
+    {
+      label: translateText(["salesRepresentative"]),
+      value: Role.CRM_SALES_REPRESENTATIVE
+    }
   ];
 
   const filterData = [
@@ -105,6 +123,26 @@ const UserRolesSection = ({
             filterKey: "permission",
             accessibilityKey: "pm",
             roles: pmRoles
+          }
+        ]
+      : []),
+    ...(user?.roles?.includes(ManagerTypes.INVOICE_MANAGER)
+      ? [
+          {
+            title: translateText(["invoiceModule"]),
+            filterKey: "permission",
+            accessibilityKey: "invoice",
+            roles: invoiceRoles
+          }
+        ]
+      : []),
+    ...(user?.roles?.includes(RepresentativeTypes.CRM_SALES_REPRESENTATIVE)
+      ? [
+          {
+            title: translateText(["crmModule"]),
+            filterKey: "permission",
+            accessibilityKey: "crm",
+            roles: crmRoles
           }
         ]
       : [])
