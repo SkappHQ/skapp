@@ -8,6 +8,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useAuth } from "~community/auth/providers/AuthProvider";
 import ContentLayout from "~community/common/components/templates/ContentLayout/ContentLayout";
 import { appModes } from "~community/common/constants/configs";
+import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
 import UnsavedConfigChangesModal from "~community/configurations/components/molecules/UnsavedConfigChangesModal/UnsavedConfigChangesModal";
@@ -26,6 +27,7 @@ const Configurations: NextPage = () => {
   const isEnterprise = environment === appModes.ENTERPRISE;
   const canManageLeavePolicies = useCanManageLeavePolicies();
   const { isLeavePoliciesEnabled } = useLeavePoliciesEnabled();
+  const { isLeaveModuleEnabled } = useSessionData();
 
   const allTabs = useMemo(
     () =>
@@ -37,16 +39,21 @@ const Configurations: NextPage = () => {
 
   const visibleTabs = useMemo(() => {
     const userRoles = user?.roles || [];
+    const isLeaveTabVisible =
+      isLeaveModuleEnabled &&
+      (canManageLeavePolicies || isLeavePoliciesEnabled);
     return allTabs.filter(
       (tab) =>
         tab.requiredRoles.some((role) => userRoles.includes(role)) &&
-        !(
-          tab.id === "leave" &&
-          !canManageLeavePolicies &&
-          !isLeavePoliciesEnabled
-        )
+        (tab.id !== "leave" || isLeaveTabVisible)
     );
-  }, [allTabs, user?.roles, canManageLeavePolicies, isLeavePoliciesEnabled]);
+  }, [
+    allTabs,
+    user?.roles,
+    canManageLeavePolicies,
+    isLeavePoliciesEnabled,
+    isLeaveModuleEnabled
+  ]);
 
   const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id);
 

@@ -152,7 +152,8 @@ const Drawer = (): JSX.Element => {
         notificationTimesheetCount,
         notificationSignCount,
         isLeavePoliciesEnabled,
-        isLeavePoliciesConfigError
+        isLeavePoliciesConfigError,
+        canViewLeavePolicies
       }),
     [
       user,
@@ -163,7 +164,8 @@ const Drawer = (): JSX.Element => {
       notificationTimesheetCount,
       notificationSignCount,
       isLeavePoliciesEnabled,
-      isLeavePoliciesConfigError
+      isLeavePoliciesConfigError,
+      canViewLeavePolicies
     ]
   );
 
