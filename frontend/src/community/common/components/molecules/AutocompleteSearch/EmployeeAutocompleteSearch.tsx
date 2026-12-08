@@ -109,7 +109,7 @@ const EmployeeAutocompleteSearch = ({
       onInputChange={(_event, value, reason) => onInputChange(value, reason)}
       onChange={(_event, value: EmployeeOptionType | null) => {
         if (value !== null) {
-          const { label, id, ...selectedOption } = value;
+          const { label: _label, id: _id, ...selectedOption } = value;
           onChange(selectedOption);
         }
       }}
