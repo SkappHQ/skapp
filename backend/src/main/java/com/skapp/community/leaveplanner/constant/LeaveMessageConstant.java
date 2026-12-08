@@ -152,7 +152,8 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_POLICY_LEAVE_SEARCH_KEYWORD_MAX_LENGTH("api.error.leave.policy-leave-search-keyword-max-length"),
 	LEAVE_ERROR_POLICY_LEAVE_NOT_CURRENT_APPROVER("api.error.leave.policy-leave-not-current-approver"),
 	LEAVE_ERROR_EMPLOYEE_NOT_ELIGIBLE_FOR_POLICY("api.error.leave.employee-not-eligible-for-policy"),
-	LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE("api.error.leave.bulk-employee-not-eligible");
+	LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE("api.error.leave.bulk-employee-not-eligible"),
+	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED("api.error.leave.leave-policy-already-assigned");
 
 	private final String messageKey;
 

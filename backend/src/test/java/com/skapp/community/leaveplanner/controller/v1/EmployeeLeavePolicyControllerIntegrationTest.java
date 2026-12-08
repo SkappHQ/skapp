@@ -332,18 +332,32 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("Re-assigning the same policy on the same date is idempotent (no duplicate active window)")
+		@DisplayName("Re-assigning the same policy on the same date is rejected and keeps the existing window")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
-		void assign_IdenticalReassign_IsNoOp() throws Exception {
+		void assign_IdenticalReassign_ReturnsBadRequest() throws Exception {
 			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", "2024-03-01")).andExpect(status().isOk());
 			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", "2024-03-01")).andDo(print())
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.results[0].policyId").value(500))
-				.andExpect(jsonPath("$.results[0].effectiveFrom").value("2024-03-01"));
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.results[0].messageKey").value("LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED"));
 
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
-				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500));
+				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500))
+				.andExpect(jsonPath("$.results[0].items[0].effectiveFrom").value("2024-03-01"));
+		}
+
+		@Test
+		@DisplayName("Re-assigning the same policy with a later effective date is rejected and keeps the existing window")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
+		void assign_SamePolicyLaterDate_ReturnsBadRequest() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", "2024-06-01")).andDo(print())
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.results[0].messageKey").value("LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED"));
+
+			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500))
+				.andExpect(jsonPath("$.results[0].items[0].effectiveFrom").value("2023-01-01"));
 		}
 
 		@Test
@@ -671,6 +685,48 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
 				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500));
+		}
+
+		@Test
+		@DisplayName("A row naming a policy the employee already holds is rejected while the other rows still process")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
+		void bulkAssign_SamePolicyAlreadyAssigned_RowRejected() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
+					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", "01/06/2024"));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(1))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].employeeName").value(EMPLOYEE_1_NAME))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error")
+					.value("This leave policy is already assigned to this employee"));
+
+			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500))
+				.andExpect(jsonPath("$.results[0].items[0].effectiveFrom").value("2023-01-01"));
+		}
+
+		@Test
+		@DisplayName("A row after a rejected already-assigned row for the same leave type is rejected as a duplicate")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
+		void bulkAssign_RowAfterAlreadyAssignedRow_RejectedAsDuplicate() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "01/06/2024"),
+					bulkRow(EMPLOYEE_1_NAME, "Annual Senior", "01/06/2024"));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(0))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(2))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(2)))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[1].error", containsString("Duplicate entry")));
+
+			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
+				.andExpect(jsonPath("$.results[0].items[0].policyId").value(500))
+				.andExpect(jsonPath("$.results[0].items[0].effectiveFrom").value("2023-01-01"));
 		}
 
 		@Test
