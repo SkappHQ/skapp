@@ -35,7 +35,7 @@ interface Props {
   notificationSignCount?: number;
   isLeavePoliciesEnabled?: boolean;
   isLeavePoliciesConfigError?: boolean;
-  canViewLeavePolicies?: boolean;
+  canViewLeavePolicies: boolean;
 }
 
 const getDrawerRoutes = ({
@@ -51,7 +51,7 @@ const getDrawerRoutes = ({
   notificationSignCount = 0,
   isLeavePoliciesEnabled = false,
   isLeavePoliciesConfigError = false,
-  canViewLeavePolicies = false
+  canViewLeavePolicies
 }: Props) => {
   const allRoutes = isEnterprise
     ? getEnterpriseDrawerRoutes({
