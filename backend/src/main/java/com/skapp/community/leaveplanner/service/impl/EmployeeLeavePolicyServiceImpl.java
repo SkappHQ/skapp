@@ -9,6 +9,7 @@ import com.skapp.community.common.util.CommonModuleUtils;
 import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.common.util.MessageUtil;
 import com.skapp.community.common.util.StringUtils;
+import com.skapp.community.common.util.Validation;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
 import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.mapper.LeaveMapper;
@@ -55,6 +56,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -144,25 +146,27 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			return new ResponseEntityDto(false, buildBulkAssignResponse(List.of(), new BulkStatusSummaryDto()));
 		}
 
-		Set<String> employeeNames = assignmentRows.stream()
-			.map(row -> StringUtils.normalizeName(row.getEmployeeName()))
+		Set<String> employeeEmails = assignmentRows.stream()
+			.map(row -> StringUtils.normalizeEmail(row.getEmployeeEmail()))
+			.filter(email -> !email.isEmpty())
 			.collect(Collectors.toSet());
 		Set<String> policyNames = assignmentRows.stream()
 			.map(row -> StringUtils.normalizeName(row.getPolicyName()))
 			.collect(Collectors.toSet());
 
-		Map<String, List<Employee>> employeesByName = employeeDao.findEmployeesByExactNames(employeeNames)
-			.stream()
-			.collect(Collectors.groupingBy(employee -> StringUtils.normalizeName(employee.getFullName())));
+		Map<String, Employee> employeesByEmail = employeeEmails.isEmpty() ? Map.of()
+				: employeeDao.findEmployeesByEmailsIgnoreCase(employeeEmails)
+					.stream()
+					.collect(Collectors.toMap(employee -> StringUtils.normalizeEmail(employee.getUser().getEmail()),
+							Function.identity()));
 
 		Map<String, List<LeavePolicy>> policiesByName = leavePolicyDao
 			.findByNamesIgnoreCaseAndStatus(policyNames, LeavePolicyStatus.ACTIVE)
 			.stream()
 			.collect(Collectors.groupingBy(policy -> StringUtils.normalizeName(policy.getName())));
 
-		List<Long> employeeIds = employeesByName.values()
+		List<Long> employeeIds = employeesByEmail.values()
 			.stream()
-			.flatMap(List::stream)
 			.filter(CommonModuleUtils::isAssignableMember)
 			.map(Employee::getEmployeeId)
 			.toList();
@@ -182,8 +186,8 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			BulkAssignPolicyRowDto row = assignmentRows.get(rowIndex);
 			String error;
 			try {
-				error = transactionTemplate.execute(status -> validateAndAssignRow(row, employeesByName, policiesByName,
-						activeAssignments, processedEmployeeLeaveTypes, currentLeaveCycle));
+				error = transactionTemplate.execute(status -> validateAndAssignRow(row, employeesByEmail,
+						policiesByName, activeAssignments, processedEmployeeLeaveTypes, currentLeaveCycle));
 			}
 			catch (Exception exception) {
 				log.error("bulkAssignLeavePolicies: unexpected failure for row {}", rowIndex, exception);
@@ -192,7 +196,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 
 			if (error != null) {
 				BulkAssignErrorLogDto errorLog = new BulkAssignErrorLogDto();
-				errorLog.setEmployeeName(row.getEmployeeName());
+				errorLog.setEmployeeEmail(row.getEmployeeEmail());
 				errorLog.setPolicyName(row.getPolicyName());
 				errorLog.setEffectiveDate(row.getEffectiveDate());
 				errorLog.setError(error);
@@ -272,28 +276,28 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		return responseDto;
 	}
 
-	private String validateAndAssignRow(BulkAssignPolicyRowDto row, Map<String, List<Employee>> employeesByName,
+	private String validateAndAssignRow(BulkAssignPolicyRowDto row, Map<String, Employee> employeesByEmail,
 			Map<String, List<LeavePolicy>> policiesByName,
 			Map<EmployeeLeaveTypeKey, EmployeeLeavePolicy> activeAssignments,
 			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes, PolicyLeaveDateWindowDto currentLeaveCycle) {
-		List<Employee> matchingEmployees = employeesByName
-			.getOrDefault(StringUtils.normalizeName(row.getEmployeeName()), List.of());
-		if (matchingEmployees.isEmpty()) {
+		String employeeEmail = StringUtils.normalizeEmail(row.getEmployeeEmail());
+		if (employeeEmail.isEmpty()) {
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_REQUIRED);
+		}
+		String rowEmail = row.getEmployeeEmail().strip();
+		if (!employeeEmail.matches(Validation.EMAIL_REGEX)) {
+			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_INVALID,
+					new String[] { rowEmail });
+		}
+		Employee employee = employeesByEmail.get(employeeEmail);
+		if (employee == null) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND,
-					new String[] { row.getEmployeeName() });
+					new String[] { rowEmail });
 		}
-		List<Employee> eligibleEmployees = matchingEmployees.stream()
-			.filter(CommonModuleUtils::isAssignableMember)
-			.toList();
-		if (eligibleEmployees.isEmpty()) {
+		if (!CommonModuleUtils.isAssignableMember(employee)) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_NOT_ELIGIBLE,
-					new String[] { row.getEmployeeName() });
+					new String[] { rowEmail });
 		}
-		if (eligibleEmployees.size() > 1) {
-			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_MULTIPLE_FOUND,
-					new String[] { row.getEmployeeName() });
-		}
-		Employee employee = eligibleEmployees.getFirst();
 
 		List<LeavePolicy> policies = policiesByName.getOrDefault(StringUtils.normalizeName(row.getPolicyName()),
 				List.of());
@@ -311,7 +315,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 				policy.getLeaveType().getId());
 		if (processedEmployeeLeaveTypes.contains(employeeLeaveTypeKey)) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_DUPLICATE_ROW,
-					new String[] { employee.getFullName(), policy.getLeaveType().getName() });
+					new String[] { rowEmail, policy.getLeaveType().getName() });
 		}
 
 		EmployeeLeavePolicy currentActiveAssignment = activeAssignments.get(employeeLeaveTypeKey);
@@ -325,7 +329,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		if (StringUtils.isNullOrBlank(row.getEffectiveDate())) {
 			if (employee.getJoinDate() == null) {
 				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_HIRE_DATE_UNAVAILABLE,
-						new String[] { row.getEmployeeName() });
+						new String[] { rowEmail });
 			}
 			effectiveDateType = EffectiveDateType.JOIN_DATE;
 			effectiveFrom = employee.getJoinDate();

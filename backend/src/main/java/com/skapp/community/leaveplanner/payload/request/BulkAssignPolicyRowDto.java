@@ -7,7 +7,7 @@ import lombok.Setter;
 @Setter
 public class BulkAssignPolicyRowDto {
 
-	private String employeeName;
+	private String employeeEmail;
 
 	private String policyName;
 

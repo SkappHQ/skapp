@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,6 +38,14 @@ public class StringUtils {
 
 	public static String escapeLikePattern(String input) {
 		return ValidationConstant.LIKE_WILDCARD_PATTERN.matcher(input).replaceAll("\\\\$1");
+	}
+
+	public static String normalizeEmail(String value) {
+		if (isNullOrBlank(value)) {
+			return "";
+		}
+
+		return value.strip().toLowerCase(Locale.ROOT);
 	}
 
 	public static String normalizeName(String value) {
