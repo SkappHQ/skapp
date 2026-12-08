@@ -1,5 +1,7 @@
 package com.skapp.community.common.repository.impl;
 
+import com.skapp.community.common.model.Auditable;
+import com.skapp.community.common.model.Auditable_;
 import com.skapp.community.common.model.Notification;
 import com.skapp.community.common.model.Notification_;
 import com.skapp.community.common.model.User;
@@ -186,9 +188,10 @@ public class NotificationRepositoryImpl implements NotificationRepository {
 		return entityManager.createQuery(update).executeUpdate();
 	}
 
-	private <T> Subquery<Long> ownResourceSubquery(CriteriaQuery<?> criteriaQuery, Class<T> resourceClass,
-			SingularAttribute<? super T, Long> idAttribute, SingularAttribute<? super T, Employee> employeeAttribute,
-			Root<Notification> root, Join<Notification, Employee> notificationEmployeeJoin) {
+	private <T extends Auditable<String>> Subquery<Long> ownResourceSubquery(CriteriaQuery<?> criteriaQuery,
+			Class<T> resourceClass, SingularAttribute<? super T, Long> idAttribute,
+			SingularAttribute<? super T, Employee> employeeAttribute, Root<Notification> root,
+			Join<Notification, Employee> notificationEmployeeJoin) {
 		var criteriaBuilder = entityManager.getCriteriaBuilder();
 
 		Subquery<Long> subquery = criteriaQuery.subquery(Long.class);
@@ -198,7 +201,9 @@ public class NotificationRepositoryImpl implements NotificationRepository {
 				criteriaBuilder.equal(resourceRoot.get(idAttribute).as(String.class),
 						root.get(Notification_.resourceId)),
 				criteriaBuilder.equal(resourceRoot.get(employeeAttribute).get(Employee_.employeeId),
-						notificationEmployeeJoin.get(Employee_.employeeId)));
+						notificationEmployeeJoin.get(Employee_.employeeId)),
+				criteriaBuilder.lessThanOrEqualTo(resourceRoot.get(Auditable_.createdDate),
+						root.get(Auditable_.createdDate)));
 		return subquery;
 	}
 
