@@ -68,7 +68,6 @@ public enum PeopleMessageConstant implements MessageConstant {
 	PEOPLE_ERROR_USER_EMAIL_ALREADY_EXIST("api.error.people.employee.user.email.exist"),
 	PEOPLE_ERROR_RESOURCE_NOT_FOUND("api.error.people.employee.resource.not-found"),
 	PEOPLE_ERROR_INVALID_START_END_DATE("api.error.people.employee.invalid.dates"),
-	PEOPLE_ERROR_INVALID_SEARCH_LIMIT("api.error.people.employee.invalid.search-limit"),
 	PEOPLE_ERROR_USER_NOT_HAVING_MANAGER_PERMISSIONS("api.error.people.manager-permission-not.found"),
 	PEOPLE_ERROR_DUPLICATE_IDENTIFICATION_NO("api.error.people.parameter.duplicate.identification.no"),
 	PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED(
@@ -258,7 +257,8 @@ public enum PeopleMessageConstant implements MessageConstant {
 			"api.error.people.validation.request-authorizer-same-as-primary-supervisor"),
 	PEOPLE_ERROR_VALIDATION_PRIMARY_SUPERVISOR_SAME_AS_REQUEST_AUTHORIZER(
 			"api.error.people.validation.primary-supervisor-same-as-request-authorizer"),
-	PEOPLE_ERROR_VALIDATION_OTHER_SUPERVISORS_NOT_ALLOWED("api.error.people.validation.other-supervisors-not-allowed");
+	PEOPLE_ERROR_VALIDATION_OTHER_SUPERVISORS_NOT_ALLOWED("api.error.people.validation.other-supervisors-not-allowed"),
+	PEOPLE_ERROR_INVALID_SEARCH_LIMIT("api.error.people.employee.invalid.search-limit");
 
 	private final String messageKey;
 
