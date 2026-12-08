@@ -424,6 +424,8 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
     isGetTimeAvailabilityLoading && getAvailabilityFetchStatus !== "idle"
   );
 
+  const isEntryUnchanged = isEditEntryUnchanged(values);
+
   const isEditMode =
     employeeTimesheetModalType ===
       EmployeeTimesheetModalTypes.EDIT_AVAILABLE_TIME_ENTRY ||
@@ -526,10 +528,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
       <Stack sx={classes.timeStack}>
         <TimeInput
           label={
-            employeeTimesheetModalType ===
-              EmployeeTimesheetModalTypes.EDIT_AVAILABLE_TIME_ENTRY ||
-            employeeTimesheetModalType ===
-              EmployeeTimesheetModalTypes.EDIT_LEAVE_TIME_ENTRY
+            isEditMode
               ? translateText(["clockInLabel"])
               : translateText(["fromTimeLabel"])
           }
@@ -543,10 +542,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
         <Typography sx={{ mt: "3.5rem" }}>-</Typography>
         <TimeInput
           label={
-            employeeTimesheetModalType ===
-              EmployeeTimesheetModalTypes.EDIT_AVAILABLE_TIME_ENTRY ||
-            employeeTimesheetModalType ===
-              EmployeeTimesheetModalTypes.EDIT_LEAVE_TIME_ENTRY
+            isEditMode
               ? translateText(["clockOutLabel"])
               : translateText(["toTimeLabel"])
           }
@@ -571,10 +567,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
         isTooltipDisabled={false}
         isDisabled
       />
-      {(employeeTimesheetModalType ===
-        EmployeeTimesheetModalTypes.EDIT_LEAVE_TIME_ENTRY ||
-        employeeTimesheetModalType ===
-          EmployeeTimesheetModalTypes.EDIT_AVAILABLE_TIME_ENTRY) && (
+      {isEditMode && (
         <InputField
           label={translateText(["breakLabel"])}
           inputName={"break"}
@@ -597,7 +590,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
         </ButtonV2>
         <Tooltip
           content={translateText(["saveDisabledTooltip"])}
-          disabled={!isEditEntryUnchanged(values)}
+          disabled={!isEntryUnchanged}
         >
           <ButtonV2
             variant={"primary"}
