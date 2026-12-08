@@ -1,6 +1,7 @@
 import { useTranslator } from "~community/common/hooks/useTranslator";
 
 export const MAX_NUM_OF_SUPERVISORS_PER_TEAM = 3;
+export const EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT = 50;
 
 export const ITEMS_PER_PAGE = 12;
 export const MAX_HOLIDAY_COUNT_PER_DAY = 3;

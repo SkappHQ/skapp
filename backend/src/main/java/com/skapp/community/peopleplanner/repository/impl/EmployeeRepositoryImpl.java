@@ -572,6 +572,9 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		criteriaQuery.orderBy(orderList);
 
 		TypedQuery<Employee> typedQuery = entityManager.createQuery(criteriaQuery);
+		if (permissionFilterDto != null && permissionFilterDto.getLimit() != null) {
+			typedQuery.setMaxResults(permissionFilterDto.getLimit());
+		}
 		return typedQuery.getResultList();
 	}
 

@@ -41,6 +41,7 @@ import {
   peopleConfigQueryKeys,
   peopleQueryKeys
 } from "~community/people/api/utils/QueryKeys";
+import { EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT } from "~community/people/constants/configs";
 import { PEOPLE_DIRECTORY_PAGE_SIZE } from "~community/people/constants/stringConstants";
 import { SkillTypes } from "~community/people/enums/PeopleEnums";
 import { usePeopleStore } from "~community/people/store/store";
@@ -278,13 +279,15 @@ export const useAddUserBulkEntitlementsWithoutCSV = (
 export const useGetSearchedEmployees = (
   searchTerm: string,
   permission: SystemPermissionTypes = SystemPermissionTypes.EMPLOYEES,
-  selectedEmployeeId?: number | null
+  selectedEmployeeId?: number | null,
+  allowEmptySearchTerm: boolean = false
 ) => {
   const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_DELAY);
   const queryKey = peopleQueryKeys.EMPLOYEE_SEARCH(
     debouncedSearchTerm,
     permission,
-    selectedEmployeeId
+    selectedEmployeeId,
+    allowEmptySearchTerm
   );
 
   const queryFn = async () => {
@@ -297,6 +300,10 @@ export const useGetSearchedEmployees = (
       params: {
         keyword: sanitizedSearchTerm,
         permission: permission,
+        ...(allowEmptySearchTerm &&
+          sanitizedSearchTerm.length === 0 && {
+            limit: EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT
+          }),
         ...(selectedEmployeeId != null && { selectedEmployeeId })
       }
     });
@@ -311,7 +318,8 @@ export const useGetSearchedEmployees = (
     queryFn,
     refetchOnWindowFocus: false,
     enabled:
-      debouncedSearchTerm.length > 0 && debouncedSearchTerm === searchTerm
+      (allowEmptySearchTerm || debouncedSearchTerm.length > 0) &&
+      debouncedSearchTerm === searchTerm
   });
 };
 

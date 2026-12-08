@@ -21,6 +21,7 @@ import AddTeamSelectMembers from "~community/people/components/molecules/AddTeam
 import { characterLengths } from "~community/people/constants/stringConstants";
 import { MemberTypes } from "~community/people/enums/TeamEnums";
 import { usePeopleStore } from "~community/people/store/store";
+import { SystemPermissionTypes } from "~community/people/types/AddNewResourceTypes";
 import {
   EmployeeDataType,
   EmployeeType
@@ -85,6 +86,8 @@ const AddEditTeamModal = ({
   const [searchErrors, _setSearchErrors] = useState<string | undefined>(
     undefined
   );
+  const [isMemberDropdownOpen, setIsMemberDropdownOpen] =
+    useState<boolean>(false);
   const [isSelectingMembers, setIsSelectingMembers] = useState<boolean>(false);
 
   const initialValues: AddTeamType = {
@@ -234,9 +237,21 @@ const AddEditTeamModal = ({
     setFieldValue("teamSupervisors", teamMembers?.supervisor);
   };
 
-  const { data: searchedEmployeesData } = useGetSearchedEmployees(
-    searchTerm?.length > 0 ? searchTerm : ""
-  );
+  const handleMemberDropdownOpen = () => {
+    setIsMemberDropdownOpen(true);
+  };
+
+  const handleMemberDropdownClose = () => {
+    setIsMemberDropdownOpen(false);
+  };
+
+  const { data: searchedEmployeesData, isFetching: isSearchingEmployees } =
+    useGetSearchedEmployees(
+      searchTerm,
+      SystemPermissionTypes.EMPLOYEES,
+      null,
+      isMemberDropdownOpen
+    );
 
   const suggestions = useMemo(() => {
     if (!searchedEmployeesData) return [];
@@ -372,6 +387,9 @@ const AddEditTeamModal = ({
             options={(suggestions ?? []) as EmployeeType[]}
             value={undefined}
             inputValue={searchTerm}
+            isLoading={isSearchingEmployees}
+            onOpen={handleMemberDropdownOpen}
+            onClose={handleMemberDropdownClose}
             onInputChange={(value) => setSearchTerm(value)}
             onChange={(value) => onSelectUser(value)}
             error={searchErrors}

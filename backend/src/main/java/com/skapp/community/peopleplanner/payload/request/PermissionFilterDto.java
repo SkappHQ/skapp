@@ -14,4 +14,6 @@ public class PermissionFilterDto {
 
 	private Long selectedEmployeeId;
 
+	private Integer limit;
+
 }

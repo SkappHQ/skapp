@@ -40,6 +40,8 @@ interface Props {
   onChange: (value: EmployeeType) => void;
   placeholder: string;
   isLoading?: boolean;
+  onOpen?: () => void;
+  onClose?: () => void;
   error?: string;
   isDisabled: boolean;
   required: boolean;
@@ -55,6 +57,8 @@ const EmployeeAutocompleteSearch = ({
   name,
   value,
   isLoading = undefined,
+  onOpen,
+  onClose,
   inputValue,
   onInputChange,
   onChange,
@@ -95,12 +99,17 @@ const EmployeeAutocompleteSearch = ({
       options={formattedOptions}
       value={value}
       loading={isLoading}
+      onOpen={onOpen}
+      onClose={onClose}
       inputValue={inputValue}
-      slotProps={{ popper: { sx: { zIndex: ZIndexEnums.NEWMODAL } } }}
+      slotProps={{
+        popper: { sx: { zIndex: ZIndexEnums.NEWMODAL } },
+        listbox: { sx: { maxHeight: "15rem" } }
+      }}
       onInputChange={(_event, value, reason) => onInputChange(value, reason)}
       onChange={(_event, value: EmployeeOptionType | null) => {
         if (value !== null) {
-          const { label, id, ...selectedOption } = value;
+          const { label: _label, id: _id, ...selectedOption } = value;
           onChange(selectedOption);
         }
       }}
