@@ -56,6 +56,7 @@ public class NotificationRepositoryImpl implements NotificationRepository {
 		List<Predicate> predicates = new ArrayList<>();
 		predicates.add(criteriaBuilder.equal(userJoin.get(User_.isActive), Boolean.TRUE));
 		predicates.add(criteriaBuilder.equal(userJoin.get(User_.USER_ID), userId));
+		predicates.add(criteriaBuilder.equal(root.get(Notification_.IS_SUPPRESSED), Boolean.FALSE));
 
 		if (notificationsFilterDto.getIsViewed() != null) {
 			predicates
@@ -88,6 +89,7 @@ public class NotificationRepositoryImpl implements NotificationRepository {
 		List<Predicate> predicates = new ArrayList<>();
 		predicates.add(criteriaBuilder.equal(userJoin.get(User_.IS_ACTIVE), Boolean.TRUE));
 		predicates.add(criteriaBuilder.equal(userJoin.get(User_.USER_ID), userId));
+		predicates.add(criteriaBuilder.equal(root.get(Notification_.IS_SUPPRESSED), Boolean.FALSE));
 		predicates.add(criteriaBuilder.equal(root.get(Notification_.IS_VIEWED), Boolean.FALSE));
 
 		Predicate[] predicatesArray = new Predicate[predicates.size()];
@@ -114,6 +116,7 @@ public class NotificationRepositoryImpl implements NotificationRepository {
 		List<Predicate> predicates = new ArrayList<>();
 		predicates.add(criteriaBuilder.equal(userJoin.get(User_.IS_ACTIVE), Boolean.TRUE));
 		predicates.add(criteriaBuilder.equal(userJoin.get(User_.USER_ID), userId));
+		predicates.add(criteriaBuilder.equal(root.get(Notification_.IS_SUPPRESSED), Boolean.FALSE));
 		predicates.add(criteriaBuilder.equal(root.get(Notification_.IS_TYPE_VIEWED), Boolean.FALSE));
 
 		Subquery<Long> ownLeaveExistsSubquery = isLeavePoliciesEnabled

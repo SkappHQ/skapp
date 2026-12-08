@@ -105,6 +105,7 @@ public class NotificationServiceImpl implements NotificationService {
 
 			notification.setBody(body);
 			notification.setIsViewed(false);
+			notification.setIsSuppressed(isTurnedOff);
 			notification.setNotificationType(notificationType);
 
 			if (notification.getCreatedBy() == null && employee != null && employee.getEmployeeId() != null) {
