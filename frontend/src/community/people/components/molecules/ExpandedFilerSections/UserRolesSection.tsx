@@ -55,6 +55,12 @@ const UserRolesSection = ({
     { label: translateText(["sender"]), value: Role.ESIGN_SENDER },
     { label: translateText(["employee"]), value: Role.ESIGN_EMPLOYEE }
   ];
+
+  const pmRoles = [
+    { label: translateText(["admin"]), value: Role.PM_ADMIN },
+    { label: translateText(["member"]), value: Role.PM_EMPLOYEE }
+  ];
+
   const filterData = [
     ...(user?.roles?.includes(EmployeeTypes.ATTENDANCE_EMPLOYEE)
       ? [
@@ -89,6 +95,16 @@ const UserRolesSection = ({
             filterKey: "permission",
             accessibilityKey: "esign",
             roles: esignRoles
+          }
+        ]
+      : []),
+    ...(user?.roles?.includes(EmployeeTypes.PM_EMPLOYEE)
+      ? [
+          {
+            title: translateText(["pmModule"]),
+            filterKey: "permission",
+            accessibilityKey: "pm",
+            roles: pmRoles
           }
         ]
       : [])

@@ -442,12 +442,14 @@
         "manager": "Manager",
         "admin": "Admin",
         "sender": "Sender",
+        "member": "Member",
         "salesManager": "Sales Manager",
         "salesRepresentative": "Sales Representative",
         "attendanceModule": "Attendance Module",
         "leaveModule": "Leave Module",
         "peopleModule": "People Module",
         "esignModule": "E-Signature Module",
+        "pmModule": "Project Management Module",
         "crmModule": "CRM Module"
       },
       "selectedFiltersFilterItems": {

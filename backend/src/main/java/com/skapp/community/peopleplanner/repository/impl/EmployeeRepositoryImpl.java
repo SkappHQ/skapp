@@ -1512,6 +1512,7 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 
 		if (roleRoot != null && rolePredicates != null) {
 			rolePredicates.add(roleRoot.get(EmployeeRole_.ESIGN_ROLE).in(employeeFilterDto.getPermissions()));
+			rolePredicates.add(roleRoot.get(EmployeeRole_.PM_ROLE).in(employeeFilterDto.getPermissions()));
 		}
 	}
 
