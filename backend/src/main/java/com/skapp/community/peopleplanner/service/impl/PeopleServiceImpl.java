@@ -2577,7 +2577,7 @@ public class PeopleServiceImpl implements PeopleService {
 		if (!validationErrors.isEmpty()) {
 			throw new ValidationException(
 					PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED,
-					validationErrors);
+					List.of(validationErrors.getFirst()));
 		}
 
 		if (employeeBulkDto.getIdentificationNo() != null)
@@ -2719,7 +2719,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 		if (!missedFields.isEmpty()) {
 			throw new ValidationException(PeopleMessageConstant.PEOPLE_ERROR_MISSING_USER_BULK_MANDATORY_FIELDS,
-					missedFields);
+					List.of(missedFields.getFirst()));
 		}
 	}
 
