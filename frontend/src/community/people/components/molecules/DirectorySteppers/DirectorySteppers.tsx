@@ -87,21 +87,13 @@ const DirectorySteppers = ({
       if (isLeaveAdmin || canAssignLeavePolicies) {
         setIsLeaveTabVisible(true);
       } else if (supervisedData && isLeaveManager) {
-        const isManager =
-          supervisedData.isPrimaryManager ||
-          supervisedData.isSecondaryManager ||
-          supervisedData.isTeamSupervisor;
-        setIsLeaveTabVisible(isManager);
+        setIsLeaveTabVisible(isSupervisor);
       }
 
       if (isAttendanceAdmin) {
         setIsTimeTabVisible(true);
       } else if (supervisedData && isAttendanceManager) {
-        const isManager =
-          supervisedData.isPrimaryManager ||
-          supervisedData.isSecondaryManager ||
-          supervisedData.isTeamSupervisor;
-        setIsTimeTabVisible(isManager);
+        setIsTimeTabVisible(isSupervisor);
       }
     }
   }, [supervisorDataLoading, supervisedData, canAssignLeavePolicies]);
