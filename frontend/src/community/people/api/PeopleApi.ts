@@ -41,10 +41,7 @@ import {
   peopleConfigQueryKeys,
   peopleQueryKeys
 } from "~community/people/api/utils/QueryKeys";
-import {
-  EMPLOYEE_QUERY_MAX_RETRY_COUNT,
-  PEOPLE_DIRECTORY_PAGE_SIZE
-} from "~community/people/constants/stringConstants";
+import { PEOPLE_DIRECTORY_PAGE_SIZE } from "~community/people/constants/stringConstants";
 import { SkillTypes } from "~community/people/enums/PeopleEnums";
 import { usePeopleStore } from "~community/people/store/store";
 import {
@@ -79,7 +76,6 @@ import {
   BirthdayNotificationConfigResponse,
   BirthdayNotificationConfigType
 } from "~community/people/types/PeopleConfigTypes";
-import { isEmployeeAccessDeniedError } from "~community/people/utils/PeopleDirectoryUtils";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import { EmployeeTimelineType } from "~enterprise/people/types/PeopleTypes";
 
@@ -874,9 +870,7 @@ export const useGetEmployee = (
         peoplesEndpoints.EMPLOYEE_BY_ID(memberId as number)
       );
     },
-    retry: (failureCount, error) =>
-      !isEmployeeAccessDeniedError(error) &&
-      failureCount < EMPLOYEE_QUERY_MAX_RETRY_COUNT,
+    retry: false,
     refetchOnWindowFocus: false
   });
 };

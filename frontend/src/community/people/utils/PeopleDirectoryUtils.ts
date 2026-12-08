@@ -1,8 +1,4 @@
-import { PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED } from "~community/common/constants/errorMessageKeys";
-import {
-  ErrorResponse,
-  ManagerTypes
-} from "~community/common/types/CommonTypes";
+import { ManagerTypes } from "~community/common/types/CommonTypes";
 import { AvatarPropTypes } from "~community/common/types/MoleculeTypes";
 import { FilterButtonTypes } from "~community/common/types/filterTypes";
 import {
@@ -149,7 +145,3 @@ export const getRoleTranslationKey = (role: SystemRole): string => {
       return role;
   }
 };
-
-export const isEmployeeAccessDeniedError = (error: ErrorResponse): boolean =>
-  error.response?.data?.results?.[0]?.messageKey ===
-  PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED;

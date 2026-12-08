@@ -1,12 +1,14 @@
 import { Box } from "@mui/material";
+import { useRouter } from "next/router";
 import { useEffect, useRef } from "react";
 
 import FullScreenLoader from "~community/common/components/molecules/FullScreenLoader/FullScreenLoader";
+import { PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED } from "~community/common/constants/errorMessageKeys";
+import ROUTES from "~community/common/constants/routes";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useGetEmployee } from "~community/people/api/PeopleApi";
 import useDefaultTabNavigation from "~community/people/hooks/useDefaultTabNavigation";
 import useFormChangeDetector from "~community/people/hooks/useFormChangeDetector";
-import useRedirectOnEmployeeAccessDenied from "~community/people/hooks/useRedirectOnEmployeeAccessDenied";
 import { usePeopleStore } from "~community/people/store/store";
 import { EditPeopleFormTypes } from "~community/people/types/PeopleEditTypes";
 
@@ -27,7 +29,17 @@ interface Props {
 
 const DirectoryEditSectionWrapper = ({ employeeId }: Props) => {
   const { data: employeeData, isLoading, error } = useGetEmployee(employeeId);
-  const isAccessDenied = useRedirectOnEmployeeAccessDenied(error);
+  const router = useRouter();
+
+  const isAccessDenied =
+    error?.response?.data?.results?.[0]?.messageKey ===
+    PEOPLE_ERROR_EMPLOYEE_ACCESS_DENIED;
+
+  useEffect(() => {
+    if (isAccessDenied) {
+      router.replace(ROUTES.AUTH.UNAUTHORIZED);
+    }
+  }, [router, isAccessDenied]);
   const translateAria = useTranslator("peopleAria", "directory");
 
   const peopleFormSectionsRef = useRef<HTMLDivElement>(null);
