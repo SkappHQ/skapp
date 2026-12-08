@@ -60,14 +60,12 @@ import {
 
 interface Props {
   recordData: TimeRecordDataResponseType;
-  orgName?: string;
   teamName?: string;
   isRecordLoading?: boolean;
 }
 
 const EmployeeTimeRecordsTable = ({
   recordData,
-  orgName,
   teamName,
   isRecordLoading
 }: Props): JSX.Element => {
@@ -509,8 +507,7 @@ const EmployeeTimeRecordsTable = ({
                 exportRecordData,
                 timesheetAnalyticsParams?.startDate,
                 timesheetAnalyticsParams?.endDate,
-                teamName,
-                orgName
+                teamName
               );
             }
           }

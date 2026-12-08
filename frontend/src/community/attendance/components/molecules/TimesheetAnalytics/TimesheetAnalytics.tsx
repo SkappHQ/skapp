@@ -7,6 +7,10 @@ import { TimesheetAnalyticsTabTypes } from "~community/attendance/enums/timeshee
 import { useAttendanceStore } from "~community/attendance/store/attendanceStore";
 import { TimeRecordDataResponseType } from "~community/attendance/types/timeSheetTypes";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import {
+  useGetAllManagerTeams,
+  useGetAllTeams
+} from "~community/people/api/TeamApi";
 
 import EmployeeTimeRecordsTable from "../EmployeeTimeRecordsTable/EmployeeTimeRecordsTable";
 import TimeSheetFilters from "../TimeSheetFilters/TimeSheetFilters";
@@ -31,9 +35,19 @@ const TimesheetAnalytics = ({
 }: Props): JSX.Element => {
   const translateText = useTranslator("attendanceModule", "timesheet");
   const theme: Theme = useTheme();
-  const { timesheetAnalyticsSelectedTeamName } = useAttendanceStore(
-    (state) => state
+  const selectedTeamId = useAttendanceStore(
+    (state) => state.timesheetAnalyticsParams.teamId
   );
+  const { data: allTeams } = useGetAllTeams();
+  const { data: managerTeamsData } = useGetAllManagerTeams();
+
+  const selectedTeamIdValue = selectedTeamId.toString();
+  const filteredTeamName =
+    allTeams?.find((team) => team.teamId.toString() === selectedTeamIdValue)
+      ?.teamName ??
+    managerTeamsData?.managerTeams?.find(
+      (team) => team.teamId.toString() === selectedTeamIdValue
+    )?.teamName;
 
   const [selectedTab, setSelectedTab] = useState(
     TimesheetAnalyticsTabTypes.WEEK
@@ -78,7 +92,7 @@ const TimesheetAnalytics = ({
       <EmployeeTimeRecordsTable
         recordData={recordData}
         isRecordLoading={isRecordLoading}
-        teamName={selectedTeamName || timesheetAnalyticsSelectedTeamName}
+        teamName={filteredTeamName ?? selectedTeamName}
       />
     </>
   );

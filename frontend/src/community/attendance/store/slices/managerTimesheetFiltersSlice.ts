@@ -43,7 +43,6 @@ const managerTimesheetFiltersSlice = (
     page: 0,
     size: 6
   },
-  timesheetAnalyticsSelectedTeamName: "",
 
   setTimesheetRequestsFilters: (selectedFilters: Record<string, string[]>) => {
     set((state) => ({
@@ -182,13 +181,6 @@ const managerTimesheetFiltersSlice = (
         ...state.timesheetAnalyticsParams,
         page
       }
-    }));
-  },
-
-  setTimesheetAnalyticsTeamName: (teamName: string) => {
-    set((state) => ({
-      ...state,
-      timesheetAnalyticsSelectedTeamName: teamName
     }));
   }
 });

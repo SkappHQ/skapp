@@ -1,4 +1,9 @@
 import {
+  ALL_TIMESHEET_CSV_FILE_PREFIX,
+  CSV_FILE_NAME_DATE_SEPARATOR,
+  CSV_FILE_NAME_SEPARATOR
+} from "~community/attendance/constants/constants";
+import {
   DailyLogType,
   TimeRecordDataResponseType
 } from "~community/attendance/types/timeSheetTypes";
@@ -11,18 +16,30 @@ import {
 
 import { convertTo24HourByDateString } from "./TimeUtils";
 
+export const buildTimesheetCsvFileName = (
+  prefix: string,
+  startDate: string,
+  endDate: string,
+  teamName?: string
+): string => {
+  const dateRange = [startDate, endDate].join(CSV_FILE_NAME_DATE_SEPARATOR);
+  const segments = teamName
+    ? [prefix, teamName, dateRange]
+    : [prefix, dateRange];
+  return segments.join(CSV_FILE_NAME_SEPARATOR);
+};
+
 export const downloadManagerTimesheetCsv = (
   recordData: TimeRecordDataResponseType,
   startTime: string,
   endTime: string,
-  teamName?: string,
-  orgName?: string
+  teamName?: string
 ) => {
   const { startDateOfYear, endDateOfYear } = getStartAndEndOfYear("yyyy-MM-dd");
   const stream = new ReadableStream({
     start(controller) {
-      if (teamName || orgName) {
-        controller.enqueue(`Timesheet of ${teamName || orgName}\n`);
+      if (teamName) {
+        controller.enqueue(`Timesheet of ${teamName}\n`);
       } else {
         controller.enqueue(`Timesheet of all assigned employees \n`);
       }
@@ -67,14 +84,23 @@ export const downloadManagerTimesheetCsv = (
       controller.close();
     }
   });
-  createCSV(stream, teamName || orgName || "Timesheet");
+  createCSV(
+    stream,
+    buildTimesheetCsvFileName(
+      ALL_TIMESHEET_CSV_FILE_PREFIX,
+      startTime,
+      endTime,
+      teamName
+    )
+  );
 };
 
 export const downloadEmployeeDailyLogCsv = (
   dailyLogData: DailyLogType[],
   employeeName: string,
   startTime: string,
-  endTime: string
+  endTime: string,
+  fileName: string
 ) => {
   const stream = new ReadableStream({
     start(controller) {
@@ -107,5 +133,5 @@ export const downloadEmployeeDailyLogCsv = (
       controller.close();
     }
   });
-  createCSV(stream, employeeName);
+  createCSV(stream, fileName);
 };
