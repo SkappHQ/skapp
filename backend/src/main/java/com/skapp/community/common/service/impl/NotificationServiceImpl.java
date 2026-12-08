@@ -16,6 +16,7 @@ import com.skapp.community.common.service.PushNotificationService;
 import com.skapp.community.common.service.UserService;
 import com.skapp.community.common.type.EmailBodyTemplates;
 import com.skapp.community.common.type.NotificationCategory;
+import com.skapp.community.common.type.NotificationSettingsType;
 import com.skapp.community.common.type.NotificationType;
 import com.skapp.community.common.util.transformer.PageTransformer;
 import com.skapp.community.leaveplanner.service.LeavePolicyService;
@@ -78,6 +79,11 @@ public class NotificationServiceImpl implements NotificationService {
 			EmailBodyTemplates emailBodyTemplates, Object dynamicFields, NotificationCategory notificationCategory) {
 		log.info("createNotification: execution started");
 
+		if (isNotificationDisabledByUser(employee, notificationType)) {
+			log.info("createNotification: skipped as the user has turned off this notification type");
+			return;
+		}
+
 		try {
 			Notification notification = new Notification();
 			notification.setEmployee(employee);
@@ -106,6 +112,23 @@ public class NotificationServiceImpl implements NotificationService {
 		}
 
 		log.info("createNotification: execution ended");
+	}
+
+	private boolean isNotificationDisabledByUser(Employee employee, NotificationType notificationType) {
+		NotificationSettingsType settingsType = switch (notificationType) {
+			case LEAVE_REQUEST -> NotificationSettingsType.LEAVE_REQUEST;
+			case LEAVE_REQUEST_NUDGE -> NotificationSettingsType.LEAVE_REQUEST_NUDGE;
+			default -> null;
+		};
+
+		if (settingsType == null || employee == null || employee.getUser() == null
+				|| employee.getUser().getSettings() == null) {
+			return false;
+		}
+
+		JsonNode notifications = employee.getUser().getSettings().getNotifications();
+		return notifications != null && notifications.has(settingsType.getKey())
+				&& !notifications.get(settingsType.getKey()).asBoolean();
 	}
 
 	private Map<String, String> getNotificationContent(EmailBodyTemplates emailBodyTemplates, Object dynamicFields,
