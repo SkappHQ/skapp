@@ -1385,7 +1385,7 @@ public class TimeServiceImpl implements TimeService {
 	private void applyApprovedEditRequest(TimeRequest timeRequest) {
 		TimeRecord timeRecord = timeRequest.getTimeRecord();
 		List<TimeSlot> daySlots = new ArrayList<>(timeSlotDao.findTimeSlotByTimeRecord(timeRecord));
-		closeOpenSlots(daySlots, timeRequest.getRequestedEndTime());
+		TimeUtil.closeOpenSlots(daySlots, timeRequest.getRequestedEndTime());
 		if (timeRequest.getInitialClockOut() == null) {
 			timeRecord.setCompleted(true);
 		}
@@ -1427,18 +1427,11 @@ public class TimeServiceImpl implements TimeService {
 
 	private void saveMergedDay(TimeRecord timeRecord, TimeRequest timeRequest, List<TimeSlot> daySlots,
 			List<TimeSlot> removedSlots) {
-		applyDayBounds(timeRecord, daySlots);
-		applySlotHours(timeRecord, timeRequest, daySlots);
+		TimeUtil.applyDayBounds(timeRecord, daySlots);
+		TimeUtil.applySlotHours(timeRecord, timeRequest, daySlots);
 		timeRecordDao.save(timeRecord);
 		timeSlotDao.deleteAll(removedSlots);
 		timeSlotDao.saveAll(daySlots);
-	}
-
-	private void closeOpenSlots(List<TimeSlot> daySlots, long closingTime) {
-		daySlots.stream().filter(slot -> slot.getEndTime() == null).forEach(slot -> {
-			slot.setEndTime(closingTime);
-			slot.setActiveRightNow(false);
-		});
 	}
 
 	private void fillUncoveredRequestedBounds(List<TimeSlot> daySlots, TimeRecord timeRecord, long requestedStart,
@@ -1504,28 +1497,6 @@ public class TimeServiceImpl implements TimeService {
 				slot.isManualEntry());
 		tailSlot.setEndTime(slotEndTime);
 		return Optional.of(tailSlot);
-	}
-
-	private void applyDayBounds(TimeRecord timeRecord, List<TimeSlot> daySlots) {
-		daySlots.stream()
-			.map(TimeSlot::getStartTime)
-			.min(Comparator.naturalOrder())
-			.ifPresent(timeRecord::setClockInTime);
-		if (daySlots.stream().noneMatch(slot -> slot.getEndTime() == null)) {
-			daySlots.stream()
-				.map(TimeSlot::getEndTime)
-				.max(Comparator.naturalOrder())
-				.ifPresent(timeRecord::setClockOutTime);
-		}
-	}
-
-	private void applySlotHours(TimeRecord timeRecord, TimeRequest timeRequest, List<TimeSlot> daySlots) {
-		float workedHours = TimeUtil.sumClosedSlotHours(daySlots, SlotType.WORK);
-		float breakHours = TimeUtil.sumClosedSlotHours(daySlots, SlotType.BREAK);
-		timeRecord.setWorkedHours(workedHours);
-		timeRecord.setBreakHours(breakHours);
-		timeRequest.setWorkHours(workedHours);
-		timeRequest.setBreakHours(breakHours);
 	}
 
 	private List<Long> validateFilteringTeamsByManager(List<Long> filteringTeams, Long managerId) {

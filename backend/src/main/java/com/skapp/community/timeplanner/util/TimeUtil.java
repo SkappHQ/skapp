@@ -2,6 +2,8 @@ package com.skapp.community.timeplanner.util;
 
 import com.skapp.community.common.util.CommonModuleUtils;
 import com.skapp.community.timeplanner.model.TimeConfig;
+import com.skapp.community.timeplanner.model.TimeRecord;
+import com.skapp.community.timeplanner.model.TimeRequest;
 import com.skapp.community.timeplanner.model.TimeSlot;
 import com.skapp.community.timeplanner.type.SlotType;
 import tools.jackson.databind.JsonNode;
@@ -9,6 +11,7 @@ import tools.jackson.databind.JsonNode;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -82,6 +85,35 @@ public class TimeUtil {
 			.filter(slot -> slot.getSlotType() == slotType && slot.getEndTime() != null)
 			.map(slot -> CommonModuleUtils.calculateHoursBetweenEpochMillis(slot.getStartTime(), slot.getEndTime()))
 			.reduce(0f, Float::sum);
+	}
+
+	public static void closeOpenSlots(List<TimeSlot> daySlots, long closingTime) {
+		daySlots.stream().filter(slot -> slot.getEndTime() == null).forEach(slot -> {
+			slot.setEndTime(closingTime);
+			slot.setActiveRightNow(false);
+		});
+	}
+
+	public static void applyDayBounds(TimeRecord timeRecord, List<TimeSlot> daySlots) {
+		daySlots.stream()
+			.map(TimeSlot::getStartTime)
+			.min(Comparator.naturalOrder())
+			.ifPresent(timeRecord::setClockInTime);
+		if (daySlots.stream().noneMatch(slot -> slot.getEndTime() == null)) {
+			daySlots.stream()
+				.map(TimeSlot::getEndTime)
+				.max(Comparator.naturalOrder())
+				.ifPresent(timeRecord::setClockOutTime);
+		}
+	}
+
+	public static void applySlotHours(TimeRecord timeRecord, TimeRequest timeRequest, List<TimeSlot> daySlots) {
+		float workedHours = sumClosedSlotHours(daySlots, SlotType.WORK);
+		float breakHours = sumClosedSlotHours(daySlots, SlotType.BREAK);
+		timeRecord.setWorkedHours(workedHours);
+		timeRecord.setBreakHours(breakHours);
+		timeRequest.setWorkHours(workedHours);
+		timeRequest.setBreakHours(breakHours);
 	}
 
 }
