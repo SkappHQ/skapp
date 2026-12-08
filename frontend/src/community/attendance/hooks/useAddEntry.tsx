@@ -317,14 +317,7 @@ const useAddEntry = () => {
     }
   };
 
-  const isSubmitDisabled = (
-    values: TimeEntryFormValueType,
-    isGetTimeAvailabilityLoading: boolean
-  ) => {
-    if (!isValidZone(entryZone)) {
-      return true;
-    }
-
+  const isEditEntryUnchanged = (values: TimeEntryFormValueType): boolean => {
     const timeSlots = selectedDailyRecord?.timeSlots ?? [];
 
     const currentRecordStartTime = convertTo12HourByDateString(
@@ -336,24 +329,33 @@ const useAddEntry = () => {
       entryZone
     );
 
-    if (
-      employeeTimesheetModalType ===
-        EmployeeTimesheetModalTypes.ADD_TIME_ENTRY &&
-      isGetTimeAvailabilityLoading
-    ) {
-      return true;
-    } else if (
+    return (
       (employeeTimesheetModalType ===
         EmployeeTimesheetModalTypes.EDIT_AVAILABLE_TIME_ENTRY ||
         employeeTimesheetModalType ===
           EmployeeTimesheetModalTypes.EDIT_LEAVE_TIME_ENTRY) &&
       currentRecordStartTime === values?.fromTime &&
       currentRecordEndTime === values?.toTime
+    );
+  };
+
+  const isSubmitDisabled = (
+    values: TimeEntryFormValueType,
+    isGetTimeAvailabilityLoading: boolean
+  ) => {
+    if (!isValidZone(entryZone)) {
+      return true;
+    }
+
+    if (
+      employeeTimesheetModalType ===
+        EmployeeTimesheetModalTypes.ADD_TIME_ENTRY &&
+      isGetTimeAvailabilityLoading
     ) {
       return true;
-    } else {
-      return false;
     }
+
+    return isEditEntryUnchanged(values);
   };
 
   const clockInOutWithPrevTimeValidation = (
@@ -443,6 +445,7 @@ const useAddEntry = () => {
     isDurationValid,
     handleTimeEntrySubmit,
     isSubmitDisabled,
+    isEditEntryUnchanged,
     clockInOutWithPrevTimeValidation,
     clockInOutValidation,
     getNonexistentTimeErrors

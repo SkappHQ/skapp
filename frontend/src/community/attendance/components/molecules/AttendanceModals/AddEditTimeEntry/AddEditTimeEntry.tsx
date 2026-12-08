@@ -150,6 +150,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
   const {
     handleTimeEntrySubmit,
     isSubmitDisabled,
+    isEditEntryUnchanged,
     clockInOutWithPrevTimeValidation,
     clockInOutValidation,
     getNonexistentTimeErrors
@@ -423,12 +424,11 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
     isGetTimeAvailabilityLoading && getAvailabilityFetchStatus !== "idle"
   );
 
-  const isSaveDisabledForNoChange =
-    isSaveDisabled &&
-    (employeeTimesheetModalType ===
+  const isEditMode =
+    employeeTimesheetModalType ===
       EmployeeTimesheetModalTypes.EDIT_AVAILABLE_TIME_ENTRY ||
-      employeeTimesheetModalType ===
-        EmployeeTimesheetModalTypes.EDIT_LEAVE_TIME_ENTRY);
+    employeeTimesheetModalType ===
+      EmployeeTimesheetModalTypes.EDIT_LEAVE_TIME_ENTRY;
 
   return (
     <Form onSubmit={handleSubmit}>
@@ -565,7 +565,10 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
         placeHolder="0h 00m"
         componentStyle={classes.inputField}
         labelStyles={classes.disabledInputFieldLabel}
-        tooltip={translateText(["workedHoursTooltip"])}
+        tooltip={translateText([
+          isEditMode ? "workedHoursEditTooltip" : "workedHoursTooltip"
+        ])}
+        isTooltipDisabled={false}
         isDisabled
       />
       {(employeeTimesheetModalType ===
@@ -594,7 +597,7 @@ const AddEditTimeEntry = ({ setFromDateTime, setToDateTime }: Props) => {
         </ButtonV2>
         <Tooltip
           content={translateText(["saveDisabledTooltip"])}
-          disabled={!isSaveDisabledForNoChange}
+          disabled={!isEditEntryUnchanged(values)}
         >
           <ButtonV2
             variant={"primary"}

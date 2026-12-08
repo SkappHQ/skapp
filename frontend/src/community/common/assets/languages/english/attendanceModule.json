@@ -167,6 +167,7 @@
     "clockOutLabel": "Clock out",
     "workedHoursLabel": "Worked hours",
     "workedHoursTooltip": "Automatically calculated from From Time and To Time",
+    "workedHoursEditTooltip": "Automatically calculated from Clock in and Clock out, excluding breaks",
     "saveDisabledTooltip": "Make a change to enable Save",
     "breakLabel": "Break",
     "submitRequestBtnTxt": "Save and Submit for Approval",
