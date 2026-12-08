@@ -109,12 +109,14 @@ public class TimeUtil {
 
 	public static void applySlotHoursToRecordAndRequest(TimeRecord timeRecord, TimeRequest timeRequest,
 			List<TimeSlot> daySlots) {
-		float workedHours = sumClosedSlotHours(daySlots, SlotType.WORK);
-		float breakHours = sumClosedSlotHours(daySlots, SlotType.BREAK);
-		timeRecord.setWorkedHours(workedHours);
-		timeRecord.setBreakHours(breakHours);
-		timeRequest.setWorkHours(workedHours);
-		timeRequest.setBreakHours(breakHours);
+		applySlotHoursToRequest(timeRequest, daySlots);
+		timeRecord.setWorkedHours(timeRequest.getWorkHours());
+		timeRecord.setBreakHours(timeRequest.getBreakHours());
+	}
+
+	public static void applySlotHoursToRequest(TimeRequest timeRequest, List<TimeSlot> daySlots) {
+		timeRequest.setWorkHours(sumClosedSlotHours(daySlots, SlotType.WORK));
+		timeRequest.setBreakHours(sumClosedSlotHours(daySlots, SlotType.BREAK));
 	}
 
 }
