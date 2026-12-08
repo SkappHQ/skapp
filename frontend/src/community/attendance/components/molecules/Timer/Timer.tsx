@@ -33,7 +33,8 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
     isAttendanceModalOpen,
     setIsAttendanceModalOpen,
     setIsAutoClockOutMidnightModalOpen,
-    setSlotType
+    setSlotType,
+    setAutoClockOutWorkedSeconds
   } = useAttendanceStore((state) => state);
   const theme = useTheme();
   const classes = styles(theme);
@@ -96,6 +97,9 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
         interval = setInterval(() => {
           if (hasSlotOrganizationDayEnded()) {
             interval && clearInterval(interval);
+            setAutoClockOutWorkedSeconds(
+              calculateWorkedDuration(attendanceParams)
+            );
             void refetchEmployeeStatus();
             return;
           }

@@ -15,6 +15,7 @@ import {
   AttendancePopupTypes,
   AttendanceSlotType
 } from "~community/attendance/types/attendanceTypes";
+import { calculateWorkedDuration } from "~community/attendance/utils/CalculateWorkedDuration";
 import { useOrganizationZone } from "~community/common/hooks/useDisplayZone";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { millisUntilTodayAt } from "~community/common/utils/dateTimeUtils";
@@ -32,7 +33,8 @@ const TimeWidgetPopupController = (): JSX.Element => {
     isPreMidnightClockOutAlertOpen,
     isAutoClockOutMidnightModalOpen,
     setIsPreMidnightClockOutAlertOpen,
-    setIsAutoClockOutMidnightModalOpen
+    setIsAutoClockOutMidnightModalOpen,
+    setAutoClockOutWorkedSeconds
   } = useAttendanceStore((state) => state);
   const organizationZone = useOrganizationZone();
 
@@ -104,13 +106,14 @@ const TimeWidgetPopupController = (): JSX.Element => {
         status === AttendanceSlotType.START ||
         status === AttendanceSlotType.RESUME
       ) {
+        setAutoClockOutWorkedSeconds(calculateWorkedDuration(attendanceParams));
         await updateEmployeeStatus(setSlotType(AttendanceSlotType.END));
         setIsAutoClockOutMidnightModalOpen(true);
       }
     }, timeUntilAlert);
 
     return () => clearTimeout(timeoutId);
-  }, [status, organizationZone]);
+  }, [status, organizationZone, attendanceParams]);
 
   const getModalTitle = (): string => {
     if (isAttendanceModalOpen && popupType === AttendancePopupTypes.CLOCK_OUT) {

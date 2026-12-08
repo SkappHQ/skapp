@@ -14,6 +14,8 @@ export interface AttendanceSliceType extends Pick<
   | "setIsAttendanceModalOpen"
   | "setIsPreMidnightClockOutAlertOpen"
   | "setIsAutoClockOutMidnightModalOpen"
+  | "autoClockOutWorkedSeconds"
+  | "setAutoClockOutWorkedSeconds"
 > {}
 
 export interface ManagerTimesheetFiltersSliceTypes extends Pick<

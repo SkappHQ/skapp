@@ -10,7 +10,7 @@ import AutoClockOutMidnightModal from "./AutoClockOutMidnightModal";
 jest.mock("~community/attendance/store/attendanceStore", () => ({
   useAttendanceStore: jest.fn(() => ({
     setSlotType: jest.fn(),
-    attendanceParams: {}
+    autoClockOutWorkedSeconds: 0
   }))
 }));
 
