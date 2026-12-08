@@ -56,8 +56,8 @@ export const downloadManagerTimesheetCsv = (
   teamName?: string
 ) => {
   const { startDateOfYear, endDateOfYear } = getStartAndEndOfYear("yyyy-MM-dd");
-  const periodStart = startTime || (startDateOfYear as string);
-  const periodEnd = endTime || (endDateOfYear as string);
+  const periodStart = startTime || startDateOfYear;
+  const periodEnd = endTime || endDateOfYear;
   const stream = new ReadableStream({
     start(controller) {
       if (teamName) {
