@@ -20,8 +20,15 @@ export const peopleQueryKeys = {
   EMPLOYEE_SEARCH: (
     searchTerm: string,
     permission: SystemPermissionTypes,
-    selectedEmployeeId?: number | null
-  ) => ["employees-search", searchTerm, permission, selectedEmployeeId],
+    selectedEmployeeId?: number | null,
+    allowEmptySearchTerm?: boolean
+  ) => [
+    "employees-search",
+    searchTerm,
+    permission,
+    selectedEmployeeId,
+    allowEmptySearchTerm
+  ],
   EMPLOYEE_DATA_EXIST_KEYS: function (
     workEmail?: string,
     identificationNo?: string

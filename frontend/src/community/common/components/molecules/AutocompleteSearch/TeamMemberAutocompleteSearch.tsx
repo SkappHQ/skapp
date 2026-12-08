@@ -18,6 +18,9 @@ interface Props {
   onChange: (value: EmployeeType) => void;
   placeholder: string;
   error?: string;
+  isLoading?: boolean;
+  onOpen?: () => void;
+  onClose?: () => void;
   isDisabled: boolean;
   required: boolean;
   label: string;
@@ -37,6 +40,9 @@ const TeamMemberAutocompleteSearch = ({
   onChange,
   placeholder,
   error,
+  isLoading,
+  onOpen,
+  onClose,
   isDisabled = false,
   required = false,
   label,
@@ -78,6 +84,9 @@ const TeamMemberAutocompleteSearch = ({
       inputValue={computedInputValue}
       onInputChange={onInputChange}
       onChange={onChange}
+      isLoading={isLoading}
+      onOpen={onOpen}
+      onClose={onClose}
       customStyles={customStyles}
       placeholder={placeholder}
       error={error}

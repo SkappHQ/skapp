@@ -10,7 +10,10 @@ import {
 import { rejects } from "assert";
 import { AxiosError, AxiosResponse } from "axios";
 
-import { SEARCH_DEBOUNCE_DELAY } from "~community/common/constants/commonConstants";
+import {
+  EMPLOYEE_SEARCH_STALE_TIME_MS,
+  SEARCH_DEBOUNCE_DELAY
+} from "~community/common/constants/commonConstants";
 import { appModes } from "~community/common/constants/configs";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import useDebounce from "~community/common/hooks/useDebounce";
@@ -285,7 +288,8 @@ export const useGetSearchedEmployees = (
   const queryKey = peopleQueryKeys.EMPLOYEE_SEARCH(
     debouncedSearchTerm,
     permission,
-    selectedEmployeeId
+    selectedEmployeeId,
+    allowEmptySearchTerm
   );
 
   const queryFn = async () => {
@@ -311,6 +315,7 @@ export const useGetSearchedEmployees = (
     queryKey,
     queryFn,
     refetchOnWindowFocus: false,
+    staleTime: allowEmptySearchTerm ? EMPLOYEE_SEARCH_STALE_TIME_MS : 0,
     enabled:
       (allowEmptySearchTerm || debouncedSearchTerm.length > 0) &&
       debouncedSearchTerm === searchTerm
