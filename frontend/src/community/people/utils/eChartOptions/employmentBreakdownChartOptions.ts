@@ -26,7 +26,7 @@ export const useEmploymentBreakdownChartOptions = (
       axisTick: { show: false },
       splitLine: { show: false },
       type: "value",
-      interval: 1
+      minInterval: 1
     },
     yAxis: {
       data: data?.labels,
