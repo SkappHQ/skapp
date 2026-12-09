@@ -1,6 +1,8 @@
 import { SingleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import {
+  EMPLOYMENT_BREAKDOWN_EXTRA_LARGE_ORG_AXIS_INTERVAL,
   EMPLOYMENT_BREAKDOWN_LARGE_ORG_AXIS_INTERVAL,
+  EMPLOYMENT_BREAKDOWN_LARGE_ORG_MAX_EMPLOYEES,
   EMPLOYMENT_BREAKDOWN_MEDIUM_ORG_AXIS_INTERVAL,
   EMPLOYMENT_BREAKDOWN_MEDIUM_ORG_MAX_EMPLOYEES,
   EMPLOYMENT_BREAKDOWN_SMALL_ORG_AXIS_INTERVAL,
@@ -14,11 +16,13 @@ export const useEmploymentBreakdownChartOptions = (
   data: EmploymentBreakdownType
 ) => {
   const totalEmployees = data.values.reduce((sum, value) => sum + value, 0);
-  let axisInterval = EMPLOYMENT_BREAKDOWN_LARGE_ORG_AXIS_INTERVAL;
+  let axisInterval = EMPLOYMENT_BREAKDOWN_EXTRA_LARGE_ORG_AXIS_INTERVAL;
   if (totalEmployees <= EMPLOYMENT_BREAKDOWN_SMALL_ORG_MAX_EMPLOYEES) {
     axisInterval = EMPLOYMENT_BREAKDOWN_SMALL_ORG_AXIS_INTERVAL;
   } else if (totalEmployees <= EMPLOYMENT_BREAKDOWN_MEDIUM_ORG_MAX_EMPLOYEES) {
     axisInterval = EMPLOYMENT_BREAKDOWN_MEDIUM_ORG_AXIS_INTERVAL;
+  } else if (totalEmployees <= EMPLOYMENT_BREAKDOWN_LARGE_ORG_MAX_EMPLOYEES) {
+    axisInterval = EMPLOYMENT_BREAKDOWN_LARGE_ORG_AXIS_INTERVAL;
   }
   const axisMax =
     (Math.floor(Math.max(...data.values) / axisInterval) + 1) * axisInterval;
