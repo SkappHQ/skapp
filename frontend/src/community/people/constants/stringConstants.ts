@@ -1,5 +1,3 @@
-import { EmployeeIdentificationContextType } from "~community/people/types/EmployeeTypes";
-
 export enum characterLengths {
   TEAM_NAME_LENGTH = 50,
   LEAVE_TYPE_LENGTH = 50
@@ -21,6 +19,3 @@ export const TIN_LENGTH = 50;
 export const PEOPLE_DIRECTORY_PAGE_SIZE = 8;
 
 export const TIME_ZONE_LABEL_SEPARATOR = " - ";
-
-export const NO_DUPLICATE_IDENTIFICATION_CONTEXT: EmployeeIdentificationContextType =
-  { isPayrollIdExists: true, isTinExists: true };

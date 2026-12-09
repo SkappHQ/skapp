@@ -35,8 +35,7 @@ import {
   convertDateToFormat,
   generateTimeZoneDictionary,
   generateTimezoneList,
-  getTimeZoneLabel,
-  toBrowserTimeZone
+  getTimeZoneLabel
 } from "~community/common/utils/dateTimeUtils";
 import { isValidEmailPattern } from "~community/common/utils/validation";
 import useMultiLevelApprovalEnabled from "~community/leave/hooks/useMultiLevelApprovalEnabled";
@@ -247,7 +246,6 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
     }));
 
     const { values, errors, setFieldValue, setFieldError } = formik;
-    const workTimeZone = toBrowserTimeZone(values.workTimeZone);
     const debouncedWorkEmail = useDebounce(values.workEmail);
     const debouncedEmployeeNumber = useDebounce(values.employeeNumber);
 
@@ -889,13 +887,13 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
                 inputName="workTimeZone"
                 label={translateText(["workTimeZone"])}
                 value={
-                  workTimeZone
+                  values?.workTimeZone
                     ? {
                         label: getTimeZoneLabel(
                           workTimeZoneDictionary,
-                          workTimeZone
+                          values.workTimeZone
                         ),
-                        value: workTimeZone
+                        value: values.workTimeZone
                       }
                     : undefined
                 }

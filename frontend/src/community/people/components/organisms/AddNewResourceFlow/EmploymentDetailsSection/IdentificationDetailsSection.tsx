@@ -7,7 +7,6 @@ import InputField from "~community/common/components/molecules/InputField/InputF
 import PeopleLayout from "~community/common/components/templates/PeopleLayout/PeopleLayout";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { numberPattern } from "~community/common/regex/regexPatterns";
-import { NO_DUPLICATE_IDENTIFICATION_CONTEXT } from "~community/people/constants/stringConstants";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   EEOJobCategoryList,
@@ -65,10 +64,7 @@ const IdentificationDetailsSection = forwardRef<FormMethods, props>(
 
     const formik = useFormik({
       initialValues,
-      validationSchema: employeeIdentificationDetailsValidation(
-        NO_DUPLICATE_IDENTIFICATION_CONTEXT,
-        translateText
-      ),
+      validationSchema: employeeIdentificationDetailsValidation(translateText),
       onSubmit: () => {},
       validateOnChange: false,
       validateOnBlur: true,
