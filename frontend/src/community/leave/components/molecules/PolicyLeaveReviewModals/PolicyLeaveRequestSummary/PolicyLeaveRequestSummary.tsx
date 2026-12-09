@@ -8,6 +8,7 @@ import { useDisplayZone } from "~community/common/hooks/useDisplayZone";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
 import PolicyLeaveAttachmentRow from "~community/leave/components/molecules/PolicyLeaveAttachmentRow/PolicyLeaveAttachmentRow";
+import PolicyMultiLevelRecipientsRow from "~community/leave/components/molecules/PolicyMultiLevelRecipientsRow/PolicyMultiLevelRecipientsRow";
 import StatusPopupColumn from "~community/leave/components/molecules/StatusPopupColumn/StatusPopupColumn";
 import StatusPopupRow from "~community/leave/components/molecules/StatusPopupRow/StatusPopupRow";
 import { SUMMARY_LAYOUTS } from "~community/leave/constants/policyLeaveReviewConstants";
@@ -15,6 +16,7 @@ import {
   PolicyLeavePopupType,
   PolicyLeaveRequestDetailType
 } from "~community/leave/types/PolicyLeaveReviewTypes";
+import { PolicyLeaveRequestStatus } from "~community/leave/types/PolicyLeaveTypes";
 import {
   getStartEndDate,
   handleDurationDay,
@@ -96,19 +98,24 @@ const PolicyLeaveRequestSummary: FC<Props> = ({
             durationDate={formatOptionalDate(request.reviewedDate, displayZone)}
           />
         )}
-        <StatusPopupRow
-          label={translateText(["myLeaveRequests", "recipient"])}
-          isRecipient={true}
-          styles={
-            layout.isRecipientTopAligned
-              ? { alignItems: "flex-start" }
-              : undefined
-          }
-          textStyles={
-            layout.isRecipientTopAligned ? { mt: "0.75rem" } : undefined
-          }
-          reviewer={toStatusPopupReviewer(request.reviewer)}
-        />
+        {request.isMultiLevel &&
+        popupType === PolicyLeaveRequestStatus.APPROVED ? (
+          <PolicyMultiLevelRecipientsRow request={request} />
+        ) : (
+          <StatusPopupRow
+            label={translateText(["myLeaveRequests", "recipient"])}
+            isRecipient={true}
+            styles={
+              layout.isRecipientTopAligned
+                ? { alignItems: "flex-start" }
+                : undefined
+            }
+            textStyles={
+              layout.isRecipientTopAligned ? { mt: "0.75rem" } : undefined
+            }
+            reviewer={toStatusPopupReviewer(request.reviewer)}
+          />
+        )}
 
         {layout.showReason && (
           <StatusPopupColumn
