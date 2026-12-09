@@ -8,9 +8,9 @@ import { useShallow } from "zustand/react/shallow";
 import { useAuth } from "~community/auth/providers/AuthProvider";
 import ContentLayout from "~community/common/components/templates/ContentLayout/ContentLayout";
 import { appModes } from "~community/common/constants/configs";
+import ROUTES from "~community/common/constants/routes";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
 import UnsavedConfigChangesModal from "~community/configurations/components/molecules/UnsavedConfigChangesModal/UnsavedConfigChangesModal";
 import { useConfigurationStore } from "~community/configurations/stores/configurationStore";
 import { getConfigurationTabs } from "~community/configurations/utils/configurationTabsUtil";
@@ -76,7 +76,9 @@ const Configurations: NextPage = () => {
 
   const switchTab = (id: string) => {
     setActiveTab(id);
-    replaceTabQueryParam(router.asPath, id);
+    router.replace(`${ROUTES.CONFIGURATIONS.BASE}?tab=${id}`, undefined, {
+      shallow: true
+    });
   };
 
   const handleTabChange = (id: string) => {
