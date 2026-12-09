@@ -1,6 +1,5 @@
 package com.skapp.community.leaveplanner.service.impl;
 
-import com.skapp.community.common.constant.ValidationConstant;
 import com.skapp.community.common.exception.EntityNotFoundException;
 import com.skapp.community.common.exception.ModuleException;
 import com.skapp.community.common.payload.response.BulkStatusSummaryDto;
@@ -10,6 +9,7 @@ import com.skapp.community.common.util.CommonModuleUtils;
 import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.common.util.MessageUtil;
 import com.skapp.community.common.util.StringUtils;
+import com.skapp.community.common.util.Validation;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
 import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.mapper.LeaveMapper;
@@ -284,7 +284,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_REQUIRED);
 		}
 		if (employeeEmail.length() > PeopleConstants.MAX_EMAIL_LENGTH
-				|| !ValidationConstant.EMAIL_PATTERN.matcher(employeeEmail).matches()) {
+				|| !Validation.EMAIL_PATTERN.matcher(employeeEmail).matches()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_INVALID,
 					new String[] { row.getEmployeeEmail() });
 		}

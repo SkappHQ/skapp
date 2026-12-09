@@ -4,6 +4,7 @@ import com.skapp.TestSkappApplication;
 import com.skapp.community.common.security.AuthorityService;
 import com.skapp.community.common.service.JwtService;
 import com.skapp.community.common.service.TimeZoneService;
+import com.skapp.community.peopleplanner.constant.PeopleConstants;
 import com.skapp.support.MockUserFactory;
 import com.skapp.support.SecurityTestUtils;
 import lombok.RequiredArgsConstructor;
@@ -866,7 +867,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Blank, malformed and over-long emails are rejected per row")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_BlankOrInvalidEmail_RowsRejected() throws Exception {
-			String longEmail = "a".repeat(95) + "@x.com";
+			String longEmail = "a".repeat(PeopleConstants.MAX_EMAIL_LENGTH) + "@x.com";
 			String body = bulkBody(bulkRow("", "Annual Standard", csvDateInCurrentYear(6, 1)),
 					bulkRow("not-an-email", "Annual Standard", csvDateInCurrentYear(6, 1)),
 					bulkRow(longEmail, "Annual Standard", csvDateInCurrentYear(6, 1)));
