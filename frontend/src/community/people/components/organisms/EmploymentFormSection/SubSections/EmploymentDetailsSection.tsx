@@ -27,7 +27,8 @@ import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import {
   convertDateToFormat,
-  getTimeZoneLabel
+  getTimeZoneLabel,
+  toBrowserTimeZone
 } from "~community/common/utils/dateTimeUtils";
 import useMultiLevelApprovalEnabled from "~community/leave/hooks/useMultiLevelApprovalEnabled";
 import SupervisorSelector from "~community/people/components/molecules/SupervisorSelector/SupervisorSelector";
@@ -199,6 +200,7 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
     });
 
     const { values, errors } = formik;
+    const workTimeZone = toBrowserTimeZone(values.workTimeZone);
 
     useImperativeHandle(ref, () => ({
       validateForm: async () => {
@@ -664,13 +666,13 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
                 inputName="workTimeZone"
                 label={translateText(["workTimeZone"])}
                 value={
-                  values?.workTimeZone
+                  workTimeZone
                     ? {
                         label: getTimeZoneLabel(
                           workTimeZoneDictionary,
-                          values.workTimeZone
+                          workTimeZone
                         ),
-                        value: values.workTimeZone
+                        value: workTimeZone
                       }
                     : undefined
                 }

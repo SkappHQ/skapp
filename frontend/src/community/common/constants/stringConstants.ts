@@ -96,3 +96,5 @@ export const ORGANIZATION_THEME_COLOR_KEY = "organizationThemeColor";
 export const HYPHEN = "-";
 
 export const UNDERSCORE = "_";
+
+export const SPACED_HYPHEN = " - ";
