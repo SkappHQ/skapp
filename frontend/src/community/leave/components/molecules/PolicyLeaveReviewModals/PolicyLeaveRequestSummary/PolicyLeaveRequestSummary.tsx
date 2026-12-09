@@ -44,6 +44,8 @@ const PolicyLeaveRequestSummary: FC<Props> = ({
   const displayZone = useDisplayZone();
 
   const layout = SUMMARY_LAYOUTS[popupType];
+  const isMultiLevelApproved =
+    request.isMultiLevel && popupType === PolicyLeaveRequestStatus.APPROVED;
 
   return (
     <>
@@ -98,8 +100,7 @@ const PolicyLeaveRequestSummary: FC<Props> = ({
             durationDate={formatOptionalDate(request.reviewedDate, displayZone)}
           />
         )}
-        {request.isMultiLevel &&
-        popupType === PolicyLeaveRequestStatus.APPROVED ? (
+        {isMultiLevelApproved ? (
           <PolicyMultiLevelRecipientsRow request={request} />
         ) : (
           <StatusPopupRow
