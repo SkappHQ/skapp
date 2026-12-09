@@ -9,7 +9,10 @@ import {
 import PlayButton from "~community/attendance/components/molecules/PlayButton/PlayButton";
 import { useAttendanceStore } from "~community/attendance/store/attendanceStore";
 import { AttendanceSlotType } from "~community/attendance/types/attendanceTypes";
-import { calculateWorkedDuration } from "~community/attendance/utils/CalculateWorkedDuration";
+import {
+  calculateWorkedDuration,
+  calculateWorkedDurationCappedAtOrganizationDayEnd
+} from "~community/attendance/utils/CalculateWorkedDuration";
 import Tooltip from "~community/common/components/atoms/Tooltip/Tooltip";
 import { unitConversion } from "~community/common/constants/configs";
 import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
@@ -98,7 +101,10 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
           if (hasSlotOrganizationDayEnded()) {
             interval && clearInterval(interval);
             setAutoClockOutWorkedSeconds(
-              calculateWorkedDuration(attendanceParams)
+              calculateWorkedDurationCappedAtOrganizationDayEnd(
+                attendanceParams,
+                organizationZone
+              )
             );
             void refetchEmployeeStatus();
             return;
