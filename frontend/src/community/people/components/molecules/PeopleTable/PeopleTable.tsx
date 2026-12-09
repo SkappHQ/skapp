@@ -21,6 +21,7 @@ import AvatarChip from "~community/common/components/molecules/AvatarChip/Avatar
 import AvatarGroup from "~community/common/components/molecules/AvatarGroup/AvatarGroup";
 import Table from "~community/common/components/molecules/Table/Table";
 import ROUTES from "~community/common/constants/routes";
+import { HYPHEN } from "~community/common/constants/stringConstants";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
@@ -381,7 +382,7 @@ const PeopleTable: FC<Props> = ({
             }}
             variant="body2"
           >
-            {employee?.jobTitle?.trim() || "-"}
+            {employee?.jobTitle?.trim() || HYPHEN}
           </Typography>
         ),
         email: <Typography variant="body2">{employee?.email}</Typography>,
