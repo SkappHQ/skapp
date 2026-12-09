@@ -2573,6 +2573,8 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	private void createNewEmployeeFromBulk(EmployeeBulkDto employeeBulkDto, String tempPassword) {
+		employeeBulkDto.setTimeZone(DateTimeUtils.toRegionZoneId(employeeBulkDto.getTimeZone()));
+
 		List<String> validationErrors = validateEmployeeBulkDto(employeeBulkDto);
 		if (!validationErrors.isEmpty()) {
 			throw new ValidationException(

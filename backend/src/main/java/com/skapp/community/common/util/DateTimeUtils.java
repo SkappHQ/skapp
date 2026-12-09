@@ -1,5 +1,6 @@
 package com.skapp.community.common.util;
 
+import com.skapp.community.common.constant.CommonConstants;
 import com.skapp.community.common.constant.CommonMessageConstant;
 import com.skapp.community.common.exception.ModuleException;
 import lombok.experimental.UtilityClass;
@@ -422,6 +423,19 @@ public class DateTimeUtils {
 			throw new ModuleException(CommonMessageConstant.COMMON_ERROR_TIME_ZONE_CANNOT_BE_NULL);
 		}
 		return AVAILABLE_ZONE_IDS.contains(timeZone);
+	}
+
+	/**
+	 * Maps a legacy short zone id to its region id; other ids are returned unchanged. For
+	 * example, {@code IST} gives {@code Asia/Kolkata}, {@code EST} gives
+	 * {@code America/Panama} and {@code Asia/Colombo} stays {@code Asia/Colombo}.
+	 */
+	public static String toRegionZoneId(String timeZone) {
+		if (timeZone == null || AVAILABLE_ZONE_IDS.contains(timeZone)) {
+			return timeZone;
+		}
+		return CommonConstants.LEGACY_FIXED_OFFSET_ZONE_IDS.getOrDefault(timeZone,
+				ZoneId.SHORT_IDS.getOrDefault(timeZone, timeZone));
 	}
 
 	public static ZoneId requireZoneId(String timezone) {
