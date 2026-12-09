@@ -30,6 +30,7 @@ const attendanceSlice = (
   isAttendanceModalOpen: false,
   isPreMidnightClockOutAlertOpen: false,
   isAutoClockOutMidnightModalOpen: false,
+  autoClockOutWorkedSeconds: 0,
 
   setSlotType: (slotType: AttendanceSlotType) => {
     set((state: AttendanceSliceType) => ({
@@ -91,6 +92,13 @@ const attendanceSlice = (
     set((state: AttendanceSliceType) => ({
       ...state,
       isAutoClockOutMidnightModalOpen: value
+    }));
+  },
+
+  setAutoClockOutWorkedSeconds: (seconds: number) => {
+    set((state: AttendanceSliceType) => ({
+      ...state,
+      autoClockOutWorkedSeconds: seconds
     }));
   }
 });

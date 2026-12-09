@@ -1,7 +1,9 @@
+import { AUTO_CLOCK_OUT_TIME } from "~community/attendance/constants/constants";
 import {
   AttendanceSlotType,
   attendanceStatusTypes
 } from "~community/attendance/types/attendanceTypes";
+import { instantInZone } from "~community/common/utils/dateTimeUtils";
 
 export const calculateWorkedDuration = (
   attendanceParams: attendanceStatusTypes
@@ -30,6 +32,25 @@ export const calculateWorkedDuration = (
   } else {
     return 0;
   }
+};
+
+export const calculateWorkedDurationCappedAtOrganizationDayEnd = (
+  attendanceParams: attendanceStatusTypes,
+  organizationZone: string | undefined
+): number => {
+  const { slotStartTime } = attendanceParams;
+  const workedSeconds = calculateWorkedDuration(attendanceParams);
+
+  if (!slotStartTime) {
+    return workedSeconds;
+  }
+
+  const cutOff = instantInZone(slotStartTime, organizationZone).set(
+    AUTO_CLOCK_OUT_TIME
+  );
+  const secondsPastCutOff = Math.floor((Date.now() - cutOff.toMillis()) / 1000);
+
+  return workedSeconds - Math.max(0, secondsPastCutOff);
 };
 
 export const calculateWorkedDurationInHoursAndMinutes = (

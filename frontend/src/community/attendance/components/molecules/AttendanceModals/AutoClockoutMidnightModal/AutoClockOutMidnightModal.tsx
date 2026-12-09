@@ -5,10 +5,7 @@ import { FC, useMemo } from "react";
 import { useUpdateEmployeeStatus } from "~community/attendance/api/AttendanceApi";
 import { useAttendanceStore } from "~community/attendance/store/attendanceStore";
 import { AttendanceSlotType } from "~community/attendance/types/attendanceTypes";
-import {
-  calculateWorkedDuration,
-  calculateWorkedDurationInHoursAndMinutes
-} from "~community/attendance/utils/CalculateWorkedDuration";
+import { calculateWorkedDurationInHoursAndMinutes } from "~community/attendance/utils/CalculateWorkedDuration";
 import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicChip";
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
 import Icon from "~community/common/components/atoms/Icon/Icon";
@@ -28,7 +25,7 @@ const AutoClockOutMidnightModal: FC<Props> = ({
   closeModal,
   organizationZone
 }) => {
-  const { setSlotType, attendanceParams } = useAttendanceStore(
+  const { setSlotType, autoClockOutWorkedSeconds } = useAttendanceStore(
     (state) => state
   );
   const classes = styles();
@@ -50,7 +47,7 @@ const AutoClockOutMidnightModal: FC<Props> = ({
   };
 
   const workedHours = calculateWorkedDurationInHoursAndMinutes(
-    calculateWorkedDuration(attendanceParams)
+    autoClockOutWorkedSeconds
   );
 
   return (

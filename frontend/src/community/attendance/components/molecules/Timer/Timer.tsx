@@ -9,7 +9,10 @@ import {
 import PlayButton from "~community/attendance/components/molecules/PlayButton/PlayButton";
 import { useAttendanceStore } from "~community/attendance/store/attendanceStore";
 import { AttendanceSlotType } from "~community/attendance/types/attendanceTypes";
-import { calculateWorkedDuration } from "~community/attendance/utils/CalculateWorkedDuration";
+import {
+  calculateWorkedDuration,
+  calculateWorkedDurationCappedAtOrganizationDayEnd
+} from "~community/attendance/utils/CalculateWorkedDuration";
 import Tooltip from "~community/common/components/atoms/Tooltip/Tooltip";
 import { unitConversion } from "~community/common/constants/configs";
 import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
@@ -33,7 +36,8 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
     isAttendanceModalOpen,
     setIsAttendanceModalOpen,
     setIsAutoClockOutMidnightModalOpen,
-    setSlotType
+    setSlotType,
+    setAutoClockOutWorkedSeconds
   } = useAttendanceStore((state) => state);
   const theme = useTheme();
   const classes = styles(theme);
@@ -96,6 +100,12 @@ const Timer = ({ disabled }: TimerProps): JSX.Element => {
         interval = setInterval(() => {
           if (hasSlotOrganizationDayEnded()) {
             interval && clearInterval(interval);
+            setAutoClockOutWorkedSeconds(
+              calculateWorkedDurationCappedAtOrganizationDayEnd(
+                attendanceParams,
+                organizationZone
+              )
+            );
             void refetchEmployeeStatus();
             return;
           }

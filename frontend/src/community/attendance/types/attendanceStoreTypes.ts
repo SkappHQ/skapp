@@ -45,6 +45,7 @@ interface actionsTypes {
   ) => void;
   setIsSelfDirectTimeEntry: (value: boolean) => void;
   setClockInType: (type: { [key: string]: (string | number)[] }) => void;
+  setAutoClockOutWorkedSeconds: (seconds: number) => void;
 }
 
 export interface AttendanceStore extends actionsTypes {
@@ -101,4 +102,5 @@ export interface AttendanceStore extends actionsTypes {
   clockInType: {
     [key: string]: (string | number)[];
   };
+  autoClockOutWorkedSeconds: number;
 }
