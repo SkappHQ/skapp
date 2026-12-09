@@ -49,8 +49,9 @@ const useUserBulkConvert = () => {
           payrollId: user?.payrollId,
           tin: user?.tin,
           permission: SystemPermissionTypes.EMPLOYEES,
-          timeZone:
-            user?.timeZone?.split(TIME_ZONE_LABEL_SEPARATOR)[0].trim() ?? null,
+          timeZone: String(
+            user?.timeZone?.split(TIME_ZONE_LABEL_SEPARATOR)[0]
+          )?.trim(),
           workLocation: user?.workLocation ?? null,
           businessUnit: user?.businessUnit ?? null,
           primaryManager: user?.primaryManager,

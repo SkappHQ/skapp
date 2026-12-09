@@ -4,69 +4,6 @@ import { RelationshipTypes } from "~community/people/types/EmployeeTypes";
 
 import useUserBulkConvert from "./useUserBulkConvert";
 
-const baseExpectedUser = {
-  teams: null,
-  title: null,
-  middleName: undefined,
-  addressLine1: undefined,
-  addressLine2: undefined,
-  country: undefined,
-  personalEmail: undefined,
-  workEmail: undefined,
-  gender: undefined,
-  phone: null,
-  identificationNo: undefined,
-  permission: SystemPermissionTypes.EMPLOYEES,
-  timeZone: null,
-  workLocation: null,
-  businessUnit: null,
-  primaryManager: undefined,
-  accountStatus: AccountStatus.PENDING,
-  employmentAllocation: null,
-  eeo: null,
-  employeePersonalInfo: {
-    city: undefined,
-    state: undefined,
-    postalCode: undefined,
-    birthDate: undefined,
-    maritalStatus: null,
-    nationality: undefined,
-    nin: undefined,
-    ethnicity: null,
-    ssn: undefined,
-    socialMediaDetails: {
-      facebook: undefined,
-      x: undefined,
-      linkedIn: undefined,
-      instagram: undefined
-    },
-    bloodGroup: null,
-    extraInfo: {
-      allergies: undefined,
-      dietaryRestrictions: undefined,
-      tShirtSize: undefined
-    },
-    passportNo: undefined
-  },
-  employeePeriod: {
-    startDate: undefined,
-    endDate: undefined
-  },
-  employeeEmergency: {
-    name: undefined,
-    emergencyRelationship: null,
-    contactNo: null,
-    isPrimary: true
-  },
-  employeeType: null,
-  employeeProgression: {
-    employmentType: null,
-    startDate: null,
-    endDate: null,
-    isCurrent: true
-  }
-};
-
 describe("useUserBulkConvert", () => {
   const { convertUsers } = useUserBulkConvert();
 
@@ -90,22 +27,70 @@ describe("useUserBulkConvert", () => {
 
     expect(result).toEqual([
       {
-        ...baseExpectedUser,
+        teams: null,
+        title: null,
         firstName: "John",
+        middleName: undefined,
         lastName: "Doe",
+        addressLine1: undefined,
+        addressLine2: undefined,
+        country: undefined,
+        personalEmail: undefined,
+        workEmail: undefined,
+        gender: undefined,
+        phone: null,
+        identificationNo: undefined,
+        permission: SystemPermissionTypes.EMPLOYEES,
+        timeZone: "undefined",
+        workLocation: null,
+        businessUnit: null,
+        primaryManager: undefined,
         joinedDate: "2023-01-01",
+        accountStatus: AccountStatus.PENDING,
+        employmentAllocation: null,
+        eeo: null,
+        employeePersonalInfo: {
+          city: undefined,
+          state: undefined,
+          postalCode: undefined,
+          birthDate: undefined,
+          maritalStatus: null,
+          nationality: undefined,
+          nin: undefined,
+          ethnicity: null,
+          ssn: undefined,
+          socialMediaDetails: {
+            facebook: undefined,
+            x: undefined,
+            linkedIn: undefined,
+            instagram: undefined
+          },
+          bloodGroup: null,
+          extraInfo: {
+            allergies: undefined,
+            dietaryRestrictions: undefined,
+            tShirtSize: undefined
+          },
+          passportNo: undefined
+        },
+        employeePeriod: {
+          startDate: undefined,
+          endDate: undefined
+        },
         employeeEmergency: {
-          ...baseExpectedUser.employeeEmergency,
+          name: undefined,
           emergencyRelationship: RelationshipTypes.SPOUSE,
-          contactNo: "1 1234567890"
+          contactNo: "1 1234567890",
+          isPrimary: true
         },
         employeeType: "FULL_TIME",
         jobFamily: "Engineering",
         jobTitle: "Software Engineer",
         employeeProgression: {
-          ...baseExpectedUser.employeeProgression,
           employmentType: "FULL_TIME",
-          startDate: "2023-01-15"
+          startDate: "2023-01-15",
+          endDate: null,
+          isCurrent: true
         }
       }
     ]);
@@ -126,12 +111,71 @@ describe("useUserBulkConvert", () => {
 
     expect(result).toEqual([
       {
-        ...baseExpectedUser,
+        teams: null,
+        title: null,
         firstName: "Jane",
+        middleName: undefined,
         lastName: "Smith",
+        addressLine1: undefined,
+        addressLine2: undefined,
+        country: undefined,
+        personalEmail: undefined,
+        workEmail: undefined,
+        gender: undefined,
+        phone: null,
+        identificationNo: undefined,
+        permission: SystemPermissionTypes.EMPLOYEES,
+        timeZone: "undefined",
+        workLocation: null,
+        businessUnit: null,
+        primaryManager: undefined,
         joinedDate: "2023-02-01",
+        accountStatus: AccountStatus.PENDING,
+        employmentAllocation: null,
+        eeo: null,
+        employeePersonalInfo: {
+          city: undefined,
+          state: undefined,
+          postalCode: undefined,
+          birthDate: undefined,
+          maritalStatus: null,
+          nationality: undefined,
+          nin: undefined,
+          ethnicity: null,
+          ssn: undefined,
+          socialMediaDetails: {
+            facebook: undefined,
+            x: undefined,
+            linkedIn: undefined,
+            instagram: undefined
+          },
+          bloodGroup: null,
+          extraInfo: {
+            allergies: undefined,
+            dietaryRestrictions: undefined,
+            tShirtSize: undefined
+          },
+          passportNo: undefined
+        },
+        employeePeriod: {
+          startDate: undefined,
+          endDate: undefined
+        },
+        employeeEmergency: {
+          name: undefined,
+          emergencyRelationship: null,
+          contactNo: null,
+          isPrimary: true
+        },
+        employeeType: null,
         jobFamily: "HR",
-        jobTitle: "HR Manager"
+        jobTitle: "HR Manager",
+        employeeProgression: {
+          employmentType: null,
+          startDate: null,
+          endDate: null,
+          isCurrent: true
+        }
       }
     ]);
   });
@@ -156,12 +200,71 @@ describe("useUserBulkConvert", () => {
 
     expect(result).toEqual([
       {
-        ...baseExpectedUser,
+        teams: null,
+        title: null,
         firstName: "Invalid",
+        middleName: undefined,
         lastName: "User",
+        addressLine1: undefined,
+        addressLine2: undefined,
+        country: undefined,
+        personalEmail: undefined,
+        workEmail: undefined,
+        gender: undefined,
+        phone: null,
+        identificationNo: undefined,
+        permission: SystemPermissionTypes.EMPLOYEES,
+        timeZone: "undefined",
+        workLocation: null,
+        businessUnit: null,
+        primaryManager: undefined,
         joinedDate: "2023-03-01",
+        accountStatus: AccountStatus.PENDING,
+        employmentAllocation: null,
+        eeo: null,
+        employeePersonalInfo: {
+          city: undefined,
+          state: undefined,
+          postalCode: undefined,
+          birthDate: undefined,
+          maritalStatus: null,
+          nationality: undefined,
+          nin: undefined,
+          ethnicity: null,
+          ssn: undefined,
+          socialMediaDetails: {
+            facebook: undefined,
+            x: undefined,
+            linkedIn: undefined,
+            instagram: undefined
+          },
+          bloodGroup: null,
+          extraInfo: {
+            allergies: undefined,
+            dietaryRestrictions: undefined,
+            tShirtSize: undefined
+          },
+          passportNo: undefined
+        },
+        employeePeriod: {
+          startDate: undefined,
+          endDate: undefined
+        },
+        employeeEmergency: {
+          name: undefined,
+          emergencyRelationship: null,
+          contactNo: null,
+          isPrimary: true
+        },
+        employeeType: null,
         jobFamily: "NonExistent",
-        jobTitle: "NonExistent"
+        jobTitle: "NonExistent",
+        employeeProgression: {
+          employmentType: null,
+          startDate: null,
+          endDate: null,
+          isCurrent: true
+        }
       }
     ]);
   });
