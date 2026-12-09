@@ -1,0 +1,41 @@
+# Tells rootcodelabs/skapp-ep that a release was published, so its changelog
+# workflow writes the release notes right away (changelogs/<repo>/<version>/ in
+# skapp-ep) and, once merged there, updates CHANGELOG.md in this repo.
+#
+# Secret DOCS_SYNC_DISPATCH_TOKEN (Settings > Secrets and variables > Actions):
+#   Token type:         fine-grained personal access token
+#   Resource owner:     rootcodelabs
+#   Repository access:  Only select repositories > rootcodelabs/skapp-ep
+#   Repository permissions:
+#     Contents:  Read and write  (POST /repos/{owner}/{repo}/dispatches requires it)
+#     Metadata:  Read-only       (added automatically)
+#   The same token as in SkappHQ/docs-apple can be reused.
+#   If the secret is missing, the job logs a warning and exits without failing;
+#   skapp-ep's daily changelog run still picks the release up.
+name: Notify release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send repository_dispatch to skapp-ep
+        env:
+          # Permissions are listed at the top of this file.
+          GH_TOKEN: ${{ secrets.DOCS_SYNC_DISPATCH_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          TARGET: rootcodelabs/skapp-ep
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::DOCS_SYNC_DISPATCH_TOKEN secret is not set, skipping."
+            exit 0
+          fi
+          gh api "repos/$TARGET/dispatches" \
+            -f event_type=release-published \
+            -f "client_payload[repo]=$REPO" \
+            -f "client_payload[tag]=$TAG"
+          echo "Triggered the changelog in $TARGET for $REPO $TAG"
