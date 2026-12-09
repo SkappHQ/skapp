@@ -8,9 +8,9 @@ import { useShallow } from "zustand/react/shallow";
 import { useAuth } from "~community/auth/providers/AuthProvider";
 import ContentLayout from "~community/common/components/templates/ContentLayout/ContentLayout";
 import { appModes } from "~community/common/constants/configs";
-import ROUTES from "~community/common/constants/routes";
 import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
 import UnsavedConfigChangesModal from "~community/configurations/components/molecules/UnsavedConfigChangesModal/UnsavedConfigChangesModal";
 import { useConfigurationStore } from "~community/configurations/stores/configurationStore";
 import { getConfigurationTabs } from "~community/configurations/utils/configurationTabsUtil";
@@ -65,6 +65,20 @@ const Configurations: NextPage = () => {
     }
   }, [router.isReady, router.query.tab]);
 
+  useEffect(() => {
+    const handleRouteChangeComplete = (url: string) => {
+      const tabParam = new URLSearchParams(url.split("?")[1]).get("tab");
+      if (tabParam && visibleTabs.some((tab) => tab.id === tabParam)) {
+        setActiveTab(tabParam);
+      }
+    };
+
+    router.events.on("routeChangeComplete", handleRouteChangeComplete);
+    return () => {
+      router.events.off("routeChangeComplete", handleRouteChangeComplete);
+    };
+  }, [router.events, visibleTabs]);
+
   const { hasUnsavedChanges, setHasUnsavedChanges } = useConfigurationStore(
     useShallow((state) => ({
       hasUnsavedChanges: state.hasUnsavedChanges,
@@ -76,9 +90,7 @@ const Configurations: NextPage = () => {
 
   const switchTab = (id: string) => {
     setActiveTab(id);
-    router.replace(`${ROUTES.CONFIGURATIONS.BASE}?tab=${id}`, undefined, {
-      shallow: true
-    });
+    replaceTabQueryParam(router.asPath, id);
   };
 
   const handleTabChange = (id: string) => {
