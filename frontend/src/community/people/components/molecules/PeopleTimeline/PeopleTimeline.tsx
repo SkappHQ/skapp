@@ -74,11 +74,14 @@ const PeopleTimeline: FC<Props> = ({ employeeId }) => {
         )}
 
         {timeline?.length !== 0 &&
-          timeline?.map((recordByYear: EmployeeTimelineType) => {
+          timeline?.map((recordByYear: EmployeeTimelineType, groupIndex) => {
             return (
               <Stack
                 key={`${recordByYear?.year}-${recordByYear.month}`}
-                sx={classes.outermostStack}
+                sx={{
+                  ...classes.outermostStack,
+                  marginTop: groupIndex === 0 ? 0 : "1.25rem"
+                }}
               >
                 <Typography sx={classes.eventYearTypography}>
                   {`${monthAbbreviations[Number(recordByYear?.month) - 1]} ${recordByYear?.year}`}

@@ -290,7 +290,7 @@ const SystemPermissionForm = ({
         <Stack sx={classes.dropdownContainer}>
           <DropdownList
             inputName={"peopleRole"}
-            label="People"
+            label={systemPermissionsText(["people"])}
             itemList={grantablePermission?.people || []}
             value={values.peopleRole}
             componentStyle={classes.dropdownListComponentStyles}
@@ -309,7 +309,7 @@ const SystemPermissionForm = ({
           {isLeaveModuleEnabled && (
             <DropdownList
               inputName={"leaveRole"}
-              label="Leave"
+              label={systemPermissionsText(["leave"])}
               itemList={grantablePermission?.leave || []}
               value={values.leaveRole}
               checkSelected
@@ -329,7 +329,7 @@ const SystemPermissionForm = ({
           {isAttendanceModuleEnabled && (
             <DropdownList
               inputName={"attendanceRole"}
-              label="Attendance"
+              label={systemPermissionsText(["attendance"])}
               itemList={grantablePermission?.attendance || []}
               value={values.attendanceRole}
               componentStyle={classes.dropdownListComponentStyles}
@@ -349,7 +349,7 @@ const SystemPermissionForm = ({
           {isEsignatureModuleEnabled && (
             <DropdownList
               inputName={"esignRole"}
-              label="e-signature"
+              label={systemPermissionsText(["eSignature"])}
               itemList={grantablePermission?.esign || []}
               value={values.esignRole}
               componentStyle={classes.dropdownListComponentStyles}

@@ -381,7 +381,7 @@ const PeopleTable: FC<Props> = ({
             }}
             variant="body2"
           >
-            {employee?.jobTitle || "-"}
+            {employee?.jobTitle?.trim() || "-"}
           </Typography>
         ),
         email: <Typography variant="body2">{employee?.email}</Typography>,
