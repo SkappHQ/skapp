@@ -57,10 +57,16 @@ const Configurations: NextPage = () => {
 
   const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id);
 
-  const selectTabFromParam = (tabParam: string | null | undefined) => {
+  const selectTabFromParam = (tabParam?: string) => {
     if (tabParam && visibleTabs.some((tab) => tab.id === tabParam)) {
       setActiveTab(tabParam);
     }
+  };
+
+  const handleRouteChangeComplete = (url: string) => {
+    selectTabFromParam(
+      new URLSearchParams(url.split("?")[1]).get("tab") ?? undefined
+    );
   };
 
   useEffect(() => {
@@ -69,10 +75,6 @@ const Configurations: NextPage = () => {
   }, [router.isReady, router.query.tab]);
 
   useEffect(() => {
-    const handleRouteChangeComplete = (url: string) => {
-      selectTabFromParam(new URLSearchParams(url.split("?")[1]).get("tab"));
-    };
-
     router.events.on("routeChangeComplete", handleRouteChangeComplete);
     return () => {
       router.events.off("routeChangeComplete", handleRouteChangeComplete);
