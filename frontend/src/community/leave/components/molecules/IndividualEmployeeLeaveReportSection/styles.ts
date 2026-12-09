@@ -8,7 +8,7 @@ const styles = (): StyleProps => ({
   },
   sectionsWrapper: {
     gap: "1.5rem",
-    padding: "0.25rem"
+    padding: "0rem"
   },
   customContainerStyles: {
     gap: "1.5rem",

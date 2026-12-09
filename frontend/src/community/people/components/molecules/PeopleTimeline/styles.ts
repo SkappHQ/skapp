@@ -7,7 +7,10 @@ const styles = (theme: Theme): StyleProps => ({
     flexDirection: "column",
     marginTop: "1.25rem",
     width: "100%",
-    height: "100%"
+    height: "100%",
+    "&:first-of-type": {
+      marginTop: "0rem"
+    }
   },
   eventYearTypography: {
     fontWeight: 700,
