@@ -149,7 +149,10 @@ const TimeWidgetPopupController = (): JSX.Element => {
     <>
       {isAttendanceModalOpen &&
         popupType === AttendancePopupTypes.CLOCK_OUT && (
-          <ClockOutModal closeModal={handleCloseAttendanceModal} />
+          <ClockOutModal
+            closeModal={handleCloseAttendanceModal}
+            organizationZone={organizationZone}
+          />
         )}
 
       {isAttendanceModalOpen && popupType === AttendancePopupTypes.CLOCK_IN && (
