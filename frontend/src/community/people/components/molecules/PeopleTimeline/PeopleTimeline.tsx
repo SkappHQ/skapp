@@ -73,188 +73,193 @@ const PeopleTimeline: FC<Props> = ({ employeeId }) => {
           />
         )}
 
-        {timeline?.length !== 0 &&
-          timeline?.map((recordByYear: EmployeeTimelineType) => {
-            return (
-              <Stack
-                key={`${recordByYear?.year}-${recordByYear.month}`}
-                sx={classes.outermostStack}
-              >
-                <Typography sx={classes.eventYearTypography}>
-                  {`${monthAbbreviations[Number(recordByYear?.month) - 1]} ${recordByYear?.year}`}
-                </Typography>
-                <Stack sx={classes.eventContainer}>
-                  {recordByYear.employeeTimelineRecords.map(
-                    (event: EmployeeTimelineRecordsType, index) => {
-                      return (
-                        <>
-                          {(event.previousValue === null ||
-                            event.previousValue !== event.newValue) && (
-                            <Stack key={event.id} sx={classes.eventStack}>
-                              {isExtraLargeScreen && (
-                                <Box
-                                  sx={{
-                                    ...classes.iconContainerBox,
-                                    justifyContent:
-                                      recordByYear?.employeeTimelineRecords
-                                        ?.length === 1
-                                        ? "center"
-                                        : index === 0
-                                          ? "end"
-                                          : recordByYear
-                                                ?.employeeTimelineRecords
-                                                ?.length -
-                                                1 ===
-                                              index
-                                            ? "start"
-                                            : "",
-                                    height: isExtraLargeScreen
-                                      ? "4.75rem"
-                                      : "6.875rem"
-                                  }}
-                                >
-                                  {/* Line */}
-                                  {index !== 0 && (
-                                    <Divider
-                                      orientation="vertical"
-                                      sx={classes.iconTopLine}
-                                    />
-                                  )}
-                                  {/* Dot */}
-                                  <Box sx={classes.iconDot}></Box>
-                                  {/* Line */}
-                                  {recordByYear?.employeeTimelineRecords
-                                    ?.length -
-                                    1 !==
-                                    index && (
-                                    <Divider
-                                      orientation="vertical"
-                                      sx={classes.iconBottomLine}
-                                    />
-                                  )}
-                                </Box>
-                              )}
-                              <Stack
-                                direction={
-                                  isExtraLargeScreen ? "row" : "column"
-                                }
-                                sx={{
-                                  ...classes.eventContainerStack,
-                                  minHeight: isExtraLargeScreen
-                                    ? "4rem"
-                                    : "6.375rem"
-                                }}
-                                alignItems={
-                                  isExtraLargeScreen ? "center" : "flex-start"
-                                }
-                                gap={
-                                  isExtraLargeScreen
-                                    ? isXXLScreen
-                                      ? "4.625rem"
-                                      : "0.625rem"
-                                    : "0.75rem"
-                                }
-                              >
-                                <Stack
-                                  sx={{
-                                    ...classes.displayDateStack,
-                                    width: isExtraLargeScreen
-                                      ? "9.375rem"
-                                      : "100%"
-                                  }}
-                                >
-                                  <Typography
-                                    sx={classes.displayDateTypography}
+        {timeline?.length !== 0 && (
+          <Stack sx={classes.groupsContainer}>
+            {timeline?.map((recordByYear: EmployeeTimelineType) => {
+              return (
+                <Stack
+                  key={`${recordByYear?.year}-${recordByYear.month}`}
+                  sx={classes.outermostStack}
+                >
+                  <Typography sx={classes.eventYearTypography}>
+                    {`${monthAbbreviations[Number(recordByYear?.month) - 1]} ${recordByYear?.year}`}
+                  </Typography>
+                  <Stack sx={classes.eventContainer}>
+                    {recordByYear.employeeTimelineRecords.map(
+                      (event: EmployeeTimelineRecordsType, index) => {
+                        return (
+                          <>
+                            {(event.previousValue === null ||
+                              event.previousValue !== event.newValue) && (
+                              <Stack key={event.id} sx={classes.eventStack}>
+                                {isExtraLargeScreen && (
+                                  <Box
+                                    sx={{
+                                      ...classes.iconContainerBox,
+                                      justifyContent:
+                                        recordByYear?.employeeTimelineRecords
+                                          ?.length === 1
+                                          ? "center"
+                                          : index === 0
+                                            ? "end"
+                                            : recordByYear
+                                                  ?.employeeTimelineRecords
+                                                  ?.length -
+                                                  1 ===
+                                                index
+                                              ? "start"
+                                              : "",
+                                      height: isExtraLargeScreen
+                                        ? "4.75rem"
+                                        : "6.875rem"
+                                    }}
                                   >
-                                    {getGroupTitle(event?.date ?? "")}
-                                  </Typography>
-                                  {!isExtraLargeScreen && (
+                                    {/* Line */}
+                                    {index !== 0 && (
+                                      <Divider
+                                        orientation="vertical"
+                                        sx={classes.iconTopLine}
+                                      />
+                                    )}
+                                    {/* Dot */}
+                                    <Box sx={classes.iconDot}></Box>
+                                    {/* Line */}
+                                    {recordByYear?.employeeTimelineRecords
+                                      ?.length -
+                                      1 !==
+                                      index && (
+                                      <Divider
+                                        orientation="vertical"
+                                        sx={classes.iconBottomLine}
+                                      />
+                                    )}
+                                  </Box>
+                                )}
+                                <Stack
+                                  direction={
+                                    isExtraLargeScreen ? "row" : "column"
+                                  }
+                                  sx={{
+                                    ...classes.eventContainerStack,
+                                    minHeight: isExtraLargeScreen
+                                      ? "4rem"
+                                      : "6.375rem"
+                                  }}
+                                  alignItems={
+                                    isExtraLargeScreen ? "center" : "flex-start"
+                                  }
+                                  gap={
+                                    isExtraLargeScreen
+                                      ? isXXLScreen
+                                        ? "4.625rem"
+                                        : "0.625rem"
+                                      : "0.75rem"
+                                  }
+                                >
+                                  <Stack
+                                    sx={{
+                                      ...classes.displayDateStack,
+                                      width: isExtraLargeScreen
+                                        ? "9.375rem"
+                                        : "100%"
+                                    }}
+                                  >
                                     <Typography
-                                      sx={classes.eventTitleTypography}
+                                      sx={classes.displayDateTypography}
                                     >
-                                      {formatEnumString(event?.timelineType)}
+                                      {getGroupTitle(event?.date ?? "")}
                                     </Typography>
-                                  )}
-                                </Stack>
-                                <Stack sx={classes.eventDataStack}>
-                                  {isExtraLargeScreen && (
-                                    <Stack
-                                      sx={classes.eventTitleTypographyWrapper}
-                                    >
+                                    {!isExtraLargeScreen && (
                                       <Typography
                                         sx={classes.eventTitleTypography}
                                       >
                                         {formatEnumString(event?.timelineType)}
                                       </Typography>
-                                    </Stack>
-                                  )}
-                                  <Stack sx={classes.eventNameStack}>
-                                    {event?.previousValue && (
-                                      <ReadOnlyChip
-                                        label={getTimelineValues(
-                                          event?.previousValue,
-                                          translateTimelineText
-                                        )}
-                                        chipStyles={classes.basicChip}
-                                      />
-                                    )}
-                                    {event?.newValue && (
-                                      <>
-                                        {event?.previousValue && (
-                                          <Box sx={classes.rightArrowBox}>
-                                            <RightArrowIcon />
-                                          </Box>
-                                        )}
-                                        <ReadOnlyChip
-                                          label={getTimelineValues(
-                                            event?.newValue,
-                                            translateTimelineText
-                                          )}
-                                          chipStyles={{
-                                            ...classes.basicChip,
-                                            ...(event?.previousValue ===
-                                              null && {
-                                              maxWidth: "none"
-                                            }),
-                                            ...(event?.previousValue ===
-                                              null && {
-                                              "& .MuiChip-label": {
-                                                maxWidth: "100%"
-                                              }
-                                            })
-                                          }}
-                                        />
-                                      </>
                                     )}
                                   </Stack>
-                                  {event?.recordedBy && (
-                                    <Stack sx={classes.eventCreatedByStack}>
-                                      <Typography
-                                        sx={classes.lighterTextTypography}
+                                  <Stack sx={classes.eventDataStack}>
+                                    {isExtraLargeScreen && (
+                                      <Stack
+                                        sx={classes.eventTitleTypographyWrapper}
                                       >
-                                        {translateText(["entryAdded"])}
-                                      </Typography>
-                                      <Typography
-                                        sx={classes.createdByTypography}
-                                      >
-                                        {translateText(["by"], {
-                                          name: event?.recordedBy
-                                        })}
-                                      </Typography>
+                                        <Typography
+                                          sx={classes.eventTitleTypography}
+                                        >
+                                          {formatEnumString(
+                                            event?.timelineType
+                                          )}
+                                        </Typography>
+                                      </Stack>
+                                    )}
+                                    <Stack sx={classes.eventNameStack}>
+                                      {event?.previousValue && (
+                                        <ReadOnlyChip
+                                          label={getTimelineValues(
+                                            event?.previousValue,
+                                            translateTimelineText
+                                          )}
+                                          chipStyles={classes.basicChip}
+                                        />
+                                      )}
+                                      {event?.newValue && (
+                                        <>
+                                          {event?.previousValue && (
+                                            <Box sx={classes.rightArrowBox}>
+                                              <RightArrowIcon />
+                                            </Box>
+                                          )}
+                                          <ReadOnlyChip
+                                            label={getTimelineValues(
+                                              event?.newValue,
+                                              translateTimelineText
+                                            )}
+                                            chipStyles={{
+                                              ...classes.basicChip,
+                                              ...(event?.previousValue ===
+                                                null && {
+                                                maxWidth: "none"
+                                              }),
+                                              ...(event?.previousValue ===
+                                                null && {
+                                                "& .MuiChip-label": {
+                                                  maxWidth: "100%"
+                                                }
+                                              })
+                                            }}
+                                          />
+                                        </>
+                                      )}
                                     </Stack>
-                                  )}
+                                    {event?.recordedBy && (
+                                      <Stack sx={classes.eventCreatedByStack}>
+                                        <Typography
+                                          sx={classes.lighterTextTypography}
+                                        >
+                                          {translateText(["entryAdded"])}
+                                        </Typography>
+                                        <Typography
+                                          sx={classes.createdByTypography}
+                                        >
+                                          {translateText(["by"], {
+                                            name: event?.recordedBy
+                                          })}
+                                        </Typography>
+                                      </Stack>
+                                    )}
+                                  </Stack>
                                 </Stack>
                               </Stack>
-                            </Stack>
-                          )}
-                        </>
-                      );
-                    }
-                  )}
+                            )}
+                          </>
+                        );
+                      }
+                    )}
+                  </Stack>
                 </Stack>
-              </Stack>
-            );
-          })}
+              );
+            })}
+          </Stack>
+        )}
       </>
     </UpgradeOverlay>
   );

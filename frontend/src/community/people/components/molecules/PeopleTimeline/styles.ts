@@ -3,9 +3,11 @@ import { type Theme } from "@mui/material";
 import { StyleProps } from "~community/common/types/CommonTypes";
 
 const styles = (theme: Theme): StyleProps => ({
+  groupsContainer: {
+    gap: "1.25rem"
+  },
   outermostStack: {
     flexDirection: "column",
-    marginTop: "1.25rem",
     width: "100%",
     height: "100%"
   },
