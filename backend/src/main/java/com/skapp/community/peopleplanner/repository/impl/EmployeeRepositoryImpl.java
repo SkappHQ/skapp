@@ -1255,11 +1255,11 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		CriteriaQuery<Employee> criteriaQuery = criteriaBuilder.createQuery(Employee.class);
 		Root<Employee> root = criteriaQuery.from(Employee.class);
 
-		root.fetch(Employee_.user);
+		Join<Employee, User> user = (Join<Employee, User>) root.fetch(Employee_.user);
 		root.fetch(Employee_.employeeRole, JoinType.LEFT);
 
 		List<Predicate> predicates = new ArrayList<>();
-		predicates.add(criteriaBuilder.lower(root.get(Employee_.user).get(User_.email)).in(lowerCaseEmails));
+		predicates.add(criteriaBuilder.lower(user.get(User_.email)).in(lowerCaseEmails));
 		predicates.add(criteriaBuilder.notEqual(root.get(Employee_.ACCOUNT_STATUS), AccountStatus.DELETED));
 
 		criteriaQuery.where(predicates.toArray(new Predicate[0]));

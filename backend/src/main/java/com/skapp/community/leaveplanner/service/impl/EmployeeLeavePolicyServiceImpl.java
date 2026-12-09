@@ -1,5 +1,6 @@
 package com.skapp.community.leaveplanner.service.impl;
 
+import com.skapp.community.common.constant.ValidationConstant;
 import com.skapp.community.common.exception.EntityNotFoundException;
 import com.skapp.community.common.exception.ModuleException;
 import com.skapp.community.common.payload.response.BulkStatusSummaryDto;
@@ -9,7 +10,6 @@ import com.skapp.community.common.util.CommonModuleUtils;
 import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.common.util.MessageUtil;
 import com.skapp.community.common.util.StringUtils;
-import com.skapp.community.common.util.Validation;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
 import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.mapper.LeaveMapper;
@@ -37,6 +37,7 @@ import com.skapp.community.leaveplanner.type.EffectiveDateType;
 import com.skapp.community.leaveplanner.util.EmployeeLeavePolicyUtil;
 import com.skapp.community.leaveplanner.type.EmployeeLeavePolicyStatus;
 import com.skapp.community.leaveplanner.type.LeavePolicyStatus;
+import com.skapp.community.peopleplanner.constant.PeopleConstants;
 import com.skapp.community.peopleplanner.model.Employee;
 import com.skapp.community.peopleplanner.repository.EmployeeDao;
 import lombok.RequiredArgsConstructor;
@@ -282,7 +283,8 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		if (employeeEmail.isEmpty()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_REQUIRED);
 		}
-		if (!employeeEmail.matches(Validation.EMAIL_REGEX)) {
+		if (employeeEmail.length() > PeopleConstants.MAX_EMAIL_LENGTH
+				|| !ValidationConstant.EMAIL_PATTERN.matcher(employeeEmail).matches()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_INVALID,
 					new String[] { row.getEmployeeEmail() });
 		}

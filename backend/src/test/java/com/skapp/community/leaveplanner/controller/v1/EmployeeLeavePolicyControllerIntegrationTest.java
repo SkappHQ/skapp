@@ -76,7 +76,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 	private static final String SEED_AMBIGUOUS_POLICY_NAME = "INSERT INTO lv_leave_policy (id, name, leave_type_id, policy_type, status, is_carryover_enabled) "
 			+ "VALUES (601, 'Annual Standard', 200, 'ACCRUAL', 'ACTIVE', false)";
 
-	private static final String RENAME_EMPLOYEE_2_TO_EMPLOYEE_1 = "UPDATE employee SET first_name = 'Employee User One', last_name = 'Lastname One' WHERE employee_id = 2";
+	private static final String GIVE_EMPLOYEE_2_SAME_NAME_AS_EMPLOYEE_1 = "UPDATE employee SET first_name = 'Employee User One', last_name = 'Lastname One' WHERE employee_id = 2";
 
 	private static final String SEED_PAGINATION_TYPES = "INSERT INTO lv_leave_type (id, name, emoji_code, color_code, min_duration, is_attachment, is_attachment_must, is_comment_must, is_auto_approval, is_active) VALUES "
 			+ "(800, 'PageType0', 'U+1F3D6', '#111111', 'FULL_DAY', false, false, false, false, true), "
@@ -115,6 +115,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			+ "(953, 1, 700, DATEADD('YEAR', -1, CURRENT_DATE), DATEADD('YEAR', -1, CURRENT_DATE), 'FULLDAY', 'APPROVED', 1)";
 
 	private static final String NULL_JOIN_DATE_EMPLOYEE_2 = "UPDATE employee SET join_date = NULL WHERE employee_id = 2";
+
+	private static final String DEACTIVATE_EMPLOYEE_2 = "UPDATE employee SET account_status = 'DEACTIVATED' WHERE employee_id = 2";
 
 	private static final String DOWNGRADE_USER2_TO_EMPLOYEE = "UPDATE employee_role SET leave_role = 'LEAVE_EMPLOYEE', people_role = 'PEOPLE_EMPLOYEE', attendance_role = 'ATTENDANCE_EMPLOYEE' WHERE employee_id = 2";
 
@@ -849,7 +851,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 
 		@Test
 		@DisplayName("Employees who share a name are each matched by their own email")
-		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, RENAME_EMPLOYEE_2_TO_EMPLOYEE_1 })
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, GIVE_EMPLOYEE_2_SAME_NAME_AS_EMPLOYEE_1 })
 		void bulkAssign_SharedEmployeeName_MatchedByEmail() throws Exception {
 			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)),
 					bulkRow(EMPLOYEE_2_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)));
@@ -858,6 +860,41 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(2))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0));
+		}
+
+		@Test
+		@DisplayName("Blank, malformed and over-long emails are rejected per row")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void bulkAssign_BlankOrInvalidEmail_RowsRejected() throws Exception {
+			String longEmail = "a".repeat(95) + "@x.com";
+			String body = bulkBody(bulkRow("", "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow("not-an-email", "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(longEmail, "Annual Standard", csvDateInCurrentYear(6, 1)));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(0))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(3))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error").value("Employee email is required."))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[1].error").value("Invalid email: not-an-email"))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[2].error").value("Invalid email: " + longEmail));
+		}
+
+		@Test
+		@DisplayName("A deactivated employee's email is rejected and nothing is assigned")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, DEACTIVATE_EMPLOYEE_2 })
+		void bulkAssign_DeactivatedEmployeeEmail_RowRejected() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_2_EMAIL, "Casual Basic", csvDateInCurrentYear(6, 1)));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(0))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(1))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error",
+						containsString("Employee is deactivated or a guest")));
+
+			performGet(leaveAdminToken(), 2).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(0)));
 		}
 
 		@Test

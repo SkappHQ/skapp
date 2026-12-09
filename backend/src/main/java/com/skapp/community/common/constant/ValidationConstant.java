@@ -1,5 +1,6 @@
 package com.skapp.community.common.constant;
 
+import com.skapp.community.common.util.Validation;
 import lombok.experimental.UtilityClass;
 
 import java.util.List;
@@ -13,6 +14,8 @@ public class ValidationConstant {
 	public static final Pattern MULTIPLE_WHITESPACE_PATTERN = Pattern.compile("[\\s\\u00A0]+");
 
 	public static final Pattern DIACRITIC_MARK_PATTERN = Pattern.compile("\\p{M}+");
+
+	public static final Pattern EMAIL_PATTERN = Pattern.compile(Validation.EMAIL_REGEX);
 
 	/**
 	 * This pattern validates the hexadecimal color code should consist of letters A-F and
