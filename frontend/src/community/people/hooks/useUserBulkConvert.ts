@@ -1,5 +1,5 @@
+import { SPACED_HYPHEN } from "~community/common/constants/stringConstants";
 import { AccountStatus } from "~community/leave/types/LeaveTypes";
-import { TIME_ZONE_LABEL_SEPARATOR } from "~community/people/constants/stringConstants";
 import { SystemPermissionTypes } from "~community/people/types/AddNewResourceTypes";
 import {
   BulkEmployeeDetails,
@@ -49,9 +49,7 @@ const useUserBulkConvert = () => {
           payrollId: user?.payrollId,
           tin: user?.tin,
           permission: SystemPermissionTypes.EMPLOYEES,
-          timeZone: String(
-            user?.timeZone?.split(TIME_ZONE_LABEL_SEPARATOR)[0]
-          )?.trim(),
+          timeZone: String(user?.timeZone?.split(SPACED_HYPHEN)[0])?.trim(),
           workLocation: user?.workLocation ?? null,
           businessUnit: user?.businessUnit ?? null,
           primaryManager: user?.primaryManager,
