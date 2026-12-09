@@ -6,6 +6,11 @@ import GraphTooltip from "./GraphTooltip";
 export const useEmploymentBreakdownChartOptions = (
   data: EmploymentBreakdownType
 ) => {
+  const totalEmployees = data.values.reduce((sum, value) => sum + value, 0);
+  const axisInterval = totalEmployees <= 100 ? 25 : 50;
+  const axisMax =
+    Math.ceil(Math.max(...data.values, 1) / axisInterval) * axisInterval;
+
   return {
     tooltip: {
       trigger: "axis",
@@ -26,7 +31,8 @@ export const useEmploymentBreakdownChartOptions = (
       axisTick: { show: false },
       splitLine: { show: false },
       type: "value",
-      minInterval: 1
+      interval: axisInterval,
+      max: axisMax
     },
     yAxis: {
       data: data?.labels,
