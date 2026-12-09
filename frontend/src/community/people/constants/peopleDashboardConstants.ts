@@ -16,6 +16,10 @@ export const employmentBreakdownGraphTypes = {
   ALLOCATION: { label: "Allocation", value: "ALLOCATION" }
 };
 
+export const EMPLOYMENT_BREAKDOWN_SMALL_ORG_MAX_EMPLOYEES = 100;
+export const EMPLOYMENT_BREAKDOWN_SMALL_ORG_AXIS_INTERVAL = 25;
+export const EMPLOYMENT_BREAKDOWN_LARGE_ORG_AXIS_INTERVAL = 50;
+
 export const employeeStatusTypes = {
   ACTIVE: { label: "Active", value: "ACTIVE" },
   PENDING: { label: "Pending", value: "PENDING" }

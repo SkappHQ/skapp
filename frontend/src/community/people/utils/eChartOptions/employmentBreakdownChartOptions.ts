@@ -1,4 +1,9 @@
 import { SingleTooltipFormatterParams } from "~community/common/types/EchartTypes";
+import {
+  EMPLOYMENT_BREAKDOWN_LARGE_ORG_AXIS_INTERVAL,
+  EMPLOYMENT_BREAKDOWN_SMALL_ORG_AXIS_INTERVAL,
+  EMPLOYMENT_BREAKDOWN_SMALL_ORG_MAX_EMPLOYEES
+} from "~community/people/constants/peopleDashboardConstants";
 import { EmploymentBreakdownType } from "~community/people/types/PeopleDashboardTypes";
 
 import GraphTooltip from "./GraphTooltip";
@@ -7,9 +12,12 @@ export const useEmploymentBreakdownChartOptions = (
   data: EmploymentBreakdownType
 ) => {
   const totalEmployees = data.values.reduce((sum, value) => sum + value, 0);
-  const axisInterval = totalEmployees <= 100 ? 25 : 50;
+  const axisInterval =
+    totalEmployees <= EMPLOYMENT_BREAKDOWN_SMALL_ORG_MAX_EMPLOYEES
+      ? EMPLOYMENT_BREAKDOWN_SMALL_ORG_AXIS_INTERVAL
+      : EMPLOYMENT_BREAKDOWN_LARGE_ORG_AXIS_INTERVAL;
   const axisMax =
-    Math.ceil(Math.max(...data.values, 1) / axisInterval) * axisInterval;
+    (Math.floor(Math.max(...data.values) / axisInterval) + 1) * axisInterval;
 
   return {
     tooltip: {
