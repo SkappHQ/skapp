@@ -41,8 +41,11 @@ public class CommonConstants {
 
 	public static final String TIMEZONE_HEADER = "X-Timezone";
 
-	// ZoneId.SHORT_IDS maps these three to fixed offsets such as -05:00, which
-	// DateTimeUtils.isValidTimeZone rejects, so they map to region ids instead
+	// Of the 28 ZoneId.SHORT_IDS entries, only EST, MST and HST map to a fixed offset
+	// (-05:00, -07:00, -10:00) rather than a region id, and none of the three is a valid
+	// zone id on its own, so DateTimeUtils.isValidTimeZone rejects them; the other 25 map
+	// to valid region ids (IST to Asia/Kolkata, ACT to Australia/Darwin). These three map
+	// to the tzdata region ids with the same fixed offset instead.
 	public static final Map<String, String> LEGACY_FIXED_OFFSET_ZONE_IDS = Map.of("EST", "America/Panama", "MST",
 			"America/Phoenix", "HST", "Pacific/Honolulu");
 
