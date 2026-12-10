@@ -250,9 +250,9 @@ const AddEditTeamModal = ({
   const suggestions = useMemo(() => {
     if (!searchedEmployeesData) return [];
 
-    return searchedEmployeesData?.filter(
+    return searchedEmployeesData.filter(
       (employee: EmployeeDataType) =>
-        !allSelectedUsers?.some(
+        !allSelectedUsers.some(
           (selectedUser) =>
             Number(selectedUser?.employeeId) === Number(employee?.employeeId)
         )
