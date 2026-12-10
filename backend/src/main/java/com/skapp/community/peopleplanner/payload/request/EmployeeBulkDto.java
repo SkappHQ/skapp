@@ -3,16 +3,16 @@ package com.skapp.community.peopleplanner.payload.request;
 import com.skapp.community.peopleplanner.type.AccountStatus;
 import com.skapp.community.peopleplanner.type.EEO;
 import com.skapp.community.peopleplanner.type.EmploymentAllocation;
-import com.skapp.community.peopleplanner.type.Title;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.util.Set;
 
 @Getter
 @Setter
 public class EmployeeBulkDto {
 
-	private Title title;
+	private String title;
 
 	private String identificationNo;
 
@@ -56,9 +56,9 @@ public class EmployeeBulkDto {
 
 	private EmployeeBulkPersonalInfoDto employeePersonalInfo;
 
-	private ProbationPeriodDto employeePeriod;
+	private EmployeeBulkProbationPeriodDto employeePeriod;
 
-	private EmployeeEmergencyDto employeeEmergency;
+	private EmployeeBulkEmergencyDto employeeEmergency;
 
 	private EmployeeBulkProgressionDto employeeProgression;
 

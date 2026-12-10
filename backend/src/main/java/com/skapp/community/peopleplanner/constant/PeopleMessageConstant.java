@@ -263,7 +263,13 @@ public enum PeopleMessageConstant implements MessageConstant {
 	PEOPLE_ERROR_INVALID_BULK_GENDER("api.error.people.bulk.invalid-gender"),
 	PEOPLE_ERROR_INVALID_BULK_MARITAL_STATUS("api.error.people.bulk.invalid-marital-status"),
 	PEOPLE_ERROR_INVALID_BULK_EMPLOYMENT_TYPE("api.error.people.bulk.invalid-employment-type"),
-	PEOPLE_ERROR_INVALID_BULK_JOINED_DATE("api.error.people.bulk.invalid-joined-date");
+	PEOPLE_ERROR_INVALID_BULK_JOINED_DATE("api.error.people.bulk.invalid-joined-date"),
+	PEOPLE_ERROR_INVALID_BULK_TITLE("api.error.people.bulk.invalid-title"),
+	PEOPLE_ERROR_INVALID_BULK_EMERGENCY_RELATIONSHIP("api.error.people.bulk.invalid-emergency-relationship"),
+	PEOPLE_ERROR_INVALID_BULK_CURRENT_EMPLOYMENT_START_DATE(
+			"api.error.people.bulk.invalid-current-employment-start-date"),
+	PEOPLE_ERROR_INVALID_BULK_PROBATION_START_DATE("api.error.people.bulk.invalid-probation-start-date"),
+	PEOPLE_ERROR_INVALID_BULK_PROBATION_END_DATE("api.error.people.bulk.invalid-probation-end-date");
 
 	private final String messageKey;
 

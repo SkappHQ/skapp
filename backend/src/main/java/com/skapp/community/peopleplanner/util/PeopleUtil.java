@@ -15,14 +15,20 @@ import com.skapp.community.peopleplanner.model.EmployeeRole_;
 import com.skapp.community.peopleplanner.model.Holiday;
 import com.skapp.community.peopleplanner.model.Team;
 import com.skapp.community.peopleplanner.payload.request.EmployeeBulkDto;
+import com.skapp.community.peopleplanner.payload.request.EmployeeBulkEmergencyDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeBulkPersonalInfoDto;
+import com.skapp.community.peopleplanner.payload.request.EmployeeBulkProbationPeriodDto;
+import com.skapp.community.peopleplanner.payload.request.EmployeeBulkProgressionDto;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import org.apache.commons.lang3.StringUtils;
 
+import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -181,13 +187,48 @@ public class PeopleUtil {
 				|| userRoles.contains(AuthUtil.withRolePrefix(Role.PEOPLE_ADMIN));
 	}
 
-	public static void clearBlankBulkValues(EmployeeBulkDto employeeBulkDto) {
-		employeeBulkDto.setGender(StringUtils.defaultIfBlank(employeeBulkDto.getGender(), null));
+	public static void normalizeBulkValues(EmployeeBulkDto employeeBulkDto) {
+		employeeBulkDto.setTitle(toBulkEnumValue(employeeBulkDto.getTitle()));
+		employeeBulkDto.setGender(toBulkEnumValue(employeeBulkDto.getGender()));
+		employeeBulkDto.setEmployeeType(toBulkEnumValue(employeeBulkDto.getEmployeeType()));
+		employeeBulkDto.setJobFamily(StringUtils.defaultIfBlank(employeeBulkDto.getJobFamily(), null));
+		employeeBulkDto.setJobTitle(StringUtils.defaultIfBlank(employeeBulkDto.getJobTitle(), null));
 		employeeBulkDto.setJoinedDate(StringUtils.defaultIfBlank(employeeBulkDto.getJoinedDate(), null));
 
+		if (employeeBulkDto.getEmployeePersonalInfo() == null) {
+			employeeBulkDto.setEmployeePersonalInfo(new EmployeeBulkPersonalInfoDto());
+		}
 		EmployeeBulkPersonalInfoDto personalInfo = employeeBulkDto.getEmployeePersonalInfo();
 		personalInfo.setBirthDate(StringUtils.defaultIfBlank(personalInfo.getBirthDate(), null));
-		personalInfo.setMaritalStatus(StringUtils.defaultIfBlank(personalInfo.getMaritalStatus(), null));
+		personalInfo.setMaritalStatus(toBulkEnumValue(personalInfo.getMaritalStatus()));
+
+		EmployeeBulkProgressionDto progression = employeeBulkDto.getEmployeeProgression();
+		if (progression != null) {
+			progression.setStartDate(StringUtils.defaultIfBlank(progression.getStartDate(), null));
+		}
+
+		EmployeeBulkProbationPeriodDto probationPeriod = employeeBulkDto.getEmployeePeriod();
+		if (probationPeriod != null) {
+			probationPeriod.setStartDate(StringUtils.defaultIfBlank(probationPeriod.getStartDate(), null));
+			probationPeriod.setEndDate(StringUtils.defaultIfBlank(probationPeriod.getEndDate(), null));
+		}
+
+		EmployeeBulkEmergencyDto emergency = employeeBulkDto.getEmployeeEmergency();
+		if (emergency != null) {
+			emergency.setEmergencyRelationship(toBulkEnumValue(emergency.getEmergencyRelationship()));
+		}
+	}
+
+	public static LocalDate toBulkDate(String yearMonthDay) {
+		return yearMonthDay == null ? null : LocalDate.parse(yearMonthDay);
+	}
+
+	public static String joinEnumNames(Enum<?>[] values) {
+		return Arrays.stream(values).map(Enum::name).collect(Collectors.joining(", "));
+	}
+
+	private static String toBulkEnumValue(String value) {
+		return StringUtils.isBlank(value) ? null : value.toUpperCase(Locale.ROOT);
 	}
 
 }
