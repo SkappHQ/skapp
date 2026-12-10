@@ -55,8 +55,12 @@ const PeopleDashboard = (): JSX.Element => {
 
   const turnoverRateChange =
     analyticsData?.employeeTurnoverRateResponseDto?.turnOverRateChange;
-  const isTurnoverChangeVisible = Math.abs(turnoverRateChange) >= 1;
+  const absoluteTurnoverRateChange = Math.abs(turnoverRateChange);
+  const isTurnoverChangeVisible = absoluteTurnoverRateChange >= 1;
   const isTurnoverIncreased = turnoverRateChange > 0;
+  const turnoverChangeLabel = `${absoluteTurnoverRateChange.toFixed(
+    0
+  )}% ${translateText(["trend"])}`;
 
   useEffect(() => {
     if (user) setIsFetchingEnabled(true);
@@ -152,9 +156,7 @@ const PeopleDashboard = (): JSX.Element => {
                           />
                         )
                       }
-                      label={`${Math.abs(turnoverRateChange).toFixed(
-                        0
-                      )}% ${translateText(["trend"])}`}
+                      label={turnoverChangeLabel}
                       sx={{
                         color: isTurnoverIncreased
                           ? theme.palette.error.contrastText
