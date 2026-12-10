@@ -48,7 +48,7 @@ export const useGetAllTeams = (): UseQueryResult<TeamType[]> => {
 };
 
 export const useCreateTeam = (
-  onSuccess: () => void,
+  onSuccess: (team: TeamResponseType) => void,
   onError: (error: any) => void
 ) => {
   const queryClient = useQueryClient();
@@ -63,14 +63,14 @@ export const useCreateTeam = (
       };
       return authFetch.post(teamEndpoints.TEAMS, formattedTeamData);
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       queryClient.invalidateQueries({
         queryKey: teamQueryKeys.ALL_TEAMS
       });
       queryClient.invalidateQueries({
         queryKey: quickSetupQueryKeys.QUICK_SETUP_PROGRESS
       });
-      onSuccess();
+      onSuccess(response?.data?.results?.[0]);
     },
     onError
   });

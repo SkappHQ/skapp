@@ -170,6 +170,7 @@ const TeamModalController: FC<Props> = ({ setLatestTeamId }) => {
             setTempTeamDetails={setTempTeamDetails}
             setCurrentTeamFormData={setCurrentTeamFormData}
             isEditingTeamChanged={isEditingTeamChanged()}
+            setLatestTeamId={setLatestTeamId}
           />
         );
       case TeamModelTypes.EDIT_TEAM:
