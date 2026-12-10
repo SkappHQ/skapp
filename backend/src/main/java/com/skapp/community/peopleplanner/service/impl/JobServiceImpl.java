@@ -233,6 +233,8 @@ public class JobServiceImpl implements JobService {
 					employee.setJobTitle(transferJobTitle);
 					PeopleUtil.updateCurrentProgression(employee, transferJobFamily.getJobFamilyId(),
 							transferJobTitle.getJobTitleId());
+					PeopleUtil.updatePastProgressions(employee, jobFamily.getJobFamilyId(),
+							transferJobFamily.getJobFamilyId(), transferJobTitle.getJobTitleId());
 					employeeDao.save(employee);
 
 				}
