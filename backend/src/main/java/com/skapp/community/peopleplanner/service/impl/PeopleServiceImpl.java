@@ -2875,8 +2875,7 @@ public class PeopleServiceImpl implements PeopleService {
 			return;
 		}
 		if (Arrays.stream(EmploymentAllocation.values()).noneMatch(e -> e.name().equals(employmentAllocation))) {
-			errors.add(messageUtil
-				.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_VALUE_FOR_EMPLOYMENT_ALLOCATION_ENUM));
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_EMPLOYMENT_ALLOCATION));
 		}
 	}
 
