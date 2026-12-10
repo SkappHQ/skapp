@@ -13,6 +13,7 @@ import com.skapp.community.peopleplanner.model.Employee;
 import com.skapp.community.peopleplanner.model.EmployeeEmergency;
 import com.skapp.community.peopleplanner.model.EmployeeManager;
 import com.skapp.community.peopleplanner.model.EmployeePersonalInfo;
+import com.skapp.community.peopleplanner.model.EmployeeProgression;
 import com.skapp.community.peopleplanner.payload.request.EmployeeSkillDto;
 import com.skapp.community.peopleplanner.payload.request.employee.CreateEmployeeRequestDto;
 import com.skapp.community.peopleplanner.payload.request.employee.EmployeeCommonDetailsDto;
@@ -22,6 +23,7 @@ import com.skapp.community.peopleplanner.payload.request.employee.EmployeePerson
 import com.skapp.community.peopleplanner.payload.request.employee.EmployeeSystemPermissionsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentBasicDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentBillableRateDetailsDto;
+import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentCareerProgressionDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentIdentificationAndDiversityDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentPreviousEmploymentDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.personal.EmployeeExtraInfoDto;
@@ -31,6 +33,8 @@ import com.skapp.community.peopleplanner.payload.request.employee.personal.Emplo
 import com.skapp.community.peopleplanner.payload.request.employee.personal.EmployeePersonalSocialMediaDetailsDto;
 import com.skapp.community.peopleplanner.repository.EmployeeBillableRateDao;
 import com.skapp.community.peopleplanner.repository.EmployeeDao;
+import com.skapp.community.peopleplanner.repository.JobFamilyDao;
+import com.skapp.community.peopleplanner.repository.JobTitleDao;
 import com.skapp.community.peopleplanner.service.PeopleReadService;
 import com.skapp.community.peopleplanner.service.EmployeeSkillService;
 import com.skapp.community.peopleplanner.type.EmployeeProfileViewAccessLevel;
@@ -62,6 +66,10 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 	private final EmployeeSkillService employeeSkillService;
 
 	private final EmployeeBillableRateDao employeeBillableRateDao;
+
+	private final JobFamilyDao jobFamilyDao;
+
+	private final JobTitleDao jobTitleDao;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -253,8 +261,8 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 
 		if (accessLevel.canSeeSensitiveData()) {
 			Optional.ofNullable(employee.getEmployeeProgressions())
-				.ifPresent(progressions -> dto.setCareerProgression(
-						progressions.stream().map(peopleMapper::employeeProgressionToCareerProgressionDto).toList()));
+				.ifPresent(progressions -> dto
+					.setCareerProgression(progressions.stream().map(this::mapCareerProgression).toList()));
 
 			dto.setIdentificationAndDiversityDetails(mapIdentificationAndDiversityDetails(employee));
 			dto.setPreviousEmployment(mapPreviousEmploymentDetails(employee));
@@ -264,6 +272,22 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 					.setVisaDetails(visas.stream().map(peopleMapper::employeeVisaToVisaDetailsDto).toList()));
 
 			dto.setBillingDetails(mapEmploymentBillableRateDetails(employee));
+		}
+
+		return dto;
+	}
+
+	private EmployeeEmploymentCareerProgressionDetailsDto mapCareerProgression(EmployeeProgression progression) {
+		EmployeeEmploymentCareerProgressionDetailsDto dto = peopleMapper
+			.employeeProgressionToCareerProgressionDto(progression);
+
+		if (progression.getJobFamilyId() != null) {
+			jobFamilyDao.findById(progression.getJobFamilyId())
+				.ifPresent(jobFamily -> dto.setJobFamilyName(jobFamily.getName()));
+		}
+		if (progression.getJobTitleId() != null) {
+			jobTitleDao.findById(progression.getJobTitleId())
+				.ifPresent(jobTitle -> dto.setJobTitleName(jobTitle.getName()));
 		}
 
 		return dto;
