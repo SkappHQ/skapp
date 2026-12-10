@@ -547,378 +547,373 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
         }}
         pageHead={translateText(["head"])}
       >
-        <>
-          <form onSubmit={formik.handleSubmit}>
-            <Grid
-              container
-              spacing={2}
-              sx={{
-                mb: "2rem"
-              }}
-            >
-              {isAdmin && (
-                <Grid size={{ xs: 12, md: 6, xl: 4 }}>
-                  <InputField
-                    label={translateText(["employeeNo"])}
-                    inputType="text"
-                    value={values.employeeNumber}
-                    placeHolder={translateText(["enterEmployeeNo"])}
-                    onChange={handleInput}
-                    inputName="employeeNumber"
-                    error={
-                      errors.employeeNumber && !isManager
-                        ? errors.employeeNumber
-                        : ""
-                    }
-                    componentStyle={{
-                      mt: "0rem"
-                    }}
-                    readOnly={isManager || isProfileView || isInputsDisabled}
-                    maxLength={10}
-                    isDisabled={isInputsDisabled}
-                  />
-                </Grid>
-              )}
-
+        <form onSubmit={formik.handleSubmit}>
+          <Grid
+            container
+            spacing={2}
+            sx={{
+              mb: "2rem"
+            }}
+          >
+            {isAdmin && (
               <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 <InputField
-                  label={translateText(["workEmail"])}
+                  label={translateText(["employeeNo"])}
                   inputType="text"
-                  value={values.workEmail}
-                  placeHolder={translateText(["enterWorkEmail"])}
+                  value={values.employeeNumber}
+                  placeHolder={translateText(["enterEmployeeNo"])}
                   onChange={handleInput}
-                  inputName="workEmail"
-                  error={errors.workEmail && !isManager ? errors.workEmail : ""}
-                  componentStyle={{
-                    mt: "0rem"
-                  }}
-                  required={!isManager && !isProfileView}
-                  readOnly={
-                    (isManager ||
-                      isUpdate ||
-                      isProfileView ||
-                      isInputsDisabled) &&
-                    !isPendingInvitationListOpen
-                  }
-                  isDisabled={isInputsDisabled}
-                  maxLength={100}
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
-                <DropdownList
-                  inputName="employmentAllocation"
-                  label={translateText(["employmentAllocation"])}
-                  value={values.employmentAllocation}
-                  placeholder={translateText(["selectEmploymentAllocation"])}
-                  onChange={handleChange}
-                  error={errors.employmentAllocation ?? ""}
-                  componentStyle={{
-                    mt: "0rem"
-                  }}
-                  errorFocusOutlineNeeded={false}
-                  itemList={EmployementAllocationList}
-                  readOnly={isManager || isProfileView}
-                  isDisabled={isInputsDisabled}
-                  checkSelected
-                />
-              </Grid>
-
-              <Grid
-                size={{ xs: 12, md: 6, xl: 4 }}
-                sx={{
-                  display:
-                    isManager && values.teams.length === 0 ? "none" : "block"
-                }}
-              >
-                {projectTeamList?.length === 0 &&
-                !isManager &&
-                !isProfileView ? (
-                  <InteractiveInputTrigger
-                    id="add-new-team-button"
-                    label={translateText(["teams"])}
-                    placeholder={translateText(["addNewTeam"])}
-                    componentStyle={{ mt: "0rem" }}
-                    fieldButtonAction={() => {
-                      setIsTeamModalOpen(true);
-                      setTeamModalType(TeamModelTypes.ADD_TEAM);
-                    }}
-                    error={errors?.teams ?? ""}
-                    isDisable={isInputsDisabled}
-                  />
-                ) : isManager || isProfileView ? (
-                  <MultiSelectChipInput
-                    chipList={
-                      projectTeamList
-                        .filter((project) =>
-                          values.teams.includes(project.value as number)
-                        )
-                        .map((project) => project.label) as string[]
-                    }
-                    chipWrapperStyles={{
-                      borderWidth: 0
-                    }}
-                    chipStyles={{
-                      backgroundColor: "common.white",
-                      color: theme.palette.grey[700],
-                      borderWidth: 0,
-                      borderColor: "common.white",
-                      fontWeight: 400,
-                      fontSize: "1rem",
-                      height: "max-content"
-                    }}
-                    hiddenChipStyles={{
-                      borderWidth: 0,
-                      backgroundColor: theme.palette.grey[100],
-                      fontWeight: 400,
-                      fontSize: "1rem",
-                      height: "max-content"
-                    }}
-                    label={translateText(["teams"])}
-                  />
-                ) : (
-                  <MultivalueDropdownList
-                    inputName="teams"
-                    label={translateText(["teams"])}
-                    isMultiValue
-                    value={values?.teams}
-                    placeholder={translateText(["selectTeams"])}
-                    onChange={(value) => handleTeamSelect(value as number[])}
-                    error={errors.employmentStatus ?? ""}
-                    componentStyle={{
-                      mt: "0rem"
-                    }}
-                    onAddNewClickBtn={() => {
-                      setIsTeamModalOpen(true);
-                      setTeamModalType(TeamModelTypes.ADD_TEAM);
-                    }}
-                    isCheckSelected
-                    isErrorFocusOutlineNeeded={false}
-                    itemList={projectTeamList}
-                    isDisabled={isManager || isProfileView || isInputsDisabled}
-                    addNewClickBtnText={translateText(["addNewTeam"])}
-                  />
-                )}
-              </Grid>
-
-              <Grid
-                size={{ xs: 12, md: 6, xl: 4 }}
-                sx={{ display: isEmployee ? "none" : "block" }}
-              >
-                <AvatarSearch
-                  id="primary-manager-search"
-                  title={translateText(["primarySupervisor"])}
-                  newResourceManager={
-                    employeeEmploymentDetails.primarySupervisor
-                  }
-                  isManagerPopperOpen={isPrimaryManagerPopperOpen}
-                  managerSuggestions={primaryManagerSuggestions}
-                  managerSearchTerm={primaryManagerSearchTerm}
-                  handleManagerRemove={handlePrimaryManagerRemove}
-                  handleManagerSelect={handlePrimaryManagerSelect}
-                  setIsManagerPopperOpen={setIsPrimaryManagerPopperOpen}
-                  onManagerSearchChange={onPrimaryManagerSearchChange}
-                  errors={errors?.primarySupervisor?.employeeId ?? ""}
-                  inputName={"primarySupervisor"}
-                  isDisabled={isManager || isProfileView || isInputsDisabled}
-                  placeholder={
-                    !isManager && !isProfileView
-                      ? translateText(["selectPrimarySupervisor"])
+                  inputName="employeeNumber"
+                  error={
+                    errors.employeeNumber && !isManager
+                      ? errors.employeeNumber
                       : ""
                   }
-                  needSearchIcon={!isManager && !isProfileView}
-                  noSearchResultTexts={translateText(["noSearchResults"])}
-                  isDisabledLabel={isInputsDisabled}
                   componentStyle={{
-                    width: "100%"
+                    mt: "0rem"
                   }}
+                  readOnly={isManager || isProfileView || isInputsDisabled}
+                  maxLength={10}
+                  isDisabled={isInputsDisabled}
                 />
               </Grid>
+            )}
 
-              <Grid
-                size={{ xs: 12, md: 6, xl: 4 }}
-                sx={{
-                  display:
-                    isEmployee || isMultiLevelApprovalEnabled ? "none" : "block"
+            <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+              <InputField
+                label={translateText(["workEmail"])}
+                inputType="text"
+                value={values.workEmail}
+                placeHolder={translateText(["enterWorkEmail"])}
+                onChange={handleInput}
+                inputName="workEmail"
+                error={errors.workEmail && !isManager ? errors.workEmail : ""}
+                componentStyle={{
+                  mt: "0rem"
                 }}
-              >
-                <AvatarSearch
-                  id="secondary-manager-search"
-                  title={translateText(["secondarySupervisor"])}
-                  newResourceManager={
-                    employeeEmploymentDetails.secondarySupervisor
-                  }
-                  isManagerPopperOpen={isSecondaryManagerPopperOpen}
-                  managerSuggestions={secondaryManagerSuggestions}
-                  managerSearchTerm={secondaryManagerSearchTerm}
-                  handleManagerRemove={handleSecondaryManagerRemove}
-                  handleManagerSelect={handleSecondaryManagerSelect}
-                  setIsManagerPopperOpen={setIsSecondaryManagerPopperOpen}
-                  onManagerSearchChange={onSecondaryManagerSearchChange}
-                  errors={errors?.secondarySupervisor?.employeeId ?? ""}
-                  inputName={"secondarySupervisor"}
-                  isDisabled={
-                    isManager ||
+                required={!isManager && !isProfileView}
+                readOnly={
+                  (isManager ||
+                    isUpdate ||
                     isProfileView ||
-                    Number(
-                      employeeEmploymentDetails?.primarySupervisor
-                        ?.employeeId ?? 0
-                    ) <= 0 ||
-                    isInputsDisabled
-                  }
-                  isDisabledLabel={
-                    Number(
-                      employeeEmploymentDetails?.primarySupervisor
-                        ?.employeeId ?? 0
-                    ) <= 0 || isInputsDisabled
-                  }
-                  placeholder={
-                    !isManager && !isProfileView
-                      ? translateText(["selectSecondarySupervisor"])
-                      : ""
-                  }
-                  needSearchIcon={!isManager && !isProfileView}
-                  noSearchResultTexts={translateText(["noSearchResults"])}
-                />
-              </Grid>
-              {isAdmin && (
-                <Grid size={{ xs: 12, md: 6, xl: 4 }}>
-                  <InputDate
-                    label={translateText(["joinedDate"])}
-                    placeholder={translateText(["selectJoinedDate"])}
-                    value={DateTime.fromISO(values.joinedDate ?? "")}
-                    onchange={async (newValue: string) =>
-                      await dateOnChange(
-                        "joinedDate",
-                        convertDateToFormat(
-                          new Date(newValue),
-                          LONG_DATE_TIME_FORMAT
-                        )
-                      )
-                    }
-                    error={errors.joinedDate}
-                    minDate={DateTime.fromISO(
-                      employeeEmploymentDetails?.probationStartDate ?? ""
-                    )}
-                    maxDate={DateTime.fromISO(new Date().toISOString())}
-                    componentStyle={{
-                      mt: "0rem"
-                    }}
-                    inputFormat="dd/MM/yyyy"
-                    readOnly={isManager || isProfileView}
-                    disabled={isInputsDisabled}
-                    selectedDate={selectedJoinedDate}
-                    setSelectedDate={setSelectedJoinedDate}
-                  />
-                </Grid>
-              )}
-              {isAdmin && (
-                <Grid size={{ xs: 12, md: 6, xl: 4 }}>
-                  <InputDate
-                    label={translateText(["probationStartDate"])}
-                    placeholder={
-                      !isManager && !isProfileView
-                        ? translateText(["selectProbationStartDate"])
-                        : ""
-                    }
-                    value={DateTime.fromISO(values.probationStartDate ?? "")}
-                    onchange={async (newValue: string) =>
-                      await dateOnChange(
-                        "probationStartDate",
-                        convertDateToFormat(
-                          new Date(newValue),
-                          LONG_DATE_TIME_FORMAT
-                        )
-                      )
-                    }
-                    minDate={DateTime.fromISO(
-                      employeeEmploymentDetails?.joinedDate ?? ""
-                    )}
-                    error={errors.probationStartDate}
-                    inputFormat="dd/MM/yyyy"
-                    componentStyle={{
-                      mt: "0rem"
-                    }}
-                    readOnly={isManager || isProfileView}
-                    disableMaskedInput
-                    disabled={isInputsDisabled}
-                    selectedDate={selectedProbationStartDate}
-                    setSelectedDate={setSelectedProbationStartDate}
-                  />
-                </Grid>
-              )}
-              {isAdmin && (
-                <Grid size={{ xs: 12, md: 6, xl: 4 }}>
-                  <InputDate
-                    label={translateText(["probationEndDate"])}
-                    placeholder={
-                      !isManager && !isProfileView
-                        ? translateText(["selectProbationEndDate"])
-                        : ""
-                    }
-                    value={DateTime.fromISO(values.probationEndDate ?? "")}
-                    onchange={async (newValue: string) =>
-                      await dateOnChange(
-                        "probationEndDate",
-                        convertDateToFormat(
-                          new Date(newValue),
-                          LONG_DATE_TIME_FORMAT
-                        )
-                      )
-                    }
-                    minDate={DateTime.fromISO(
-                      employeeEmploymentDetails?.probationStartDate
-                        ? employeeEmploymentDetails?.probationStartDate
-                        : employeeEmploymentDetails?.joinedDate
-                          ? employeeEmploymentDetails?.joinedDate
-                          : ""
-                    )}
-                    error={errors.probationEndDate}
-                    inputFormat="dd/MM/yyyy"
-                    componentStyle={{
-                      mt: "0rem"
-                    }}
-                    readOnly={isManager || isProfileView}
-                    disabled={isInputsDisabled}
-                    selectedDate={selectedProbationEndDate}
-                    setSelectedDate={setSelectedProbationEndDate}
-                  />
-                </Grid>
-              )}
+                    isInputsDisabled) &&
+                  !isPendingInvitationListOpen
+                }
+                isDisabled={isInputsDisabled}
+                maxLength={100}
+              />
+            </Grid>
 
-              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
-                <DropdownAutocomplete
-                  itemList={timeZoneList}
-                  inputName="workTimeZone"
-                  label={translateText(["workTimeZone"])}
-                  value={
-                    values?.workTimeZone
-                      ? {
-                          label: getTimeZoneLabel(
-                            workTimeZoneDictionary,
-                            values.workTimeZone
-                          ),
-                          value: values.workTimeZone
-                        }
-                      : undefined
+            <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+              <DropdownList
+                inputName="employmentAllocation"
+                label={translateText(["employmentAllocation"])}
+                value={values.employmentAllocation}
+                placeholder={translateText(["selectEmploymentAllocation"])}
+                onChange={handleChange}
+                error={errors.employmentAllocation ?? ""}
+                componentStyle={{
+                  mt: "0rem"
+                }}
+                errorFocusOutlineNeeded={false}
+                itemList={EmployementAllocationList}
+                readOnly={isManager || isProfileView}
+                isDisabled={isInputsDisabled}
+                checkSelected
+              />
+            </Grid>
+
+            <Grid
+              size={{ xs: 12, md: 6, xl: 4 }}
+              sx={{
+                display:
+                  isManager && values.teams.length === 0 ? "none" : "block"
+              }}
+            >
+              {projectTeamList?.length === 0 && !isManager && !isProfileView ? (
+                <InteractiveInputTrigger
+                  id="add-new-team-button"
+                  label={translateText(["teams"])}
+                  placeholder={translateText(["addNewTeam"])}
+                  componentStyle={{ mt: "0rem" }}
+                  fieldButtonAction={() => {
+                    setIsTeamModalOpen(true);
+                    setTeamModalType(TeamModelTypes.ADD_TEAM);
+                  }}
+                  error={errors?.teams ?? ""}
+                  isDisable={isInputsDisabled}
+                />
+              ) : isManager || isProfileView ? (
+                <MultiSelectChipInput
+                  chipList={
+                    projectTeamList
+                      .filter((project) =>
+                        values.teams.includes(project.value as number)
+                      )
+                      .map((project) => project.label) as string[]
                   }
-                  placeholder={translateText(["selectWorkTimeZone"])}
-                  onChange={handleWorkTimeZoneChange}
-                  error={errors.workTimeZone ?? ""}
-                  isDisableOptionFilter={true}
+                  chipWrapperStyles={{
+                    borderWidth: 0
+                  }}
+                  chipStyles={{
+                    backgroundColor: "common.white",
+                    color: theme.palette.grey[700],
+                    borderWidth: 0,
+                    borderColor: "common.white",
+                    fontWeight: 400,
+                    fontSize: "1rem",
+                    height: "max-content"
+                  }}
+                  hiddenChipStyles={{
+                    borderWidth: 0,
+                    backgroundColor: theme.palette.grey[100],
+                    fontWeight: 400,
+                    fontSize: "1rem",
+                    height: "max-content"
+                  }}
+                  label={translateText(["teams"])}
+                />
+              ) : (
+                <MultivalueDropdownList
+                  inputName="teams"
+                  label={translateText(["teams"])}
+                  isMultiValue
+                  value={values?.teams}
+                  placeholder={translateText(["selectTeams"])}
+                  onChange={(value) => handleTeamSelect(value as number[])}
+                  error={errors.employmentStatus ?? ""}
                   componentStyle={{
                     mt: "0rem"
                   }}
-                  isDisabled={isInputsDisabled}
-                  readOnly={isManager}
+                  onAddNewClickBtn={() => {
+                    setIsTeamModalOpen(true);
+                    setTeamModalType(TeamModelTypes.ADD_TEAM);
+                  }}
+                  isCheckSelected
+                  isErrorFocusOutlineNeeded={false}
+                  itemList={projectTeamList}
+                  isDisabled={isManager || isProfileView || isInputsDisabled}
+                  addNewClickBtnText={translateText(["addNewTeam"])}
+                />
+              )}
+            </Grid>
+
+            <Grid
+              size={{ xs: 12, md: 6, xl: 4 }}
+              sx={{ display: isEmployee ? "none" : "block" }}
+            >
+              <AvatarSearch
+                id="primary-manager-search"
+                title={translateText(["primarySupervisor"])}
+                newResourceManager={employeeEmploymentDetails.primarySupervisor}
+                isManagerPopperOpen={isPrimaryManagerPopperOpen}
+                managerSuggestions={primaryManagerSuggestions}
+                managerSearchTerm={primaryManagerSearchTerm}
+                handleManagerRemove={handlePrimaryManagerRemove}
+                handleManagerSelect={handlePrimaryManagerSelect}
+                setIsManagerPopperOpen={setIsPrimaryManagerPopperOpen}
+                onManagerSearchChange={onPrimaryManagerSearchChange}
+                errors={errors?.primarySupervisor?.employeeId ?? ""}
+                inputName={"primarySupervisor"}
+                isDisabled={isManager || isProfileView || isInputsDisabled}
+                placeholder={
+                  !isManager && !isProfileView
+                    ? translateText(["selectPrimarySupervisor"])
+                    : ""
+                }
+                needSearchIcon={!isManager && !isProfileView}
+                noSearchResultTexts={translateText(["noSearchResults"])}
+                isDisabledLabel={isInputsDisabled}
+                componentStyle={{
+                  width: "100%"
+                }}
+              />
+            </Grid>
+
+            <Grid
+              size={{ xs: 12, md: 6, xl: 4 }}
+              sx={{
+                display:
+                  isEmployee || isMultiLevelApprovalEnabled ? "none" : "block"
+              }}
+            >
+              <AvatarSearch
+                id="secondary-manager-search"
+                title={translateText(["secondarySupervisor"])}
+                newResourceManager={
+                  employeeEmploymentDetails.secondarySupervisor
+                }
+                isManagerPopperOpen={isSecondaryManagerPopperOpen}
+                managerSuggestions={secondaryManagerSuggestions}
+                managerSearchTerm={secondaryManagerSearchTerm}
+                handleManagerRemove={handleSecondaryManagerRemove}
+                handleManagerSelect={handleSecondaryManagerSelect}
+                setIsManagerPopperOpen={setIsSecondaryManagerPopperOpen}
+                onManagerSearchChange={onSecondaryManagerSearchChange}
+                errors={errors?.secondarySupervisor?.employeeId ?? ""}
+                inputName={"secondarySupervisor"}
+                isDisabled={
+                  isManager ||
+                  isProfileView ||
+                  Number(
+                    employeeEmploymentDetails?.primarySupervisor?.employeeId ??
+                      0
+                  ) <= 0 ||
+                  isInputsDisabled
+                }
+                isDisabledLabel={
+                  Number(
+                    employeeEmploymentDetails?.primarySupervisor?.employeeId ??
+                      0
+                  ) <= 0 || isInputsDisabled
+                }
+                placeholder={
+                  !isManager && !isProfileView
+                    ? translateText(["selectSecondarySupervisor"])
+                    : ""
+                }
+                needSearchIcon={!isManager && !isProfileView}
+                noSearchResultTexts={translateText(["noSearchResults"])}
+              />
+            </Grid>
+            {isAdmin && (
+              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+                <InputDate
+                  label={translateText(["joinedDate"])}
+                  placeholder={translateText(["selectJoinedDate"])}
+                  value={DateTime.fromISO(values.joinedDate ?? "")}
+                  onchange={async (newValue: string) =>
+                    await dateOnChange(
+                      "joinedDate",
+                      convertDateToFormat(
+                        new Date(newValue),
+                        LONG_DATE_TIME_FORMAT
+                      )
+                    )
+                  }
+                  error={errors.joinedDate}
+                  minDate={DateTime.fromISO(
+                    employeeEmploymentDetails?.probationStartDate ?? ""
+                  )}
+                  maxDate={DateTime.fromISO(new Date().toISOString())}
+                  componentStyle={{
+                    mt: "0rem"
+                  }}
+                  inputFormat="dd/MM/yyyy"
+                  readOnly={isManager || isProfileView}
+                  disabled={isInputsDisabled}
+                  selectedDate={selectedJoinedDate}
+                  setSelectedDate={setSelectedJoinedDate}
                 />
               </Grid>
+            )}
+            {isAdmin && (
+              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+                <InputDate
+                  label={translateText(["probationStartDate"])}
+                  placeholder={
+                    !isManager && !isProfileView
+                      ? translateText(["selectProbationStartDate"])
+                      : ""
+                  }
+                  value={DateTime.fromISO(values.probationStartDate ?? "")}
+                  onchange={async (newValue: string) =>
+                    await dateOnChange(
+                      "probationStartDate",
+                      convertDateToFormat(
+                        new Date(newValue),
+                        LONG_DATE_TIME_FORMAT
+                      )
+                    )
+                  }
+                  minDate={DateTime.fromISO(
+                    employeeEmploymentDetails?.joinedDate ?? ""
+                  )}
+                  error={errors.probationStartDate}
+                  inputFormat="dd/MM/yyyy"
+                  componentStyle={{
+                    mt: "0rem"
+                  }}
+                  readOnly={isManager || isProfileView}
+                  disableMaskedInput
+                  disabled={isInputsDisabled}
+                  selectedDate={selectedProbationStartDate}
+                  setSelectedDate={setSelectedProbationStartDate}
+                />
+              </Grid>
+            )}
+            {isAdmin && (
+              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+                <InputDate
+                  label={translateText(["probationEndDate"])}
+                  placeholder={
+                    !isManager && !isProfileView
+                      ? translateText(["selectProbationEndDate"])
+                      : ""
+                  }
+                  value={DateTime.fromISO(values.probationEndDate ?? "")}
+                  onchange={async (newValue: string) =>
+                    await dateOnChange(
+                      "probationEndDate",
+                      convertDateToFormat(
+                        new Date(newValue),
+                        LONG_DATE_TIME_FORMAT
+                      )
+                    )
+                  }
+                  minDate={DateTime.fromISO(
+                    employeeEmploymentDetails?.probationStartDate
+                      ? employeeEmploymentDetails?.probationStartDate
+                      : employeeEmploymentDetails?.joinedDate
+                        ? employeeEmploymentDetails?.joinedDate
+                        : ""
+                  )}
+                  error={errors.probationEndDate}
+                  inputFormat="dd/MM/yyyy"
+                  componentStyle={{
+                    mt: "0rem"
+                  }}
+                  readOnly={isManager || isProfileView}
+                  disabled={isInputsDisabled}
+                  selectedDate={selectedProbationEndDate}
+                  setSelectedDate={setSelectedProbationEndDate}
+                />
+              </Grid>
+            )}
+
+            <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+              <DropdownAutocomplete
+                itemList={timeZoneList}
+                inputName="workTimeZone"
+                label={translateText(["workTimeZone"])}
+                value={
+                  values?.workTimeZone
+                    ? {
+                        label: getTimeZoneLabel(
+                          workTimeZoneDictionary,
+                          values.workTimeZone
+                        ),
+                        value: values.workTimeZone
+                      }
+                    : undefined
+                }
+                placeholder={translateText(["selectWorkTimeZone"])}
+                onChange={handleWorkTimeZoneChange}
+                error={errors.workTimeZone ?? ""}
+                isDisableOptionFilter={true}
+                componentStyle={{
+                  mt: "0rem"
+                }}
+                isDisabled={isInputsDisabled}
+                readOnly={isManager}
+              />
             </Grid>
-          </form>
+          </Grid>
+
           {!isManager && !isProfileView && (
             <TeamModalController setLatestTeamId={setLatestTeamId} />
           )}
-        </>
+        </form>
       </PeopleLayout>
     );
   }
