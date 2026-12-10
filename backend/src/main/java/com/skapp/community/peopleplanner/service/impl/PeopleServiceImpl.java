@@ -60,11 +60,11 @@ import com.skapp.community.peopleplanner.payload.request.BulkReassignAndRemoveEm
 import com.skapp.community.peopleplanner.payload.request.BulkReassignAndRemoveEmployeesRequestDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeBasicDetailsResponseDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeBulkDto;
+import com.skapp.community.peopleplanner.payload.request.EmployeeBulkProgressionDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeDataValidationDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeExportFilterDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeFilterDto;
-import com.skapp.community.peopleplanner.payload.request.EmployeeProgressionsDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeQuickAddDto;
 import com.skapp.community.peopleplanner.payload.request.NotificationSettingsPatchRequestDto;
 import com.skapp.community.peopleplanner.payload.request.PayrollIdExistsCheckDto;
@@ -139,11 +139,14 @@ import com.skapp.community.peopleplanner.type.BulkItemStatus;
 import com.skapp.community.peopleplanner.type.EmployeePeriodSort;
 import com.skapp.community.peopleplanner.type.EmployeeSkillType;
 import com.skapp.community.peopleplanner.type.EmploymentType;
+import com.skapp.community.peopleplanner.type.Gender;
+import com.skapp.community.peopleplanner.type.MaritalStatus;
 import com.skapp.community.peopleplanner.util.PeopleUtil;
 import com.skapp.community.peopleplanner.util.Validations;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.EnumUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -2187,10 +2190,8 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	public void setBulkEmployeeProgression(EmployeeBulkDto employeeBulkDto, Employee employee) {
-		if (employeeBulkDto.getEmployeeProgression() != null) {
-			if (employeeBulkDto.getEmployeeProgression().getEmploymentType() != null) {
-				employee.setEmploymentType(employeeBulkDto.getEmployeeProgression().getEmploymentType());
-			}
+		if (StringUtils.isNotBlank(employeeBulkDto.getEmployeeType())) {
+			employee.setEmploymentType(EmploymentType.valueOf(employeeBulkDto.getEmployeeType()));
 		}
 	}
 
@@ -2574,6 +2575,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 	private void createNewEmployeeFromBulk(EmployeeBulkDto employeeBulkDto, String tempPassword) {
 		employeeBulkDto.setTimeZone(DateTimeUtils.toRegionZoneId(employeeBulkDto.getTimeZone()));
+		PeopleUtil.clearBlankBulkValues(employeeBulkDto);
 
 		List<String> validationErrors = validateEmployeeBulkDto(employeeBulkDto);
 		if (!validationErrors.isEmpty()) {
@@ -2584,10 +2586,6 @@ public class PeopleServiceImpl implements PeopleService {
 
 		if (employeeBulkDto.getIdentificationNo() != null)
 			employeeBulkDto.setIdentificationNo(employeeBulkDto.getIdentificationNo().toUpperCase());
-
-		if (StringUtils.isBlank(employeeBulkDto.getEmployeePersonalInfo().getBirthDate())) {
-			employeeBulkDto.getEmployeePersonalInfo().setBirthDate(null);
-		}
 
 		Employee employee = peopleMapper.employeeBulkDtoToEmployee(employeeBulkDto);
 		EmployeeDetailsDto employeeDetailsDto = peopleMapper.employeeBulkDtoToEmployeeDetailsDto(employeeBulkDto);
@@ -2870,6 +2868,24 @@ public class PeopleServiceImpl implements PeopleService {
 		}
 	}
 
+	private void validateGenderInBulk(String gender, List<String> errors) {
+		if (gender != null && !EnumUtils.isValidEnum(Gender.class, gender)) {
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_GENDER));
+		}
+	}
+
+	private void validateMaritalStatusInBulk(String maritalStatus, List<String> errors) {
+		if (maritalStatus != null && !EnumUtils.isValidEnum(MaritalStatus.class, maritalStatus)) {
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_MARITAL_STATUS));
+		}
+	}
+
+	private void validateJoinedDateInBulk(String joinedDate, List<String> errors) {
+		if (joinedDate != null && !DateTimeUtils.isValidYearMonthDayDate(joinedDate)) {
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_JOINED_DATE));
+		}
+	}
+
 	private void validateCareerProgressionInBulk(EmployeeBulkDto employeeBulkDto, List<String> errors) {
 		boolean hasEmploymentType = employeeBulkDto.getEmployeeType() != null
 				&& !employeeBulkDto.getEmployeeType().isBlank();
@@ -2877,6 +2893,10 @@ public class PeopleServiceImpl implements PeopleService {
 		boolean hasJobTitle = employeeBulkDto.getJobTitle() != null && !employeeBulkDto.getJobTitle().isBlank();
 		boolean hasStartDate = employeeBulkDto.getEmployeeProgression() != null
 				&& employeeBulkDto.getEmployeeProgression().getStartDate() != null;
+
+		if (hasEmploymentType && !EnumUtils.isValidEnum(EmploymentType.class, employeeBulkDto.getEmployeeType())) {
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_EMPLOYMENT_TYPE));
+		}
 
 		boolean anyProvided = hasEmploymentType || hasJobFamily || hasJobTitle || hasStartDate;
 		boolean allProvided = hasEmploymentType && hasJobFamily && hasJobTitle && hasStartDate;
@@ -2900,11 +2920,6 @@ public class PeopleServiceImpl implements PeopleService {
 			return;
 		}
 
-		if (Arrays.stream(EmploymentType.values()).noneMatch(e -> e.name().equals(employeeBulkDto.getEmployeeType()))) {
-			errors
-				.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_VALUE_FOR_EMPLOYMENT_TYPE_ENUM));
-		}
-
 		JobFamily jobFamily = jobFamilyDao.getJobFamilyByName(employeeBulkDto.getJobFamily());
 		if (jobFamily == null) {
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_NOT_FOUND));
@@ -2917,9 +2932,9 @@ public class PeopleServiceImpl implements PeopleService {
 			}
 		}
 
-		EmployeeProgressionsDto employeeProgressionsDto = employeeBulkDto.getEmployeeProgression();
-		if (employeeProgressionsDto.getEndDate() != null && !DateTimeUtils
-			.isValidDateRange(employeeProgressionsDto.getStartDate(), employeeProgressionsDto.getEndDate())) {
+		EmployeeBulkProgressionDto employeeProgressionDto = employeeBulkDto.getEmployeeProgression();
+		if (employeeProgressionDto.getEndDate() != null && !DateTimeUtils
+			.isValidDateRange(employeeProgressionDto.getStartDate(), employeeProgressionDto.getEndDate())) {
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_START_END_DATE));
 		}
 	}
@@ -3018,6 +3033,9 @@ public class PeopleServiceImpl implements PeopleService {
 		validateRequestAuthorizerInBulk(employeeBulkDto, errors);
 		validateCareerProgressionInBulk(employeeBulkDto, errors);
 		validateBirthDateInBulk(employeeBulkDto.getEmployeePersonalInfo().getBirthDate(), errors);
+		validateGenderInBulk(employeeBulkDto.getGender(), errors);
+		validateMaritalStatusInBulk(employeeBulkDto.getEmployeePersonalInfo().getMaritalStatus(), errors);
+		validateJoinedDateInBulk(employeeBulkDto.getJoinedDate(), errors);
 		validateStateInBulk(employeeBulkDto.getEmployeePersonalInfo().getState(), errors);
 
 		if (employeeBulkDto.getEmployeeEmergency() != null) {

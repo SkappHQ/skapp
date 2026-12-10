@@ -14,9 +14,12 @@ import com.skapp.community.peopleplanner.model.EmployeeRole;
 import com.skapp.community.peopleplanner.model.EmployeeRole_;
 import com.skapp.community.peopleplanner.model.Holiday;
 import com.skapp.community.peopleplanner.model.Team;
+import com.skapp.community.peopleplanner.payload.request.EmployeeBulkDto;
+import com.skapp.community.peopleplanner.payload.request.EmployeeBulkPersonalInfoDto;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -176,6 +179,15 @@ public class PeopleUtil {
 	public static boolean isSuperAdminOrPeopleAdmin(Set<String> userRoles) {
 		return userRoles.contains(AuthUtil.withRolePrefix(Role.SUPER_ADMIN))
 				|| userRoles.contains(AuthUtil.withRolePrefix(Role.PEOPLE_ADMIN));
+	}
+
+	public static void clearBlankBulkValues(EmployeeBulkDto employeeBulkDto) {
+		employeeBulkDto.setGender(StringUtils.defaultIfBlank(employeeBulkDto.getGender(), null));
+		employeeBulkDto.setJoinedDate(StringUtils.defaultIfBlank(employeeBulkDto.getJoinedDate(), null));
+
+		EmployeeBulkPersonalInfoDto personalInfo = employeeBulkDto.getEmployeePersonalInfo();
+		personalInfo.setBirthDate(StringUtils.defaultIfBlank(personalInfo.getBirthDate(), null));
+		personalInfo.setMaritalStatus(StringUtils.defaultIfBlank(personalInfo.getMaritalStatus(), null));
 	}
 
 }
