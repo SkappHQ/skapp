@@ -533,7 +533,11 @@ const EditAllInformation: NextPage = () => {
         );
       case EditAllInformationType.timesheeet:
         return (
-          <IndividualEmployeeTimeReportSection selectedUser={Number(id)} />
+          <IndividualEmployeeTimeReportSection
+            selectedUser={Number(id)}
+            employeeFirstName={employee?.firstName}
+            employeeLastName={employee?.lastName}
+          />
         );
       default:
         <PersonalDetailsForm

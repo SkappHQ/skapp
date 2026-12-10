@@ -33,8 +33,8 @@ import useTier from "~enterprise/common/hooks/useTier";
 
 interface Props {
   selectedUser: number;
-  employeeFirstName?: string;
-  employeeLastName?: string;
+  employeeFirstName?: string | null;
+  employeeLastName?: string | null;
 }
 
 const IndividualEmployeeTimeReportSection: FC<Props> = ({
