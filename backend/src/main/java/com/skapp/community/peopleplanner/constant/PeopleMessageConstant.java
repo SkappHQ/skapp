@@ -109,7 +109,6 @@ public enum PeopleMessageConstant implements MessageConstant {
 			"api.error.people.missing-previous-employment-start-and-end-dates"),
 	PEOPLE_ERROR_PREVIOUS_EMPLOYMENT_START_DATE_INVALID("api.error.people.previous-employment-start-date-invalid"),
 	PEOPLE_ERROR_PREVIOUS_EMPLOYMENT_END_DATE_INVALID("api.error.people.previous-employment-end-date-invalid"),
-	PEOPLE_ERROR_INVALID_BULK_BIRTH_DATE("api.error.people.bulk.invalid-birth-date"),
 	PEOPLE_ERROR_INVALID_VALUE_FOR_EEO_ENUM("api.error.people.invalid-value-for-eeo-enum"),
 	PEOPLE_ERROR_INVALID_VALUE_FOR_BLOOD_GROUP_ENUM("api.error.people.invalid-value-for-blood-group-enum"),
 	PEOPLE_ERROR_INVALID_VALUE_FOR_EMPLOYMENT_ALLOCATION_ENUM(
@@ -259,7 +258,8 @@ public enum PeopleMessageConstant implements MessageConstant {
 	PEOPLE_ERROR_VALIDATION_PRIMARY_SUPERVISOR_SAME_AS_REQUEST_AUTHORIZER(
 			"api.error.people.validation.primary-supervisor-same-as-request-authorizer"),
 	PEOPLE_ERROR_VALIDATION_OTHER_SUPERVISORS_NOT_ALLOWED("api.error.people.validation.other-supervisors-not-allowed"),
-	PEOPLE_ERROR_INVALID_SEARCH_LIMIT("api.error.people.employee.invalid.search-limit");
+	PEOPLE_ERROR_INVALID_SEARCH_LIMIT("api.error.people.employee.invalid.search-limit"),
+	PEOPLE_ERROR_INVALID_BULK_BIRTH_DATE("api.error.people.bulk.invalid-birth-date");
 
 	private final String messageKey;
 
