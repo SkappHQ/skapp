@@ -16,7 +16,6 @@ import {
   PolicyLeavePopupType,
   PolicyLeaveRequestDetailType
 } from "~community/leave/types/PolicyLeaveReviewTypes";
-import { PolicyLeaveRequestStatus } from "~community/leave/types/PolicyLeaveTypes";
 import {
   getStartEndDate,
   handleDurationDay,
@@ -44,8 +43,8 @@ const PolicyLeaveRequestSummary: FC<Props> = ({
   const displayZone = useDisplayZone();
 
   const layout = SUMMARY_LAYOUTS[popupType];
-  const isMultiLevelApproved =
-    request.isMultiLevel && popupType === PolicyLeaveRequestStatus.APPROVED;
+  const shouldShowMultiLevelRecipients: boolean =
+    request.isMultiLevel === true && layout.showMultiLevelRecipients;
 
   return (
     <>
@@ -100,7 +99,7 @@ const PolicyLeaveRequestSummary: FC<Props> = ({
             durationDate={formatOptionalDate(request.reviewedDate, displayZone)}
           />
         )}
-        {isMultiLevelApproved ? (
+        {shouldShowMultiLevelRecipients ? (
           <PolicyMultiLevelRecipientsRow request={request} />
         ) : (
           <StatusPopupRow

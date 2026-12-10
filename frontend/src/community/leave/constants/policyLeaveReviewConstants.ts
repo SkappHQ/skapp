@@ -21,7 +21,8 @@ export const SUMMARY_LAYOUTS: Record<string, PolicyLeaveSummaryLayout> = {
     showReason: true,
     showAttachments: true,
     isRecipientTopAligned: true,
-    usesArrowRightIcon: false
+    usesArrowRightIcon: false,
+    showMultiLevelRecipients: true
   },
   [PolicyLeaveRequestStatus.DENIED]: {
     containerMarginTop: "1rem",
@@ -30,7 +31,8 @@ export const SUMMARY_LAYOUTS: Record<string, PolicyLeaveSummaryLayout> = {
     showReason: false,
     showAttachments: false,
     isRecipientTopAligned: false,
-    usesArrowRightIcon: true
+    usesArrowRightIcon: true,
+    showMultiLevelRecipients: false
   },
   [PolicyLeaveRequestStatus.REVOKED]: {
     showDateApplied: false,
@@ -38,7 +40,8 @@ export const SUMMARY_LAYOUTS: Record<string, PolicyLeaveSummaryLayout> = {
     showReason: false,
     showAttachments: false,
     isRecipientTopAligned: true,
-    usesArrowRightIcon: false
+    usesArrowRightIcon: false,
+    showMultiLevelRecipients: false
   },
   [PolicyLeaveRequestStatus.CANCELLED]: {
     containerMarginTop: "1rem",
@@ -47,7 +50,8 @@ export const SUMMARY_LAYOUTS: Record<string, PolicyLeaveSummaryLayout> = {
     showReason: false,
     showAttachments: true,
     isRecipientTopAligned: false,
-    usesArrowRightIcon: true
+    usesArrowRightIcon: true,
+    showMultiLevelRecipients: false
   },
   [PolicyLeaveReviewModalEnums.CANCELLED_SUMMARY]: {
     descriptionKey: "leaveRequestCancelledDescription",
@@ -57,7 +61,8 @@ export const SUMMARY_LAYOUTS: Record<string, PolicyLeaveSummaryLayout> = {
     showReason: false,
     showAttachments: true,
     isRecipientTopAligned: true,
-    usesArrowRightIcon: false
+    usesArrowRightIcon: false,
+    showMultiLevelRecipients: false
   },
   [PolicyLeaveReviewModalEnums.SUPERVISOR_NUDGED]: {
     descriptionKey: "supervisorNudgedDescription",
@@ -67,7 +72,8 @@ export const SUMMARY_LAYOUTS: Record<string, PolicyLeaveSummaryLayout> = {
     showReason: false,
     showAttachments: true,
     isRecipientTopAligned: true,
-    usesArrowRightIcon: false
+    usesArrowRightIcon: false,
+    showMultiLevelRecipients: true
   }
 };
 

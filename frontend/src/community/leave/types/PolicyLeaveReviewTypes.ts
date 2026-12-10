@@ -57,6 +57,7 @@ export interface PolicyLeaveSummaryLayout {
   showAttachments: boolean;
   isRecipientTopAligned: boolean;
   usesArrowRightIcon: boolean;
+  showMultiLevelRecipients: boolean;
 }
 
 export interface PolicyLeaveReviewEmployeeType {
