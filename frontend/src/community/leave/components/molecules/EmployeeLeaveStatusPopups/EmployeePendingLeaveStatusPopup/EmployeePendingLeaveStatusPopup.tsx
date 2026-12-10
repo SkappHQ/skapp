@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { ButtonV2 } from "@skapp/skapp-ui";
-import { Dispatch, FC, SetStateAction, useEffect } from "react";
+import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
 
 import { DAY_MONTH_YEAR_FORMAT } from "~community/attendance/constants/constants";
 import Icon from "~community/common/components/atoms/Icon/Icon";
@@ -38,6 +38,9 @@ const EmployeePendingLeaveStatusPopup: FC<Props> = ({ setPopupType }) => {
   const { mutate: nudgeManager, isSuccess, isError } = useNudgeManager();
   const translateText = useTranslator("leaveModule", "myRequests");
   const displayZone = useDisplayZone();
+  const [reason, setReason] = useState<string>(
+    employeeLeaveRequestData.requestDesc
+  );
 
   useEffect(() => {
     if (isSuccess) {
@@ -132,8 +135,8 @@ const EmployeePendingLeaveStatusPopup: FC<Props> = ({ setPopupType }) => {
 
       <StatusPopupColumn
         label={translateText(["myLeaveRequests", "reason"])}
-        text={employeeLeaveRequestData.requestDesc}
-        isDisabled={true}
+        text={reason}
+        onChange={(event) => setReason(event.target.value)}
       />
       <AttachmentRow attachments={employeeLeaveRequestData?.attachments} />
       <Box

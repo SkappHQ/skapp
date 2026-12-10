@@ -1,6 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
-import { FC } from "react";
+import { ChangeEvent, FC } from "react";
 
 import styles from "./styles";
 
@@ -12,6 +12,7 @@ interface Props {
   error?: boolean;
   errorMessage?: string;
   isReadOnly?: boolean;
+  onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
 }
 
 const StatusPopupColumn: FC<Props> = ({
@@ -21,7 +22,8 @@ const StatusPopupColumn: FC<Props> = ({
   isDisabled,
   error,
   errorMessage,
-  isReadOnly = false
+  isReadOnly = false,
+  onChange
 }) => {
   const theme: Theme = useTheme();
   const classes = styles(theme);
@@ -40,6 +42,7 @@ const StatusPopupColumn: FC<Props> = ({
         readOnly={isReadOnly}
         style={classes.textareaStyle(error)}
         value={text}
+        onChange={onChange}
         disabled={isDisabled ?? false}
       />
       {error && (
