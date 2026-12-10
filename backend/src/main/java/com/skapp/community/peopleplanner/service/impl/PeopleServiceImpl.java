@@ -2591,6 +2591,10 @@ public class PeopleServiceImpl implements PeopleService {
 		if (employeeBulkDto.getIdentificationNo() != null)
 			employeeBulkDto.setIdentificationNo(employeeBulkDto.getIdentificationNo().toUpperCase());
 
+		if (employeeBulkDto.getEmployeePersonalInfo().getBirthDate() != null
+				&& employeeBulkDto.getEmployeePersonalInfo().getBirthDate().isBlank()) {
+			employeeBulkDto.getEmployeePersonalInfo().setBirthDate(null);
+		}
 		Employee employee = peopleMapper.employeeBulkDtoToEmployee(employeeBulkDto);
 		EmployeeDetailsDto employeeDetailsDto = peopleMapper.employeeBulkDtoToEmployeeDetailsDto(employeeBulkDto);
 
@@ -2871,7 +2875,7 @@ public class PeopleServiceImpl implements PeopleService {
 		ParsePosition position = new ParsePosition(0);
 		TemporalAccessor parsed = formatter.parseUnresolved(birthDate, position);
 		if (parsed == null || position.getIndex() != birthDate.length() || !isValidBirthDate(parsed)) {
-			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_DATE_FORMAT));
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_BIRTH_DATE));
 		}
 	}
 
@@ -2879,7 +2883,8 @@ public class PeopleServiceImpl implements PeopleService {
 		long year = parsed.getLong(ChronoField.YEAR);
 		long month = parsed.getLong(ChronoField.MONTH_OF_YEAR);
 		long day = parsed.getLong(ChronoField.DAY_OF_MONTH);
-		return year >= 1 && ChronoField.MONTH_OF_YEAR.range().isValidValue(month) && day >= 1
+		return ChronoField.YEAR.range().isValidValue(year) && year >= 1
+				&& ChronoField.MONTH_OF_YEAR.range().isValidValue(month) && day >= 1
 				&& day <= YearMonth.of((int) year, (int) month).lengthOfMonth();
 	}
 
