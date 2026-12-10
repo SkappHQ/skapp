@@ -84,6 +84,9 @@ public class DateTimeUtils {
 	private static final DateTimeFormatter DAY_MONTH_YEAR_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/uuuu")
 		.withResolverStyle(ResolverStyle.STRICT);
 
+	private static final DateTimeFormatter YEAR_MONTH_DAY_FORMATTER = DateTimeFormatter.ofPattern("uuuu-MM-dd")
+		.withResolverStyle(ResolverStyle.STRICT);
+
 	public static final String TIMESTAMP_POSTFIX = "_";
 
 	private static final DateTimeFormatter ESIGN_CERT_FORMATTER = DateTimeFormatter
@@ -161,6 +164,19 @@ public class DateTimeUtils {
 
 	public static String formatDayMonthYearDate(LocalDate date) {
 		return date.format(DAY_MONTH_YEAR_FORMATTER);
+	}
+
+	public static boolean isValidYearMonthDayDate(String dateStr) {
+		if (StringUtils.isNullOrBlank(dateStr)) {
+			return false;
+		}
+		try {
+			LocalDate.parse(dateStr, YEAR_MONTH_DAY_FORMATTER);
+			return true;
+		}
+		catch (DateTimeParseException exception) {
+			return false;
+		}
 	}
 
 	/**

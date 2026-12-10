@@ -2585,6 +2585,10 @@ public class PeopleServiceImpl implements PeopleService {
 		if (employeeBulkDto.getIdentificationNo() != null)
 			employeeBulkDto.setIdentificationNo(employeeBulkDto.getIdentificationNo().toUpperCase());
 
+		if (StringUtils.isBlank(employeeBulkDto.getEmployeePersonalInfo().getBirthDate())) {
+			employeeBulkDto.getEmployeePersonalInfo().setBirthDate(null);
+		}
+
 		Employee employee = peopleMapper.employeeBulkDtoToEmployee(employeeBulkDto);
 		EmployeeDetailsDto employeeDetailsDto = peopleMapper.employeeBulkDtoToEmployeeDetailsDto(employeeBulkDto);
 
@@ -2857,6 +2861,15 @@ public class PeopleServiceImpl implements PeopleService {
 		}
 	}
 
+	private void validateBirthDateInBulk(String birthDate, List<String> errors) {
+		if (StringUtils.isBlank(birthDate)) {
+			return;
+		}
+		if (!DateTimeUtils.isValidYearMonthDayDate(birthDate)) {
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_BIRTH_DATE));
+		}
+	}
+
 	private void validateCareerProgressionInBulk(EmployeeBulkDto employeeBulkDto, List<String> errors) {
 		boolean hasEmploymentType = employeeBulkDto.getEmployeeType() != null
 				&& !employeeBulkDto.getEmployeeType().isBlank();
@@ -3004,6 +3017,7 @@ public class PeopleServiceImpl implements PeopleService {
 		validateUserSupervisor(employeeBulkDto.getPrimaryManager(), errors);
 		validateRequestAuthorizerInBulk(employeeBulkDto, errors);
 		validateCareerProgressionInBulk(employeeBulkDto, errors);
+		validateBirthDateInBulk(employeeBulkDto.getEmployeePersonalInfo().getBirthDate(), errors);
 		validateStateInBulk(employeeBulkDto.getEmployeePersonalInfo().getState(), errors);
 
 		if (employeeBulkDto.getEmployeeEmergency() != null) {
