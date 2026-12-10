@@ -27,7 +27,6 @@ import {
   PASSPORT_AND_NIN_MAX_CHARACTER_LENGTH
 } from "~community/people/constants/configs";
 import useGeneralDetailsFormHandlers from "~community/people/hooks/useGeneralDetailsFormHandlers";
-import useGetCountryList from "~community/people/hooks/useGetCountryList";
 import { usePeopleStore } from "~community/people/store/store";
 import { ModifiedFileType } from "~community/people/types/AddNewResourceTypes";
 import { FormMethods } from "~community/people/types/PeopleEditTypes";
@@ -81,10 +80,9 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
     const { employee, setCommonDetails, setThumbnail, setProfilePic } =
       usePeopleStore((state) => state);
 
-    const initialValues = useMemo<L3GeneralDetailsType & { country?: string }>(
+    const initialValues = useMemo<L3GeneralDetailsType>(
       () => ({
-        ...employee?.personal?.general,
-        country: employee?.personal?.contact?.country
+        ...employee?.personal?.general
       }),
       [employee]
     );
@@ -197,8 +195,6 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
         open();
       }
     };
-
-    const countryList = useGetCountryList();
 
     return (
       <PeopleFormSectionWrapper
@@ -531,32 +527,6 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
                   checkSelected
                   isDisabled={isInputsDisabled}
                   ariaLabel={translateAria(["selectMaritalStatus"])}
-                />
-              </Grid>
-              <Grid
-                size={{ xs: 12, md: 6, xl: 4 }}
-                sx={{ display: isReadOnly ? "block" : "none" }}
-              >
-                <DropdownAutocomplete
-                  itemList={countryList}
-                  inputName="country"
-                  label={translateText(["country"])}
-                  value={
-                    values.country
-                      ? {
-                          label: values.country,
-                          value: values.country
-                        }
-                      : undefined
-                  }
-                  placeholder={
-                    isReadOnly ? "" : translateText(["selectCountry"])
-                  }
-                  componentStyle={{
-                    mt: "0rem"
-                  }}
-                  isDisabled={isInputsDisabled}
-                  readOnly={isReadOnly}
                 />
               </Grid>
             </Grid>
