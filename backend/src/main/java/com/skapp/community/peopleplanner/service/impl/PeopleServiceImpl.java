@@ -2635,9 +2635,6 @@ public class PeopleServiceImpl implements PeopleService {
 		}
 
 		employee.setAccountStatus(employeeBulkDto.getAccountStatus());
-		if (!StringUtils.isBlank(employeeBulkDto.getEmploymentAllocation())) {
-			employee.setEmploymentAllocation(EmploymentAllocation.valueOf(employeeBulkDto.getEmploymentAllocation()));
-		}
 
 		setBulkEmployeeWorkLocation(employeeBulkDto, employee);
 		setBulkEmployeeBusinessUnit(employeeBulkDto, employee);
