@@ -2867,8 +2867,7 @@ public class PeopleServiceImpl implements PeopleService {
 		if (birthDate == null || birthDate.isBlank()) {
 			return;
 		}
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd")
-			.withResolverStyle(ResolverStyle.STRICT);
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
 		ParsePosition position = new ParsePosition(0);
 		TemporalAccessor parsed = formatter.parseUnresolved(birthDate, position);
 		if (parsed == null || position.getIndex() != birthDate.length() || !isValidBirthDate(parsed)) {
