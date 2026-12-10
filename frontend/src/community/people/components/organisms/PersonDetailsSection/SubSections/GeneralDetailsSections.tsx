@@ -27,6 +27,7 @@ import {
   PASSPORT_AND_NIN_MAX_CHARACTER_LENGTH
 } from "~community/people/constants/configs";
 import useGeneralDetailsFormHandlers from "~community/people/hooks/useGeneralDetailsFormHandlers";
+import useGetCountryList from "~community/people/hooks/useGetCountryList";
 import { usePeopleStore } from "~community/people/store/store";
 import { ModifiedFileType } from "~community/people/types/AddNewResourceTypes";
 import { FormMethods } from "~community/people/types/PeopleEditTypes";
@@ -48,6 +49,7 @@ interface Props {
   isInputsDisabled?: boolean;
   isAddFlow?: boolean;
   isLoading?: boolean;
+  isCountryShown?: boolean;
 }
 
 const GeneralDetailsSection = forwardRef<FormMethods, Props>(
@@ -57,7 +59,8 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
       isAdmin = false,
       isInputsDisabled = false,
       isAddFlow,
-      isLoading
+      isLoading,
+      isCountryShown = false
     }: Props,
     ref
   ) => {
@@ -80,9 +83,10 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
     const { employee, setCommonDetails, setThumbnail, setProfilePic } =
       usePeopleStore((state) => state);
 
-    const initialValues = useMemo<L3GeneralDetailsType>(
+    const initialValues = useMemo<L3GeneralDetailsType & { country?: string }>(
       () => ({
-        ...employee?.personal?.general
+        ...employee?.personal?.general,
+        country: employee?.personal?.contact?.country
       }),
       [employee]
     );
@@ -195,6 +199,8 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
         open();
       }
     };
+
+    const countryList = useGetCountryList();
 
     return (
       <PeopleFormSectionWrapper
@@ -529,6 +535,29 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
                   ariaLabel={translateAria(["selectMaritalStatus"])}
                 />
               </Grid>
+              {isCountryShown && (
+                <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+                  <DropdownAutocomplete
+                    itemList={countryList}
+                    inputName="country"
+                    label={translateText(["country"])}
+                    {...(values.country && {
+                      value: {
+                        label: values.country,
+                        value: values.country
+                      }
+                    })}
+                    placeholder={
+                      isReadOnly ? "" : translateText(["selectCountry"])
+                    }
+                    componentStyle={{
+                      mt: "0rem"
+                    }}
+                    isDisabled={isInputsDisabled}
+                    readOnly={isReadOnly}
+                  />
+                </Grid>
+              )}
             </Grid>
           </form>
         )}
