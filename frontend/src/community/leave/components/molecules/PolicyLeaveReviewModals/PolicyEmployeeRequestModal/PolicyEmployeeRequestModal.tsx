@@ -44,31 +44,32 @@ const PolicyEmployeeRequestModal: FC<Props> = ({ request, setPopupType }) => {
     request.leaveRequestId
   );
 
-  const { mutate: nudgeManager } = useNudgePolicyLeaveRequestManagers(
-    () => {
-      setPopupType(PolicyLeaveReviewModalEnums.SUPERVISOR_NUDGED);
-      setToastMessage({
-        open: true,
-        title: translateText(["myLeaveRequests", "nudgeSuccessTitle"]),
-        description: translateText([
-          "myLeaveRequests",
-          "nudgeSuccessDescription"
-        ]),
-        toastType: ToastType.SUCCESS
-      });
-    },
-    () => {
-      setToastMessage({
-        open: true,
-        title: translateText(["myLeaveRequests", "nudgeErrorTitle"]),
-        description: translateText([
-          "myLeaveRequests",
-          "nudgeErrorDescription"
-        ]),
-        toastType: ToastType.ERROR
-      });
-    }
-  );
+  const { mutate: nudgeManager, isPending: isNudgePending } =
+    useNudgePolicyLeaveRequestManagers(
+      () => {
+        setPopupType(PolicyLeaveReviewModalEnums.SUPERVISOR_NUDGED);
+        setToastMessage({
+          open: true,
+          title: translateText(["myLeaveRequests", "nudgeSuccessTitle"]),
+          description: translateText([
+            "myLeaveRequests",
+            "nudgeSuccessDescription"
+          ]),
+          toastType: ToastType.SUCCESS
+        });
+      },
+      () => {
+        setToastMessage({
+          open: true,
+          title: translateText(["myLeaveRequests", "nudgeErrorTitle"]),
+          description: translateText([
+            "myLeaveRequests",
+            "nudgeErrorDescription"
+          ]),
+          toastType: ToastType.ERROR
+        });
+      }
+    );
 
   const handleNudgeButton = (leaveRequestId: number): void => {
     nudgeManager(leaveRequestId);
@@ -137,7 +138,7 @@ const PolicyEmployeeRequestModal: FC<Props> = ({ request, setPopupType }) => {
         <ButtonV2
           variant={"secondary"}
           onClick={() => handleNudgeButton(request.leaveRequestId)}
-          disabled={nudgeLog?.isNudge === false}
+          disabled={isNudgePending || nudgeLog?.isNudge === false}
           icon={<Icon name={IconName.NUDGE_BELL_ICON} />}
           iconPosition="end"
         >
