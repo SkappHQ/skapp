@@ -13,6 +13,7 @@ import {
 } from "~community/people/api/utils/QueryKeys";
 import {
   AddTeamType,
+  CreateTeamResponse,
   EmployeeTransferableTeamsType,
   GetManagerTeamsResponseType,
   TeamNamesType,
@@ -61,7 +62,10 @@ export const useCreateTeam = (
           (member) => member?.employeeId
         )
       };
-      return authFetch.post(teamEndpoints.TEAMS, formattedTeamData);
+      return authFetch.post<CreateTeamResponse>(
+        teamEndpoints.TEAMS,
+        formattedTeamData
+      );
     },
     onSuccess: (response) => {
       queryClient.invalidateQueries({
