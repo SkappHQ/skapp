@@ -271,7 +271,10 @@ const FamilyDetailsSection = ({
           </Grid>
         )}
 
-        <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+        <Grid
+          size={{ xs: 12, md: 6, xl: 4 }}
+          sx={{ mt: disableParentName ? "2rem" : "1rem" }}
+        >
           {!isInputsDisabled && (
             <ButtonV2
               onClick={() => handleSubmit()}

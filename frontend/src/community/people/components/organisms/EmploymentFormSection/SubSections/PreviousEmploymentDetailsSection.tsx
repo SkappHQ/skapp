@@ -184,7 +184,7 @@ const PreviousEmploymentDetailsSection = ({
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+        <Grid size={{ xs: 12, md: 6, xl: 4 }} sx={{ mt: "2rem" }}>
           {!isInputsDisabled && (
             <ButtonV2
               onClick={() => handleSubmit()}
