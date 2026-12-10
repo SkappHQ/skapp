@@ -1,4 +1,5 @@
 import { Typography } from "@mui/material";
+import { type Theme } from "@mui/material/styles";
 import { type SxProps } from "@mui/system";
 import { FC, MouseEvent, ReactNode, useState } from "react";
 
@@ -7,7 +8,7 @@ import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 
 interface Props {
   children: ReactNode;
-  sx: SxProps;
+  sx: SxProps<Theme>;
 }
 
 const PeopleFormTableText: FC<Props> = ({ children, sx }) => {
@@ -22,10 +23,13 @@ const PeopleFormTableText: FC<Props> = ({ children, sx }) => {
     setIsTooltipOpen(false);
   };
 
+  if (typeof children !== "string" && typeof children !== "number") {
+    return <Typography sx={sx}>{children}</Typography>;
+  }
+
   return (
     <StyledTooltip
       arrow
-      describeChild
       open={isTooltipOpen}
       title={children}
       placement={TooltipPlacement.TOP}

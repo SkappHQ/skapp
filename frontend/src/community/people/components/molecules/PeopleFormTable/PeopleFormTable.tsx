@@ -18,6 +18,19 @@ import { capitalizeFirstLetter } from "~community/common/utils/commonUtil";
 
 import PeopleFormTableText from "./PeopleFormTableText";
 
+const POSITIONAL_COLUMN_WIDTHS = [
+  "5%",
+  "15%",
+  "15%",
+  "20%",
+  "14%",
+  "14%",
+  "10%",
+  "8%"
+];
+
+const ACTION_COLUMN_WIDTH = "7rem";
+
 interface TableHeading {
   label: string;
   ariaLabel?: string;
@@ -83,7 +96,9 @@ const PeopleFormTable: FC<Props> = ({
         borderRadius: 2,
         ...(isResponsive && {
           whiteSpace: "nowrap",
-          maxWidth: "100%",
+          maxWidth: "100%"
+        }),
+        ...((isResponsive || hasEqualColumnWidths) && {
           tableLayout: "fixed"
         }),
         ...tableStyles
@@ -126,33 +141,9 @@ const PeopleFormTable: FC<Props> = ({
                     : index === headings.length - 1 && !actionsNeeded
                       ? "0 0.75rem 0 0"
                       : "0 0 0 0",
-                ...(index === 0 && {
-                  width: "5%" // same width as header
-                }),
-                ...(index === 1 && {
-                  width: "15%" //  width for 2nd column
-                }),
-                ...(index === 2 && {
-                  width: "15%" //  width for 3rd column
-                }),
-                ...(index === 3 && {
-                  width: "20%" //  4th column width
-                }),
-                ...(index === 4 && {
-                  width: "14%" //  5th column width
-                }),
-                ...(index === 5 && {
-                  width: "14%" //  6th column width
-                }),
-                ...(index === 6 && {
-                  width: "10%" //  7th column width
-                }),
-                ...(index === 7 && {
-                  width: "8%" //  8th column width
-                }),
-                ...(hasEqualColumnWidths && {
-                  width: "auto"
-                }),
+                width: hasEqualColumnWidths
+                  ? undefined
+                  : POSITIONAL_COLUMN_WIDTHS[index],
                 ...tableHeaderCellStyles
               }}
             >
@@ -187,7 +178,7 @@ const PeopleFormTable: FC<Props> = ({
                 justifyContent: "center",
                 borderRadius: "0 0.75rem 0 0",
                 ...(hasEqualColumnWidths && {
-                  width: "7rem"
+                  width: ACTION_COLUMN_WIDTH
                 }),
                 ...tableHeaderCellStyles
               }}
@@ -264,6 +255,9 @@ const PeopleFormTable: FC<Props> = ({
                   alignItems: "center",
                   justifyContent: "center",
                   borderRadius: "0 0 0.75rem 0",
+                  ...(hasEqualColumnWidths && {
+                    width: ACTION_COLUMN_WIDTH
+                  }),
                   ...tableHeaderCellStyles
                 }}
               >
