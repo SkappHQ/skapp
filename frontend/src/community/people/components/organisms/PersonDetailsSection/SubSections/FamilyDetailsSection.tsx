@@ -273,7 +273,7 @@ const FamilyDetailsSection = ({
 
         <Grid
           size={{ xs: 12, md: 6, xl: 4 }}
-          sx={{ mt: disableParentName ? "2rem" : "1rem" }}
+          sx={{ mt: disableParentName ? "2.25rem" : "1rem" }}
         >
           {!isInputsDisabled && (
             <ButtonV2
