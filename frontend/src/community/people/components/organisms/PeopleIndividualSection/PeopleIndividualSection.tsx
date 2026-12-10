@@ -64,6 +64,8 @@ const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
         return (
           <IndividualEmployeeTimeReportSection
             selectedUser={Number(employeeId)}
+            employeeFirstName={employee?.personal?.general?.firstName}
+            employeeLastName={employee?.personal?.general?.lastName}
           />
         );
       case EditPeopleFormTypes.leave:
