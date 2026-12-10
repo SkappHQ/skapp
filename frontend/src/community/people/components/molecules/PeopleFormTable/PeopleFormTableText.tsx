@@ -7,7 +7,7 @@ import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 
 interface Props {
   children: ReactNode;
-  sx?: SxProps;
+  sx: SxProps;
 }
 
 const PeopleFormTableText: FC<Props> = ({ children, sx }) => {
