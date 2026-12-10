@@ -95,6 +95,26 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
     return isAtLeastCoreTier ? workHoursGraphData : workHoursGraphMockData;
   }, [isAtLeastCoreTier, workHoursGraphData]);
 
+  const handleDownloadDailyLogCsv = (): void => {
+    const { start, end } = getStartAndEndDateOfTheMonth();
+    const employeeName = [employeeFirstName, employeeLastName]
+      .filter(Boolean)
+      .join(" ");
+    downloadEmployeeDailyLogCsv(
+      dailyLogs || [],
+      employeeName,
+      start,
+      end,
+      buildTimesheetCsvFileName(
+        translateText(["employeeTimesheetCsvFilePrefix"], {
+          employeeName
+        }),
+        start,
+        end
+      )
+    );
+  };
+
   return (
     <PeopleLayout
       title={""}
@@ -155,25 +175,7 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
               targetEmployeeId={selectedUser}
               targetEmployeeDetails={targetEmployeeDetails}
               dailyLogData={dailyLogs || []}
-              downloadEmployeeDailyLogCsv={() => {
-                const { start, end } = getStartAndEndDateOfTheMonth();
-                const employeeName = [employeeFirstName, employeeLastName]
-                  .filter(Boolean)
-                  .join(" ");
-                downloadEmployeeDailyLogCsv(
-                  dailyLogs || [],
-                  employeeName,
-                  start,
-                  end,
-                  buildTimesheetCsvFileName(
-                    translateText(["employeeTimesheetCsvFilePrefix"], {
-                      employeeName
-                    }),
-                    start,
-                    end
-                  )
-                );
-              }}
+              downloadEmployeeDailyLogCsv={handleDownloadDailyLogCsv}
               isDailyLogLoading={isDailyLogLoading}
             />
           </Grid>
