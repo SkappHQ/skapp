@@ -164,7 +164,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.text.ParsePosition;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+import java.time.temporal.ChronoField;
+import java.time.temporal.TemporalAccessor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -2857,6 +2863,28 @@ public class PeopleServiceImpl implements PeopleService {
 		}
 	}
 
+	private void validateBirthDateInBulk(String birthDate, List<String> errors) {
+		if (birthDate == null || birthDate.isBlank()) {
+			return;
+		}
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd")
+			.withResolverStyle(ResolverStyle.STRICT);
+		ParsePosition position = new ParsePosition(0);
+		TemporalAccessor parsed = formatter.parseUnresolved(birthDate, position);
+		if (parsed == null || position.getIndex() != birthDate.length() || !isValidBirthDate(parsed)) {
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_DATE_FORMAT,
+					new Object[] { "Birthdate", "YYYY-MM-DD" }));
+		}
+	}
+
+	private boolean isValidBirthDate(TemporalAccessor parsed) {
+		long year = parsed.getLong(ChronoField.YEAR);
+		long month = parsed.getLong(ChronoField.MONTH_OF_YEAR);
+		long day = parsed.getLong(ChronoField.DAY_OF_MONTH);
+		return year >= 1 && ChronoField.MONTH_OF_YEAR.range().isValidValue(month) && day >= 1
+				&& day <= YearMonth.of((int) year, (int) month).lengthOfMonth();
+	}
+
 	private void validateCareerProgressionInBulk(EmployeeBulkDto employeeBulkDto, List<String> errors) {
 		boolean hasEmploymentType = employeeBulkDto.getEmployeeType() != null
 				&& !employeeBulkDto.getEmployeeType().isBlank();
@@ -3004,6 +3032,7 @@ public class PeopleServiceImpl implements PeopleService {
 		validateUserSupervisor(employeeBulkDto.getPrimaryManager(), errors);
 		validateRequestAuthorizerInBulk(employeeBulkDto, errors);
 		validateCareerProgressionInBulk(employeeBulkDto, errors);
+		validateBirthDateInBulk(employeeBulkDto.getEmployeePersonalInfo().getBirthDate(), errors);
 		validateStateInBulk(employeeBulkDto.getEmployeePersonalInfo().getState(), errors);
 
 		if (employeeBulkDto.getEmployeeEmergency() != null) {

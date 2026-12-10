@@ -109,6 +109,7 @@ public enum PeopleMessageConstant implements MessageConstant {
 			"api.error.people.missing-previous-employment-start-and-end-dates"),
 	PEOPLE_ERROR_PREVIOUS_EMPLOYMENT_START_DATE_INVALID("api.error.people.previous-employment-start-date-invalid"),
 	PEOPLE_ERROR_PREVIOUS_EMPLOYMENT_END_DATE_INVALID("api.error.people.previous-employment-end-date-invalid"),
+	PEOPLE_ERROR_INVALID_BULK_DATE_FORMAT("api.error.people.bulk.invalid-date-format"),
 	PEOPLE_ERROR_INVALID_VALUE_FOR_EEO_ENUM("api.error.people.invalid-value-for-eeo-enum"),
 	PEOPLE_ERROR_INVALID_VALUE_FOR_BLOOD_GROUP_ENUM("api.error.people.invalid-value-for-blood-group-enum"),
 	PEOPLE_ERROR_INVALID_VALUE_FOR_EMPLOYMENT_ALLOCATION_ENUM(
