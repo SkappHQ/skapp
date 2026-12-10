@@ -9,14 +9,14 @@ import {
 import { toCsvRow, validateBulkAssignCsv } from "../bulkAssignPolicyUtils";
 
 const headers: BulkAssignCsvHeaders = {
-  employeeName: "Employee Name",
+  employeeEmail: "Employee Email",
   policyName: "Policy Name",
   effectiveDate: "Effective Date"
 };
 
 const buildParseResult = (
   data: Record<string, string>[],
-  fields: string[] = ["Employee Name", "Policy Name", "Effective Date"],
+  fields: string[] = ["Employee Email", "Policy Name", "Effective Date"],
   errors: ParseResult<Record<string, string>>["errors"] = []
 ): ParseResult<Record<string, string>> =>
   ({
@@ -26,7 +26,7 @@ const buildParseResult = (
   }) as ParseResult<Record<string, string>>;
 
 const validRow = {
-  "Employee Name": " John Doe ",
+  "Employee Email": " john.doe@example.com ",
   "Policy Name": "Annual Leave Policy",
   "Effective Date": "01/06/2026"
 };
@@ -42,7 +42,7 @@ describe("validateBulkAssignCsv", () => {
       payload: {
         assignments: [
           {
-            employeeName: "John Doe",
+            employeeEmail: "john.doe@example.com",
             policyName: "Annual Leave Policy",
             effectiveDate: "01/06/2026"
           }
@@ -56,12 +56,12 @@ describe("validateBulkAssignCsv", () => {
       buildParseResult(
         [
           {
-            "employee  name": "John Doe",
+            "employee  email": "john.doe@example.com",
             "POLICY NAME": "Annual Leave Policy",
             "Effective Date ": "01/06/2026"
           }
         ],
-        [" employee  name ", "POLICY NAME", "effective date"]
+        [" employee  email ", "POLICY NAME", "effective date"]
       ),
       headers
     );
@@ -70,7 +70,7 @@ describe("validateBulkAssignCsv", () => {
     expect(validation.payload).toEqual({
       assignments: [
         {
-          employeeName: "John Doe",
+          employeeEmail: "john.doe@example.com",
           policyName: "Annual Leave Policy",
           effectiveDate: "01/06/2026"
         }
@@ -82,13 +82,13 @@ describe("validateBulkAssignCsv", () => {
     expect(
       validateBulkAssignCsv(buildParseResult([{}]), headers).payload
     ).toEqual({
-      assignments: [{ employeeName: "", policyName: "", effectiveDate: "" }]
+      assignments: [{ employeeEmail: "", policyName: "", effectiveDate: "" }]
     });
   });
 
   it("rejects a file that is missing required columns", () => {
     const validation = validateBulkAssignCsv(
-      buildParseResult([validRow], ["Employee Name"]),
+      buildParseResult([validRow], ["Employee Email"]),
       headers
     );
 
@@ -134,7 +134,7 @@ describe("validateBulkAssignCsv", () => {
     const validation = validateBulkAssignCsv(
       buildParseResult(
         [{ ...validRow, Error: "Employee already has an Annual Leave policy" }],
-        ["Employee Name", "Policy Name", "Effective Date", "Error"]
+        ["Employee Email", "Policy Name", "Effective Date", "Error"]
       ),
       headers
     );
@@ -151,7 +151,7 @@ describe("validateBulkAssignCsv", () => {
     const validation = validateBulkAssignCsv(
       buildParseResult(
         [validRow],
-        ["Employee Name", "Policy Name", "Effective Date", "", "  "]
+        ["Employee Email", "Policy Name", "Effective Date", "", "  "]
       ),
       headers
     );
@@ -162,7 +162,7 @@ describe("validateBulkAssignCsv", () => {
 
   it("reports missing columns before any other problem", () => {
     const validation = validateBulkAssignCsv(
-      buildParseResult([], ["Employee Name"]),
+      buildParseResult([], ["Employee Email"]),
       headers
     );
 

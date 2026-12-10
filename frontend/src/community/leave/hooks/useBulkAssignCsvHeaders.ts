@@ -9,7 +9,7 @@ const useBulkAssignCsvHeaders = (): BulkAssignCsvHeaders => {
   );
 
   return {
-    employeeName: translateText(["employeeNameHeader"]),
+    employeeEmail: translateText(["employeeEmailHeader"]),
     policyName: translateText(["policyNameHeader"]),
     effectiveDate: translateText(["effectiveDateHeader"])
   };

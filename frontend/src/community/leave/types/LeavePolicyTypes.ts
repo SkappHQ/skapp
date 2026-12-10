@@ -6,7 +6,7 @@ export enum PolicyType {
 }
 
 export interface BulkAssignPolicyRow {
-  employeeName: string;
+  employeeEmail: string;
   policyName: string;
   effectiveDate: string;
 }
