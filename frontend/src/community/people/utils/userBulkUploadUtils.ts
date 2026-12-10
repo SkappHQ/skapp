@@ -2,7 +2,6 @@ import { TitleEnum } from "~community/people/enums/PeopleEnums";
 import {
   BloodGroupTypes,
   EEOJobCategoryTypes,
-  EmploymentAllocationTypes,
   EthnicityTypes
 } from "~community/people/types/AddNewResourceTypes";
 
@@ -21,11 +20,6 @@ export const BloodGroupSelector: Record<string, string> = {
   "(O-)": BloodGroupTypes.O_NEGATIVE,
   "(AB+)": BloodGroupTypes.AB_POSITIVE,
   "(AB-)": BloodGroupTypes.AB_NEGATIVE
-};
-
-export const AllocationSelector: Record<string, string> = {
-  "Full Time": EmploymentAllocationTypes.FULL_TIME,
-  "Part Time": EmploymentAllocationTypes.PART_TIME
 };
 
 export const EeoSelector: Record<string, string> = {

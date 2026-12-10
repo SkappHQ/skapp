@@ -138,6 +138,7 @@ import com.skapp.community.peopleplanner.type.BirthdayNotificationScope;
 import com.skapp.community.peopleplanner.type.BulkItemStatus;
 import com.skapp.community.peopleplanner.type.EmployeePeriodSort;
 import com.skapp.community.peopleplanner.type.EmployeeSkillType;
+import com.skapp.community.peopleplanner.type.EmploymentAllocation;
 import com.skapp.community.peopleplanner.type.EmploymentType;
 import com.skapp.community.peopleplanner.util.PeopleUtil;
 import com.skapp.community.peopleplanner.util.Validations;
@@ -2634,7 +2635,9 @@ public class PeopleServiceImpl implements PeopleService {
 		}
 
 		employee.setAccountStatus(employeeBulkDto.getAccountStatus());
-		employee.setEmploymentAllocation(employeeBulkDto.getEmploymentAllocation());
+		if (!StringUtils.isBlank(employeeBulkDto.getEmploymentAllocation())) {
+			employee.setEmploymentAllocation(EmploymentAllocation.valueOf(employeeBulkDto.getEmploymentAllocation()));
+		}
 
 		setBulkEmployeeWorkLocation(employeeBulkDto, employee);
 		setBulkEmployeeBusinessUnit(employeeBulkDto, employee);
@@ -2870,6 +2873,16 @@ public class PeopleServiceImpl implements PeopleService {
 		}
 	}
 
+	private void validateEmploymentAllocationInBulk(String employmentAllocation, List<String> errors) {
+		if (employmentAllocation == null) {
+			return;
+		}
+		if (Arrays.stream(EmploymentAllocation.values()).noneMatch(e -> e.name().equals(employmentAllocation))) {
+			errors.add(messageUtil
+				.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_VALUE_FOR_EMPLOYMENT_ALLOCATION_ENUM));
+		}
+	}
+
 	private void validateCareerProgressionInBulk(EmployeeBulkDto employeeBulkDto, List<String> errors) {
 		boolean hasEmploymentType = employeeBulkDto.getEmployeeType() != null
 				&& !employeeBulkDto.getEmployeeType().isBlank();
@@ -3017,6 +3030,7 @@ public class PeopleServiceImpl implements PeopleService {
 		validateUserSupervisor(employeeBulkDto.getPrimaryManager(), errors);
 		validateRequestAuthorizerInBulk(employeeBulkDto, errors);
 		validateCareerProgressionInBulk(employeeBulkDto, errors);
+		validateEmploymentAllocationInBulk(employeeBulkDto.getEmploymentAllocation(), errors);
 		validateBirthDateInBulk(employeeBulkDto.getEmployeePersonalInfo().getBirthDate(), errors);
 		validateStateInBulk(employeeBulkDto.getEmployeePersonalInfo().getState(), errors);
 

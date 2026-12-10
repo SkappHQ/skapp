@@ -2,7 +2,6 @@ package com.skapp.community.peopleplanner.payload.request;
 
 import com.skapp.community.peopleplanner.type.AccountStatus;
 import com.skapp.community.peopleplanner.type.EEO;
-import com.skapp.community.peopleplanner.type.EmploymentAllocation;
 import com.skapp.community.peopleplanner.type.Gender;
 import com.skapp.community.peopleplanner.type.Title;
 import lombok.Getter;
@@ -67,7 +66,7 @@ public class EmployeeBulkDto {
 
 	private AccountStatus accountStatus;
 
-	private EmploymentAllocation employmentAllocation;
+	private String employmentAllocation;
 
 	private String workLocation;
 
