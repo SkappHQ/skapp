@@ -417,7 +417,10 @@ const CareerProgressDetailsSection = ({
                 />
               </Grid>
 
-              <Grid size={{ xs: 12, md: 6, xl: 4 }} sx={{ mt: "2.25rem" }}>
+              <Grid
+                size={{ xs: 12, md: 6, xl: 4 }}
+                sx={{ mt: isInputsDisabled ? 0 : "2.25rem" }}
+              >
                 {!isInputsDisabled && (
                   <div className="flex gap-3">
                     <ButtonV2

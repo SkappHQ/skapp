@@ -202,8 +202,8 @@ const EducationalDetailsSection = (props: Props): JSX.Element => {
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6, xl: 4 }} sx={{ mt: "2.25rem" }}>
-          {!isInputsDisabled && (
+        {!isInputsDisabled && (
+          <Grid size={{ xs: 12, md: 6, xl: 4 }} sx={{ mt: "2.25rem" }}>
             <ButtonV2
               onClick={() => handleSubmit()}
               variant={"secondary"}
@@ -229,8 +229,8 @@ const EducationalDetailsSection = (props: Props): JSX.Element => {
                 ? translateButtonText(["saveChanges"])
                 : translateButtonText(["add"])}
             </ButtonV2>
-          )}
-        </Grid>
+          </Grid>
+        )}
 
         {employee?.personal?.educational?.length === 0 ||
         employee?.personal?.educational === null ? null : (

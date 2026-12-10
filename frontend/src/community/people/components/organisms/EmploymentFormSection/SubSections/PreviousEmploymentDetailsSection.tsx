@@ -184,8 +184,8 @@ const PreviousEmploymentDetailsSection = ({
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6, xl: 4 }} sx={{ mt: "2.25rem" }}>
-          {!isInputsDisabled && (
+        {!isInputsDisabled && (
+          <Grid size={{ xs: 12, md: 6, xl: 4 }} sx={{ mt: "2.25rem" }}>
             <ButtonV2
               onClick={() => handleSubmit()}
               variant={"secondary"}
@@ -211,8 +211,8 @@ const PreviousEmploymentDetailsSection = ({
                 ? translateButtonText(["saveChanges"])
                 : translateButtonText(["add"])}
             </ButtonV2>
-          )}
-        </Grid>
+          </Grid>
+        )}
         {employee?.employment?.previousEmployment?.length === 0 ||
         employee?.employment?.previousEmployment === null ? null : (
           <PeopleFormTable
