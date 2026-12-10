@@ -183,7 +183,7 @@ export function searchEmployeeDataPreProcessor(
   const preProcessedData: EmployeeDataType[] = employeeList?.map(
     (employee: EmployeeDetails) => {
       return {
-        employeeId: employee.employeeId as number,
+        employeeId: Number(employee.employeeId),
         employeeName: employee.name ?? "",
         firstName: employee.firstName ?? "",
         lastName: employee.lastName ?? "",

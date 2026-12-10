@@ -253,8 +253,7 @@ const AddEditTeamModal = ({
     return searchedEmployeesData.filter(
       (employee: EmployeeDataType) =>
         !allSelectedUsers.some(
-          (selectedUser) =>
-            Number(selectedUser?.employeeId) === Number(employee?.employeeId)
+          (selectedUser) => selectedUser.employeeId === employee.employeeId
         )
     );
   }, [searchedEmployeesData, allSelectedUsers]);
