@@ -19,6 +19,10 @@ export interface TeamResponseType {
   }[];
 }
 
+export interface CreateTeamResponse {
+  results: TeamResponseType[];
+}
+
 export interface TeamType {
   teamId: string | number;
   teamName: string;

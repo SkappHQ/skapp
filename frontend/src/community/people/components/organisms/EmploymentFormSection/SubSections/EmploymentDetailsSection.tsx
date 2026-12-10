@@ -764,10 +764,10 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
               />
             </Grid>
           </Grid>
-          {!isReadOnly && !isProfileView && (
-            <TeamModalController setLatestTeamId={setLatestTeamId} />
-          )}
         </form>
+        {!isReadOnly && !isProfileView && (
+          <TeamModalController setLatestTeamId={setLatestTeamId} />
+        )}
       </PeopleFormSectionWrapper>
     );
   }

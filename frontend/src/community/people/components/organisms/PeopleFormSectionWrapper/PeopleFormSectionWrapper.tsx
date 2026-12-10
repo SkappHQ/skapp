@@ -1,12 +1,12 @@
 import { Box, Divider, Stack, Typography } from "@mui/material";
 import { Container, type SxProps } from "@mui/system";
 import Head from "next/head";
-import { JSX } from "react";
+import { JSX, ReactNode } from "react";
 
 interface Props {
   title?: string;
   pageHead?: string;
-  children: JSX.Element;
+  children: ReactNode;
   dividerStyles?: SxProps;
   titleContainerStyles?: SxProps;
   showDivider?: boolean;

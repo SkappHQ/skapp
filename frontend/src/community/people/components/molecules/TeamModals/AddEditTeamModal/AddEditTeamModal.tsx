@@ -29,7 +29,8 @@ import {
 import {
   AddTeamType,
   TeamMemberTypes,
-  TeamModelTypes
+  TeamModelTypes,
+  TeamResponseType
 } from "~community/people/types/TeamTypes";
 import { addEditTeamValidationSchema } from "~community/people/utils/validation";
 import { QuickSetupModalTypeEnums } from "~enterprise/common/enums/Common";
@@ -97,7 +98,8 @@ const AddEditTeamModal = ({
     teamSupervisors: []
   };
 
-  const onAddSuccess = () => {
+  const onAddSuccess = (team: TeamResponseType) => {
+    setLatestTeamId?.(team?.teamId);
     if (ongoingQuickSetup.DEFINE_TEAMS) {
       setQuickSetupModalType(QuickSetupModalTypeEnums.IN_PROGRESS_START_UP);
       stopAllOngoingQuickSetup();
@@ -161,20 +163,12 @@ const AddEditTeamModal = ({
     });
   };
 
-  const {
-    mutate: createTeamMutate,
-    data,
-    isSuccess
-  } = useCreateTeam(onAddSuccess, onAddError);
+  const { mutate: createTeamMutate } = useCreateTeam(onAddSuccess, onAddError);
 
   const { mutate: updateTeamMutate } = useUpdateTeam(
     onUpdateSuccess,
     onUpdateError
   );
-
-  useEffect(() => {
-    if (data && isSuccess) setLatestTeamId?.(data?.data?.results[0]?.teamId);
-  }, [data, isSuccess]);
 
   const onSubmit = (values: typeof initialValues) => {
     if (values?.teamSupervisors?.length === 0) {

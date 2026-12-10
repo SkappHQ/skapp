@@ -164,14 +164,6 @@ const TeamModalController: FC<Props> = ({ setLatestTeamId }) => {
   const modalContent = (): ReactNode => {
     switch (teamModalType) {
       case TeamModelTypes.ADD_TEAM:
-        return (
-          <AddEditTeamModal
-            tempTeamDetails={tempTeamDetails}
-            setTempTeamDetails={setTempTeamDetails}
-            setCurrentTeamFormData={setCurrentTeamFormData}
-            isEditingTeamChanged={isEditingTeamChanged()}
-          />
-        );
       case TeamModelTypes.EDIT_TEAM:
         return (
           <AddEditTeamModal
