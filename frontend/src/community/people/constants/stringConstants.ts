@@ -17,3 +17,16 @@ export const PAYROLL_ID_LENGTH = 50;
 export const TIN_LENGTH = 50;
 
 export const PEOPLE_DIRECTORY_PAGE_SIZE = 8;
+
+export const POSITIONAL_COLUMN_WIDTHS = [
+  "5%",
+  "15%",
+  "15%",
+  "20%",
+  "14%",
+  "14%",
+  "10%",
+  "8%"
+];
+
+export const ACTION_COLUMN_WIDTH = "7rem";

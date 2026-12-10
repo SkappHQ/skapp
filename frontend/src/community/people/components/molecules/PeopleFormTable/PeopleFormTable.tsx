@@ -15,21 +15,12 @@ import IconButton from "~community/common/components/atoms/IconButton/IconButton
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
 import { capitalizeFirstLetter } from "~community/common/utils/commonUtil";
+import {
+  ACTION_COLUMN_WIDTH,
+  POSITIONAL_COLUMN_WIDTHS
+} from "~community/people/constants/stringConstants";
 
 import PeopleFormTableText from "./PeopleFormTableText";
-
-const POSITIONAL_COLUMN_WIDTHS = [
-  "5%",
-  "15%",
-  "15%",
-  "20%",
-  "14%",
-  "14%",
-  "10%",
-  "8%"
-];
-
-const ACTION_COLUMN_WIDTH = "7rem";
 
 interface TableHeading {
   label: string;
