@@ -15,7 +15,7 @@ import {
   useNudgePolicyLeaveRequestManagers
 } from "~community/leave/api/PolicyLeaveReviewApi";
 import PolicyLeaveAttachmentRow from "~community/leave/components/molecules/PolicyLeaveAttachmentRow/PolicyLeaveAttachmentRow";
-import PolicyMultiLevelRecipientsRow from "~community/leave/components/molecules/PolicyMultiLevelRecipientsRow/PolicyMultiLevelRecipientsRow";
+import PolicyLeaveRecipientRow from "~community/leave/components/molecules/PolicyLeaveRecipientRow/PolicyLeaveRecipientRow";
 import StatusPopupColumn from "~community/leave/components/molecules/StatusPopupColumn/StatusPopupColumn";
 import StatusPopupRow from "~community/leave/components/molecules/StatusPopupRow/StatusPopupRow";
 import { PolicyLeaveReviewModalEnums } from "~community/leave/enums/PolicyLeaveReviewEnums";
@@ -29,7 +29,6 @@ import {
   handleLeaveStatus,
   leaveStatusIconSelector
 } from "~community/leave/utils/leaveRequest/LeaveRequestUtils";
-import { toStatusPopupReviewer } from "~community/leave/utils/policyLeave/policyLeaveReviewUtils";
 
 interface Props {
   request: PolicyLeaveRequestDetailType;
@@ -116,17 +115,11 @@ const PolicyEmployeeRequestModal: FC<Props> = ({ request, setPopupType }) => {
           DAY_MONTH_YEAR_FORMAT
         )}
       />
-      {request.isMultiLevel ? (
-        <PolicyMultiLevelRecipientsRow request={request} />
-      ) : (
-        <StatusPopupRow
-          label={translateText(["myLeaveRequests", "recipient"])}
-          isRecipient={true}
-          styles={{ alignItems: "flex-start" }}
-          textStyles={{ mt: "0.75rem" }}
-          reviewer={toStatusPopupReviewer(request.reviewer)}
-        />
-      )}
+      <PolicyLeaveRecipientRow
+        request={request}
+        showMultiLevel={true}
+        isTopAligned={true}
+      />
 
       <StatusPopupColumn
         label={translateText(["myLeaveRequests", "reason"])}
