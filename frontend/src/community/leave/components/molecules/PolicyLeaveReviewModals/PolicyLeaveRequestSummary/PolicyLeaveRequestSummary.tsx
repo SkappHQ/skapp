@@ -8,6 +8,7 @@ import { useDisplayZone } from "~community/common/hooks/useDisplayZone";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
 import PolicyLeaveAttachmentRow from "~community/leave/components/molecules/PolicyLeaveAttachmentRow/PolicyLeaveAttachmentRow";
+import PolicyLeaveRecipientRow from "~community/leave/components/molecules/PolicyLeaveRecipientRow/PolicyLeaveRecipientRow";
 import StatusPopupColumn from "~community/leave/components/molecules/StatusPopupColumn/StatusPopupColumn";
 import StatusPopupRow from "~community/leave/components/molecules/StatusPopupRow/StatusPopupRow";
 import { SUMMARY_LAYOUTS } from "~community/leave/constants/policyLeaveReviewConstants";
@@ -21,10 +22,7 @@ import {
   handleLeaveStatus,
   leaveStatusIconSelector
 } from "~community/leave/utils/leaveRequest/LeaveRequestUtils";
-import {
-  formatOptionalDate,
-  toStatusPopupReviewer
-} from "~community/leave/utils/policyLeave/policyLeaveReviewUtils";
+import { formatOptionalDate } from "~community/leave/utils/policyLeave/policyLeaveReviewUtils";
 
 interface Props {
   request: PolicyLeaveRequestDetailType;
@@ -96,18 +94,10 @@ const PolicyLeaveRequestSummary: FC<Props> = ({
             durationDate={formatOptionalDate(request.reviewedDate, displayZone)}
           />
         )}
-        <StatusPopupRow
-          label={translateText(["myLeaveRequests", "recipient"])}
-          isRecipient={true}
-          styles={
-            layout.isRecipientTopAligned
-              ? { alignItems: "flex-start" }
-              : undefined
-          }
-          textStyles={
-            layout.isRecipientTopAligned ? { mt: "0.75rem" } : undefined
-          }
-          reviewer={toStatusPopupReviewer(request.reviewer)}
+        <PolicyLeaveRecipientRow
+          request={request}
+          showMultiLevel={layout.showMultiLevelRecipients}
+          isTopAligned={layout.isRecipientTopAligned}
         />
 
         {layout.showReason && (
