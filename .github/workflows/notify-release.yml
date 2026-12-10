@@ -11,7 +11,7 @@
 #     Metadata:  Read-only       (added automatically)
 #   The same token as in SkappHQ/docs-apple can be reused.
 #   If the secret is missing, the job logs a warning and exits without failing;
-#   skapp-ep's daily changelog run still picks the release up.
+#   add the release by running the "changelog" workflow manually in skapp-ep.
 name: Notify release
 
 on:
