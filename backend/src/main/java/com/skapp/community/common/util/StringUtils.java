@@ -39,6 +39,14 @@ public class StringUtils {
 		return ValidationConstant.LIKE_WILDCARD_PATTERN.matcher(input).replaceAll("\\\\$1");
 	}
 
+	public static String normalizeEmail(String value) {
+		if (isNullOrBlank(value)) {
+			return "";
+		}
+
+		return value.toLowerCase();
+	}
+
 	public static String normalizeName(String value) {
 		if (isNullOrBlank(value)) {
 			return "";

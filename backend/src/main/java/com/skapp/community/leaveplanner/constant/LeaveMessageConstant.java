@@ -93,7 +93,6 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_LEAVE_POLICY_ALREADY_INACTIVE("api.error.leave.leave-policy-already-inactive"),
 	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ACTIVE("api.error.leave.leave-policy-already-active"),
 	LEAVE_ERROR_BULK_EMPLOYEE_NOT_FOUND("api.error.leave.bulk-employee-not-found"),
-	LEAVE_ERROR_BULK_EMPLOYEE_MULTIPLE_FOUND("api.error.leave.bulk-employee-multiple-found"),
 	LEAVE_ERROR_BULK_POLICY_NOT_FOUND("api.error.leave.bulk-policy-not-found"),
 	LEAVE_ERROR_BULK_POLICY_MULTIPLE_FOUND("api.error.leave.bulk-policy-multiple-found"),
 	LEAVE_ERROR_BULK_INVALID_DATE("api.error.leave.bulk-invalid-date"),
@@ -157,7 +156,9 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE(
 			"api.error.leave.leave-policy-effective-date-before-join-date"),
 	LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE(
-			"api.error.leave.leave-policy-effective-date-outside-leave-cycle");
+			"api.error.leave.leave-policy-effective-date-outside-leave-cycle"),
+	LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_REQUIRED("api.error.leave.bulk-employee-email-required"),
+	LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_INVALID("api.error.leave.bulk-employee-email-invalid");
 
 	private final String messageKey;
 

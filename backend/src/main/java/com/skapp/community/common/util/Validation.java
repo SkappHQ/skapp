@@ -28,6 +28,8 @@ public class Validation {
 
 	public static final String EMAIL_REGEX = "^(([^<>()\\[\\]\\\\.,;:\\s@\"`~!$%^&*=}'?#]+(\\.[^<>()\\[\\]\\\\.,;:\\s@\"`~!$%^&*=}'?#]+)*)|(\".+\"))@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}])|(([a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}))$";
 
+	public static final Pattern EMAIL_PATTERN = Pattern.compile(EMAIL_REGEX);
+
 	public static final String ADDRESS_REGEX = "^[\\p{L}\\p{M}\\s\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF"
 			+ "\\u0100-\\u017F\\u010C\\u010D\\u0106\\u0107\\u0160\\u0161"
 			+ "\\u017D\\u017E\\u0143\\u0144\\u0027\\u002D\\u005E\\u0060\\u007E\\u2013\\u2014"

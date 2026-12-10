@@ -1249,30 +1249,22 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 	}
 
 	@Override
-	public List<Employee> findEmployeesByExactNames(Set<String> names) {
+	public List<Employee> findEmployeesByEmailsIgnoreCase(Set<String> lowerCaseEmails) {
 		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 
 		CriteriaQuery<Employee> criteriaQuery = criteriaBuilder.createQuery(Employee.class);
 		Root<Employee> root = criteriaQuery.from(Employee.class);
 
-		root.fetch(Employee_.user);
+		Join<Employee, User> user = (Join<Employee, User>) root.fetch(Employee_.user);
 		root.fetch(Employee_.employeeRole, JoinType.LEFT);
 
 		List<Predicate> predicates = new ArrayList<>();
-
-		predicates.add(
-				criteriaBuilder
-					.lower(criteriaBuilder.concat(criteriaBuilder.concat(root.get(Employee_.FIRST_NAME), " "),
-							root.get(Employee_.LAST_NAME)))
-					.in(names));
+		predicates.add(criteriaBuilder.lower(user.get(User_.email)).in(lowerCaseEmails));
 		predicates.add(criteriaBuilder.notEqual(root.get(Employee_.ACCOUNT_STATUS), AccountStatus.DELETED));
 
-		Predicate[] predArray = new Predicate[predicates.size()];
-		predicates.toArray(predArray);
-		criteriaQuery.where(predArray);
+		criteriaQuery.where(predicates.toArray(new Predicate[0]));
 		criteriaQuery.select(root).distinct(true);
-		TypedQuery<Employee> typedQuery = entityManager.createQuery(criteriaQuery);
-		return typedQuery.getResultList();
+		return entityManager.createQuery(criteriaQuery).getResultList();
 	}
 
 	@Override

@@ -4,6 +4,7 @@ import com.skapp.TestSkappApplication;
 import com.skapp.community.common.security.AuthorityService;
 import com.skapp.community.common.service.JwtService;
 import com.skapp.community.common.service.TimeZoneService;
+import com.skapp.community.peopleplanner.constant.PeopleConstants;
 import com.skapp.support.MockUserFactory;
 import com.skapp.support.SecurityTestUtils;
 import lombok.RequiredArgsConstructor;
@@ -49,9 +50,9 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 	 */
 	private static final String EMPLOYEE_1_JOIN_DATE = "2022-05-17";
 
-	private static final String EMPLOYEE_1_NAME = "Employee User One Lastname One";
+	private static final String EMPLOYEE_1_EMAIL = "user1@gmail.com";
 
-	private static final String EMPLOYEE_2_NAME = "Employee User Two Lastname Two";
+	private static final String EMPLOYEE_2_EMAIL = "user2@gmail.com";
 
 	private static final String SEED_LEAVE_TYPES = "INSERT INTO lv_leave_type (id, name, emoji_code, color_code, min_duration, is_attachment, is_attachment_must, is_comment_must, is_auto_approval, is_active) "
 			+ "VALUES (100, 'AssignAnnual', 'U+1F3D6', '#FFC107', 'FULL_DAY', false, false, false, false, true), "
@@ -76,7 +77,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 	private static final String SEED_AMBIGUOUS_POLICY_NAME = "INSERT INTO lv_leave_policy (id, name, leave_type_id, policy_type, status, is_carryover_enabled) "
 			+ "VALUES (601, 'Annual Standard', 200, 'ACCRUAL', 'ACTIVE', false)";
 
-	private static final String RENAME_EMPLOYEE_2_TO_EMPLOYEE_1 = "UPDATE employee SET first_name = 'Employee User One', last_name = 'Lastname One' WHERE employee_id = 2";
+	private static final String GIVE_EMPLOYEE_2_SAME_NAME_AS_EMPLOYEE_1 = "UPDATE employee SET first_name = 'Employee User One', last_name = 'Lastname One' WHERE employee_id = 2";
 
 	private static final String SEED_PAGINATION_TYPES = "INSERT INTO lv_leave_type (id, name, emoji_code, color_code, min_duration, is_attachment, is_attachment_must, is_comment_must, is_auto_approval, is_active) VALUES "
 			+ "(800, 'PageType0', 'U+1F3D6', '#111111', 'FULL_DAY', false, false, false, false, true), "
@@ -115,6 +116,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			+ "(953, 1, 700, DATEADD('YEAR', -1, CURRENT_DATE), DATEADD('YEAR', -1, CURRENT_DATE), 'FULLDAY', 'APPROVED', 1)";
 
 	private static final String NULL_JOIN_DATE_EMPLOYEE_2 = "UPDATE employee SET join_date = NULL WHERE employee_id = 2";
+
+	private static final String DEACTIVATE_EMPLOYEE_2 = "UPDATE employee SET account_status = 'DEACTIVATED' WHERE employee_id = 2";
 
 	private static final String DOWNGRADE_USER2_TO_EMPLOYEE = "UPDATE employee_role SET leave_role = 'LEAVE_EMPLOYEE', people_role = 'PEOPLE_EMPLOYEE', attendance_role = 'ATTENDANCE_EMPLOYEE' WHERE employee_id = 2";
 
@@ -184,8 +187,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			.with(SecurityTestUtils.bearerToken(authToken)));
 	}
 
-	private static String bulkRow(String employeeName, String policyName, String effectiveDate) {
-		return "{ \"employeeName\": \"" + employeeName + "\", \"policyName\": \"" + policyName
+	private static String bulkRow(String employeeEmail, String policyName, String effectiveDate) {
+		return "{ \"employeeEmail\": \"" + employeeEmail + "\", \"policyName\": \"" + policyName
 				+ "\", \"effectiveDate\": \"" + effectiveDate + "\" }";
 	}
 
@@ -659,9 +662,9 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Rows with a date before the join date or outside the current cycle fail with the allowed dates; other rows succeed")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_OutOfRangeEffectiveDates_RowsRejected() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", "16/05/2022"),
-					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", csvDate(currentYear() + 1, 1, 1)),
-					bulkRow(EMPLOYEE_1_NAME, "Casual Basic", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", "16/05/2022"),
+					bulkRow(EMPLOYEE_2_EMAIL, "Casual Basic", csvDate(currentYear() + 1, 1, 1)),
+					bulkRow(EMPLOYEE_1_EMAIL, "Casual Basic", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -679,8 +682,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("All valid rows are assigned and summarised")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_AllValid_AssignsEveryRow() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
-					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_EMAIL, "Casual Basic", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -698,11 +701,11 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Valid rows are assigned and invalid rows are skipped with per-row errors")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_MixedRows_ProcessesValidSkipsInvalid() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
-					bulkRow("Ghost Person", "Annual Standard", csvDateInCurrentYear(6, 1)),
-					bulkRow(EMPLOYEE_2_NAME, "Missing Policy", csvDateInCurrentYear(6, 1)),
-					bulkRow(EMPLOYEE_2_NAME, "Annual Flexible", csvDateInCurrentYear(6, 1)),
-					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", "32/13/2024"));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow("ghost.person@example.com", "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_EMAIL, "Missing Policy", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_EMAIL, "Annual Flexible", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_EMAIL, "Casual Basic", "32/13/2024"));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -724,7 +727,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A flexible policy row is assigned")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_FlexiblePolicy_Assigned() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Flexible", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Flexible", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -742,7 +745,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A flexible policy row supersedes an existing accrual policy on the same leave type")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void bulkAssign_FlexibleSupersedesAccrual() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Flexible", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Flexible", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -759,8 +762,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Duplicate employee and leave type in the file processes the first row only")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_DuplicateLeaveType_ProcessesFirstOnly() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
-					bulkRow(EMPLOYEE_1_NAME, "Annual Senior", csvDateInCurrentYear(7, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_1_EMAIL, "Annual Senior", csvDateInCurrentYear(7, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -777,15 +780,15 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A row naming a policy the employee already holds is rejected while the other rows still process")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void bulkAssign_SamePolicyAlreadyAssigned_RowRejected() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
-					bulkRow(EMPLOYEE_2_NAME, "Casual Basic", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_EMAIL, "Casual Basic", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(1))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(1)))
-				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].employeeName").value(EMPLOYEE_1_NAME))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].employeeEmail").value(EMPLOYEE_1_EMAIL))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error")
 					.value("This leave policy is already assigned to this employee"));
 
@@ -799,8 +802,8 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A row after a rejected already-assigned row for the same leave type is rejected as a duplicate")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void bulkAssign_RowAfterAlreadyAssignedRow_RejectedAsDuplicate() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)),
-					bulkRow(EMPLOYEE_1_NAME, "Annual Senior", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_1_EMAIL, "Annual Senior", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -819,7 +822,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A conflicting active policy for the same leave type is silently superseded")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
 		void bulkAssign_ConflictingLeaveType_Supersedes() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Senior", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Senior", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
@@ -834,7 +837,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("An ambiguous policy name is rejected instead of resolving to an arbitrary policy")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_AMBIGUOUS_POLICY_NAME })
 		void bulkAssign_AmbiguousPolicyName_Rejected() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -848,25 +851,58 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("An ambiguous employee name is rejected and names the offending value")
-		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, RENAME_EMPLOYEE_2_TO_EMPLOYEE_1 })
-		void bulkAssign_AmbiguousEmployeeName_Rejected() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
+		@DisplayName("Employees who share a name are each matched by their own email")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, GIVE_EMPLOYEE_2_SAME_NAME_AS_EMPLOYEE_1 })
+		void bulkAssign_SharedEmployeeName_MatchedByEmail() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(EMPLOYEE_2_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(2))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(0));
+		}
+
+		@Test
+		@DisplayName("Blank, malformed and over-long emails are rejected per row")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void bulkAssign_BlankOrInvalidEmail_RowsRejected() throws Exception {
+			String longEmail = "a".repeat(PeopleConstants.MAX_EMAIL_LENGTH) + "@x.com";
+			String body = bulkBody(bulkRow("", "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow("not-an-email", "Annual Standard", csvDateInCurrentYear(6, 1)),
+					bulkRow(longEmail, "Annual Standard", csvDateInCurrentYear(6, 1)));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(0))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(3))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error").value("Employee email is required."))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[1].error").value("Invalid email: not-an-email"))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[2].error").value("Invalid email: " + longEmail));
+		}
+
+		@Test
+		@DisplayName("A deactivated employee's email is rejected and nothing is assigned")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, DEACTIVATE_EMPLOYEE_2 })
+		void bulkAssign_DeactivatedEmployeeEmail_RowRejected() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_2_EMAIL, "Casual Basic", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(0))
 				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(1))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error",
-						containsString("Multiple employees found with the name: " + EMPLOYEE_1_NAME)));
+						containsString("Employee is deactivated or a guest")));
+
+			performGet(leaveAdminToken(), 2).andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items", hasSize(0)));
 		}
 
 		@Test
-		@DisplayName("An employee name that differs only by case, spacing and accents still matches")
+		@DisplayName("An employee email that differs only by case and surrounding spaces still matches")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
-		void bulkAssign_LooselyFormattedEmployeeName_Matches() throws Exception {
-			String body = bulkBody(
-					bulkRow("  employee user one   lastname one ", "annual standard", csvDateInCurrentYear(6, 1)));
+		void bulkAssign_LooselyFormattedEmployeeEmail_Matches() throws Exception {
+			String body = bulkBody(bulkRow("  USER1@Gmail.com ", "annual standard", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -878,7 +914,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A blank effective date falls back to the employee's hire date")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_BlankEffectiveDate_UsesHireDate() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", ""));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", ""));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -894,7 +930,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("A blank effective date is rejected when the employee has no hire date")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, NULL_JOIN_DATE_EMPLOYEE_2 })
 		void bulkAssign_BlankEffectiveDateWithoutHireDate_Rejected() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_2_NAME, "Annual Standard", ""));
+			String body = bulkBody(bulkRow(EMPLOYEE_2_EMAIL, "Annual Standard", ""));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
@@ -920,7 +956,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
 		void bulkAssign_TooManyRows_ReturnsBadRequest() throws Exception {
 			String[] rows = new String[1001];
-			Arrays.fill(rows, bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
+			Arrays.fill(rows, bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), bulkBody(rows)).andDo(print()).andExpect(status().isBadRequest());
 		}
@@ -929,7 +965,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("People admin cannot bulk assign")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, USER2_PEOPLE_ADMIN_ONLY })
 		void bulkAssign_PeopleAdmin_Forbidden() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)));
 			performBulk(user2Token(), body).andDo(print()).andExpect(status().isForbidden());
 		}
 
@@ -937,7 +973,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Super admin without leave admin cannot bulk assign")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, USER2_SUPER_ADMIN_ONLY })
 		void bulkAssign_SuperAdmin_Forbidden() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)));
 			performBulk(user2Token(), body).andDo(print()).andExpect(status().isForbidden());
 		}
 
@@ -945,7 +981,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		@DisplayName("Leave employee cannot bulk assign")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, DOWNGRADE_USER2_TO_EMPLOYEE })
 		void bulkAssign_LeaveEmployee_Forbidden() throws Exception {
-			String body = bulkBody(bulkRow(EMPLOYEE_1_NAME, "Annual Standard", csvDateInCurrentYear(6, 1)));
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDateInCurrentYear(6, 1)));
 			performBulk(user2Token(), body).andDo(print()).andExpect(status().isForbidden());
 		}
 

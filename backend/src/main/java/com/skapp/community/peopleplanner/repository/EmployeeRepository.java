@@ -94,7 +94,7 @@ public interface EmployeeRepository {
 
 	List<Employee> findEmployeeByName(String keyword);
 
-	List<Employee> findEmployeesByExactNames(Set<String> names);
+	List<Employee> findEmployeesByEmailsIgnoreCase(Set<String> lowerCaseEmails);
 
 	PrimarySecondaryOrTeamSupervisorResponseDto isPrimarySecondaryOrTeamSupervisor(Long employeeId,
 			Long currentEmployeeId);
