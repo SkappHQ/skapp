@@ -23,7 +23,7 @@ const PolicyLeaveRecipientRow: FC<Props> = ({
     "myLeaveRequests"
   );
 
-  if (request.isMultiLevel === true && showMultiLevel) {
+  if (request.isMultiLevel && showMultiLevel) {
     return <PolicyMultiLevelRecipientsRow request={request} />;
   }
 
