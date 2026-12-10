@@ -19,6 +19,7 @@ const styles = (theme: Theme) => ({
       borderRadius: "0.5rem",
       border: error ? `${theme.palette.error.contrastText} 1px solid` : "none",
       outline: "none",
+      cursor: "default",
       padding: "0.75rem",
       fontStyle: "normal",
       fontWeight: "400",

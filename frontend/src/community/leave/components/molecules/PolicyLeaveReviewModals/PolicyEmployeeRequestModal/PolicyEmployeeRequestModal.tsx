@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { ButtonV2 } from "@skapp/skapp-ui";
-import { FC, useState } from "react";
+import { FC } from "react";
 
 import { DAY_MONTH_YEAR_FORMAT } from "~community/attendance/constants/constants";
 import Icon from "~community/common/components/atoms/Icon/Icon";
@@ -39,7 +39,6 @@ const PolicyEmployeeRequestModal: FC<Props> = ({ request, setPopupType }) => {
   const translateText = useTranslator("leaveModule", "myRequests");
   const displayZone = useDisplayZone();
   const { setToastMessage } = useToast();
-  const [reason, setReason] = useState<string>(request.requestDesc ?? "");
 
   const { data: nudgeLog } = useCheckPolicyLeaveAlreadyNudged(
     request.leaveRequestId
@@ -124,8 +123,8 @@ const PolicyEmployeeRequestModal: FC<Props> = ({ request, setPopupType }) => {
 
       <StatusPopupColumn
         label={translateText(["myLeaveRequests", "reason"])}
-        text={reason}
-        onChange={(event) => setReason(event.target.value)}
+        text={request.requestDesc ?? ""}
+        isDisabled={true}
       />
       <PolicyLeaveAttachmentRow attachments={request.attachments} />
       <Box
