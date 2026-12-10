@@ -2872,8 +2872,7 @@ public class PeopleServiceImpl implements PeopleService {
 		ParsePosition position = new ParsePosition(0);
 		TemporalAccessor parsed = formatter.parseUnresolved(birthDate, position);
 		if (parsed == null || position.getIndex() != birthDate.length() || !isValidBirthDate(parsed)) {
-			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_DATE_FORMAT,
-					new Object[] { "Birthdate", "YYYY-MM-DD" }));
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BULK_DATE_FORMAT));
 		}
 	}
 
