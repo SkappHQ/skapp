@@ -28,7 +28,6 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -228,7 +227,7 @@ public class PeopleUtil {
 	}
 
 	private static String toBulkEnumValue(String value) {
-		return StringUtils.isBlank(value) ? null : value.toUpperCase(Locale.ROOT);
+		return StringUtils.isBlank(value) ? null : value.toUpperCase();
 	}
 
 }
