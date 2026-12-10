@@ -16,6 +16,8 @@ import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
 import { capitalizeFirstLetter } from "~community/common/utils/commonUtil";
 
+import PeopleFormTableText from "./PeopleFormTableText";
+
 interface TableHeading {
   label: string;
   ariaLabel?: string;
@@ -39,6 +41,7 @@ interface Props {
   renderCustomCellContent?: <T, K extends keyof T>(obj: T, key: K) => ReactNode;
   excludedColumns?: string[];
   isResponsive?: boolean;
+  hasEqualColumnWidths?: boolean;
   tableName?: string;
 }
 
@@ -60,6 +63,7 @@ const PeopleFormTable: FC<Props> = ({
   renderCustomCellContent,
   excludedColumns = [],
   isResponsive = true,
+  hasEqualColumnWidths = false,
   tableName
 }) => {
   const translateText = useTranslator("peopleAria", "peopleFormTable");
@@ -146,11 +150,14 @@ const PeopleFormTable: FC<Props> = ({
                 ...(index === 7 && {
                   width: "8%" //  8th column width
                 }),
+                ...(hasEqualColumnWidths && {
+                  width: "auto"
+                }),
                 ...tableHeaderCellStyles
               }}
             >
               {label ? (
-                <Typography
+                <PeopleFormTableText
                   sx={{
                     color: theme.palette.text.secondary,
                     fontWeight: 400,
@@ -167,7 +174,7 @@ const PeopleFormTable: FC<Props> = ({
                   }}
                 >
                   {label.toUpperCase()}
-                </Typography>
+                </PeopleFormTableText>
               ) : (
                 ariaLabel && <span className="sr-only">{ariaLabel}</span>
               )}
@@ -179,6 +186,9 @@ const PeopleFormTable: FC<Props> = ({
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: "0 0.75rem 0 0",
+                ...(hasEqualColumnWidths && {
+                  width: "7rem"
+                }),
                 ...tableHeaderCellStyles
               }}
             >
@@ -228,7 +238,7 @@ const PeopleFormTable: FC<Props> = ({
                     {typeof item[key] === "function" ? (
                       item[key]()
                     ) : (
-                      <Typography
+                      <PeopleFormTableText
                         sx={{
                           ...(isResponsive && {
                             textOverflow: "ellipsis",
@@ -242,7 +252,7 @@ const PeopleFormTable: FC<Props> = ({
                         {renderCustomCellContent
                           ? renderCustomCellContent(item, key)
                           : renderCellContent(item[key])}
-                      </Typography>
+                      </PeopleFormTableText>
                     )}
                   </TableCell>
                 )
