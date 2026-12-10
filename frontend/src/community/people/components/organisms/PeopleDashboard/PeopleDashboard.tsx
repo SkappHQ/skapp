@@ -1,4 +1,4 @@
-import { North, South, TrendingUp } from "@mui/icons-material";
+import { North, South, TrendingDown, TrendingUp } from "@mui/icons-material";
 import { Box, Chip, Theme, Typography, useTheme } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import { JSX, useEffect, useState } from "react";
@@ -52,6 +52,11 @@ const PeopleDashboard = (): JSX.Element => {
     teamId,
     isFetchingEnabled
   );
+
+  const turnoverRateChange =
+    analyticsData?.employeeTurnoverRateResponseDto?.turnOverRateChange;
+  const isTurnoverChangeVisible = Math.abs(turnoverRateChange) >= 1;
+  const isTurnoverIncreased = turnoverRateChange > 0;
 
   useEffect(() => {
     if (user) setIsFetchingEnabled(true);
@@ -134,39 +139,37 @@ const PeopleDashboard = (): JSX.Element => {
                       )
                     )}
                   </Typography>
-                  <Chip
-                    icon={
-                      <TrendingUp
-                        style={{
-                          color:
-                            analyticsData?.employeeTurnoverRateResponseDto
-                              ?.turnOverRateChange >= 0
-                              ? theme.palette.greens.midDark
-                              : theme.palette.error.contrastText
-                        }}
-                      />
-                    }
-                    label={`${analyticsData?.employeeTurnoverRateResponseDto?.turnOverRateChange?.toFixed(
-                      0
-                    )}% ${translateText(["trend"])}`}
-                    sx={{
-                      color:
-                        analyticsData?.employeeTurnoverRateResponseDto
-                          ?.turnOverRateChange >= 0
-                          ? theme.palette.greens.deepShadows
-                          : theme.palette.error.contrastText,
-                      backgroundColor:
-                        analyticsData?.employeeTurnoverRateResponseDto
-                          ?.turnOverRateChange >= 0
-                          ? theme.palette.greens.lighter
-                          : theme.palette.error.light,
-                      [theme.breakpoints.down("md")]: {
-                        fontSize: "0.625rem",
-                        lineHeight: "0.625rem"
-                      },
-                      ml: 1
-                    }}
-                  />
+                  {isTurnoverChangeVisible && (
+                    <Chip
+                      icon={
+                        isTurnoverIncreased ? (
+                          <TrendingUp
+                            style={{ color: theme.palette.error.contrastText }}
+                          />
+                        ) : (
+                          <TrendingDown
+                            style={{ color: theme.palette.greens.midDark }}
+                          />
+                        )
+                      }
+                      label={`${Math.abs(turnoverRateChange).toFixed(
+                        0
+                      )}% ${translateText(["trend"])}`}
+                      sx={{
+                        color: isTurnoverIncreased
+                          ? theme.palette.error.contrastText
+                          : theme.palette.greens.deepShadows,
+                        backgroundColor: isTurnoverIncreased
+                          ? theme.palette.error.light
+                          : theme.palette.greens.lighter,
+                        [theme.breakpoints.down("md")]: {
+                          fontSize: "0.625rem",
+                          lineHeight: "0.625rem"
+                        },
+                        ml: 1
+                      }}
+                    />
+                  )}
                 </div>
               ) : (
                 <Typography sx={classes.analytic}>-</Typography>
