@@ -1184,6 +1184,11 @@ public class PeopleServiceImpl implements PeopleService {
 			.findFirst()
 			.orElse(null);
 
+		if (emergencyContact == null && isPrimary && !employee.getEmployeeEmergencies().isEmpty()) {
+			emergencyContact = employee.getEmployeeEmergencies().getFirst();
+			emergencyContact.setIsPrimary(true);
+		}
+
 		if (emergencyContact == null) {
 			emergencyContact = new EmployeeEmergency();
 			emergencyContact.setEmployee(employee);
