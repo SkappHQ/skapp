@@ -85,7 +85,7 @@ export const downloadManagerTimesheetCsv = (
       controller.enqueue(headerString);
       for (const item of recordData?.items || []) {
         const { employee, timeRecords } = item;
-        const employeeDetailsString = `${employee?.employee?.firstName} ${employee?.employee?.lastName},${employee?.employee?.jobRole?.name},${employee?.employee?.jobLevel?.name},`;
+        const employeeDetailsString = `${employee?.employee?.firstName} ${employee?.employee?.lastName},${employee?.jobFamily?.name ?? ""},${employee?.jobTitle?.name ?? ""},`;
         let workedHoursString = "";
         timeRecords?.forEach((record) => {
           workedHoursString =

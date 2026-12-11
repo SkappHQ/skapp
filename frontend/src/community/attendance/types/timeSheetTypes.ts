@@ -38,17 +38,17 @@ export interface TimeRecordDataType {
       authPic?: string;
       employeeId?: number;
       designation?: string;
-      jobLevel?: {
-        name?: string;
-      };
-      jobRole?: {
-        name?: string;
-      };
       teams: {
         team: {
           teamName?: string;
         };
       }[];
+    };
+    jobFamily?: {
+      name?: string;
+    };
+    jobTitle?: {
+      name?: string;
     };
   };
 }
