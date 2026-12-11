@@ -8,7 +8,6 @@ import {
 import { BulkUploadUser } from "~community/people/types/UserBulkUploadTypes";
 
 import {
-  AllocationSelector,
   BloodGroupSelector,
   EeoSelector,
   EthnicitySelector,
@@ -56,7 +55,7 @@ const useUserBulkConvert = () => {
           joinedDate: user?.joinedDate,
           accountStatus: AccountStatus.PENDING,
           employmentAllocation: user?.employmentAllocation
-            ? AllocationSelector[user?.employmentAllocation]
+            ? user?.employmentAllocation?.toUpperCase()?.replaceAll(" ", "_")
             : null,
           eeo: user?.eeo ? EeoSelector[user?.eeo] : null,
           employeePersonalInfo: {
