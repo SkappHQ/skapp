@@ -36,8 +36,12 @@ const WorkLocationsTable = () => {
     "noData" as EmptyStateType
   );
 
-  const { setIsDeleteModalOpen, setSelectedLocationId } =
-    useWorkLocationStore();
+  const {
+    setIsDeleteModalOpen,
+    setSelectedLocationId,
+    shouldScrollToWorkLocations,
+    setShouldScrollToWorkLocations
+  } = useWorkLocationStore();
   const debouncedSearch = useDebounce(search, WORK_LOCATION_SEARCH_DEBOUNCE_MS);
 
   const {
@@ -59,9 +63,10 @@ const WorkLocationsTable = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (isLoading || router.query.section !== "work-locations") return;
+    if (isLoading || !shouldScrollToWorkLocations) return;
     sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [isLoading, router.query.section]);
+    setShouldScrollToWorkLocations(false);
+  }, [isLoading, shouldScrollToWorkLocations]);
 
   const handleEditClick = (id: number) => {
     router.push(ROUTES.CONFIGURATIONS.WORK_LOCATION_EDIT(id));

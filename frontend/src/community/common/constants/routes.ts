@@ -96,8 +96,6 @@ const ROUTES = {
     USER_ROLES_MODULE: (module: string) =>
       `/configurations/user-roles/${module}`,
     INVOICE: "/configurations/invoice",
-    WORK_LOCATIONS_SECTION:
-      "/configurations?tab=organization&section=work-locations",
     WORK_LOCATION_CREATE: "/configurations/work-location/create",
     WORK_LOCATION_EDIT: (id: number) => `/configurations/work-location/${id}`
   },
