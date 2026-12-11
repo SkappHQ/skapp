@@ -2287,7 +2287,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 		if (socialSecurityNumber != null && socialSecurityNumber.length() > PeopleConstants.MAX_SSN_LENGTH)
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_SSN_LENGTH, "First Name" }));
+					new Object[] { PeopleConstants.MAX_SSN_LENGTH, PeopleConstants.FIELD_SSN }));
 	}
 
 	public void validatePayrollIdInBulk(String payrollId, List<String> errors) {

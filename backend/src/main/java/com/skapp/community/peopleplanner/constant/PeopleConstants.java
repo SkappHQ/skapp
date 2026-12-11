@@ -23,6 +23,8 @@ public class PeopleConstants {
 
 	public static final String FIELD_CURRENT_EMPLOYMENT_START_DATE = "Current Employment Start Date";
 
+	public static final String FIELD_SSN = "Social Security No (SSN)";
+
 	public static final String DELETED_PREFIX = "DELETED_";
 
 	public static final int MAXIMUM_HOLIDAYS_PER_DAY = 3;
