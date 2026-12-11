@@ -11,9 +11,11 @@ import TimesheetDailyRecordTable from "~community/attendance/components/molecule
 import EmployeeTimesheetPopupController from "~community/attendance/components/organisms/EmployeeTimesheetPopupController/EmployeeTimesheetPopupController";
 import useManualEntryRestriction from "~community/attendance/hooks/useManualEntryRestriction";
 import { TimeUtilizationTrendTypes } from "~community/attendance/types/timeSheetTypes";
-import { downloadEmployeeDailyLogCsv } from "~community/attendance/utils/TimesheetCsvUtil";
+import {
+  buildTimesheetCsvFileName,
+  downloadEmployeeDailyLogCsv
+} from "~community/attendance/utils/TimesheetCsvUtil";
 import PeopleLayout from "~community/common/components/templates/PeopleLayout/PeopleLayout";
-import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useCommonStore } from "~community/common/stores/commonStore";
 import { roundNumberToX } from "~community/common/utils/commonUtil";
@@ -31,14 +33,18 @@ import useTier from "~enterprise/common/hooks/useTier";
 
 interface Props {
   selectedUser: number;
+  employeeFirstName?: string | null;
+  employeeLastName?: string | null;
 }
 
-const IndividualEmployeeTimeReportSection: FC<Props> = ({ selectedUser }) => {
+const IndividualEmployeeTimeReportSection: FC<Props> = ({
+  selectedUser,
+  employeeFirstName,
+  employeeLastName
+}) => {
   const translateText = useTranslator("attendanceModule", "timesheet");
 
   const { isAtLeastCoreTier } = useTier();
-
-  const { employeeDetails } = useSessionData();
 
   const { canDirectlyAddOrEditEntry } = useManualEntryRestriction();
 
@@ -88,6 +94,26 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({ selectedUser }) => {
   const employeeWorkHoursDataset = useMemo(() => {
     return isAtLeastCoreTier ? workHoursGraphData : workHoursGraphMockData;
   }, [isAtLeastCoreTier, workHoursGraphData]);
+
+  const handleDownloadDailyLogCsv = (): void => {
+    const { start, end } = getStartAndEndDateOfTheMonth();
+    const employeeName = [employeeFirstName, employeeLastName]
+      .filter(Boolean)
+      .join(" ");
+    downloadEmployeeDailyLogCsv(
+      dailyLogs || [],
+      employeeName,
+      start,
+      end,
+      buildTimesheetCsvFileName(
+        translateText(["employeeTimesheetCsvFilePrefix"], {
+          employeeName
+        }),
+        start,
+        end
+      )
+    );
+  };
 
   return (
     <PeopleLayout
@@ -149,16 +175,7 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({ selectedUser }) => {
               targetEmployeeId={selectedUser}
               targetEmployeeDetails={targetEmployeeDetails}
               dailyLogData={dailyLogs || []}
-              downloadEmployeeDailyLogCsv={() => {
-                const employeeFirstName = employeeDetails?.firstName || "";
-                downloadEmployeeDailyLogCsv(
-                  dailyLogs || [],
-                  employeeFirstName,
-                  getStartAndEndDateOfTheMonth().start,
-                  getStartAndEndDateOfTheMonth().end,
-                  employeeFirstName
-                );
-              }}
+              downloadEmployeeDailyLogCsv={handleDownloadDailyLogCsv}
               isDailyLogLoading={isDailyLogLoading}
             />
           </Grid>

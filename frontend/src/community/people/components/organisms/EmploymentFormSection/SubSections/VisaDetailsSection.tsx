@@ -178,8 +178,8 @@ const VisaDetailsSection = (props: Props): JSX.Element => {
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6, xl: 4 }}>
-          {!isInputsDisabled && (
+        {!isInputsDisabled && (
+          <Grid size={{ xs: 12, md: 6, xl: 4 }} sx={{ mt: "2.25rem" }}>
             <ButtonV2
               onClick={() => handleSubmit()}
               variant={"secondary"}
@@ -205,8 +205,8 @@ const VisaDetailsSection = (props: Props): JSX.Element => {
                 ? translateButtonText(["saveChanges"])
                 : translateButtonText(["add"])}
             </ButtonV2>
-          )}
-        </Grid>
+          </Grid>
+        )}
         {employee?.employment?.visaDetails?.length === 0 ||
         employee?.employment?.visaDetails === null ? null : (
           <PeopleFormTable
@@ -218,6 +218,7 @@ const VisaDetailsSection = (props: Props): JSX.Element => {
             tableStyles={{
               mt: "2rem"
             }}
+            hasEqualColumnWidths
             tableName={translateAria(["visaDetailsTable"])}
           />
         )}

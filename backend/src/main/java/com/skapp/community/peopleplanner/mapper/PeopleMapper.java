@@ -26,6 +26,7 @@ import com.skapp.community.peopleplanner.model.JobTitle;
 import com.skapp.community.peopleplanner.model.Team;
 import com.skapp.community.peopleplanner.payload.request.EmployeeBasicDetailsResponseDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeBulkDto;
+import com.skapp.community.peopleplanner.payload.request.EmployeeBulkEmergencyDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeEducationDto;
 import com.skapp.community.peopleplanner.payload.request.EmployeeEmergencyDto;
@@ -184,6 +185,8 @@ public interface PeopleMapper {
 	EmployeeDetailsDto employeeBulkDtoToEmployeeDetailsDto(EmployeeBulkDto employeeBulkDto);
 
 	EmployeeEmergency employeeEmergencyDtoToEmployeeEmergency(EmployeeEmergencyDto employeeEmergency);
+
+	EmployeeEmergency employeeBulkEmergencyDtoToEmployeeEmergency(EmployeeBulkEmergencyDto employeeEmergency);
 
 	List<EmployeeDetailedResponseDto> employeeListToEmployeeDetailedResponseDtoList(List<Employee> employees);
 

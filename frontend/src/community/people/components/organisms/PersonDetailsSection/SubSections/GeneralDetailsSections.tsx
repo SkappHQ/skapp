@@ -49,6 +49,7 @@ interface Props {
   isInputsDisabled?: boolean;
   isAddFlow?: boolean;
   isLoading?: boolean;
+  isCountryShown?: boolean;
 }
 
 const GeneralDetailsSection = forwardRef<FormMethods, Props>(
@@ -58,7 +59,8 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
       isAdmin = false,
       isInputsDisabled = false,
       isAddFlow,
-      isLoading
+      isLoading,
+      isCountryShown = false
     }: Props,
     ref
   ) => {
@@ -533,32 +535,29 @@ const GeneralDetailsSection = forwardRef<FormMethods, Props>(
                   ariaLabel={translateAria(["selectMaritalStatus"])}
                 />
               </Grid>
-              <Grid
-                size={{ xs: 12, md: 6, xl: 4 }}
-                sx={{ display: isReadOnly ? "block" : "none" }}
-              >
-                <DropdownAutocomplete
-                  itemList={countryList}
-                  inputName="country"
-                  label={translateText(["country"])}
-                  value={
-                    values.country
-                      ? {
-                          label: values.country,
-                          value: values.country
-                        }
-                      : undefined
-                  }
-                  placeholder={
-                    isReadOnly ? "" : translateText(["selectCountry"])
-                  }
-                  componentStyle={{
-                    mt: "0rem"
-                  }}
-                  isDisabled={isInputsDisabled}
-                  readOnly={isReadOnly}
-                />
-              </Grid>
+              {isCountryShown && (
+                <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+                  <DropdownAutocomplete
+                    itemList={countryList}
+                    inputName="country"
+                    label={translateText(["country"])}
+                    {...(values.country && {
+                      value: {
+                        label: values.country,
+                        value: values.country
+                      }
+                    })}
+                    placeholder={
+                      isReadOnly ? "" : translateText(["selectCountry"])
+                    }
+                    componentStyle={{
+                      mt: "0rem"
+                    }}
+                    isDisabled={isInputsDisabled}
+                    readOnly={isReadOnly}
+                  />
+                </Grid>
+              )}
             </Grid>
           </form>
         )}

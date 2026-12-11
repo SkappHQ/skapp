@@ -25,15 +25,9 @@ import { EmployeeTypesList } from "../utils/data/employeeSetupStaticData";
 
 interface Props {
   formik: FormikProps<L3CareerProgressionDetailsType>;
-  isManager?: boolean;
-  isProfileView?: boolean;
 }
 
-const useCareerProgressionFormHandler = ({
-  formik,
-  isManager,
-  isProfileView
-}: Props) => {
+const useCareerProgressionFormHandler = ({ formik }: Props) => {
   const {
     values,
     setFieldValue,
@@ -138,14 +132,14 @@ const useCareerProgressionFormHandler = ({
           EmployeeTypesList,
           position?.employmentType as string
         ),
-        jobFamily: getJobRoleByJobRoleId(
-          position?.jobFamilyId as number,
-          jobFamilies
-        ),
-        jobTitle: getJobLevelByJobLevelId(
-          position?.jobTitleId as number,
-          jobFamilies
-        ),
+        jobFamily:
+          getJobRoleByJobRoleId(position?.jobFamilyId as number, jobFamilies) ||
+          position?.jobFamilyName,
+        jobTitle:
+          getJobLevelByJobLevelId(
+            position?.jobTitleId as number,
+            jobFamilies
+          ) || position?.jobTitleName,
         startDate: position?.startDate?.split("T")[0],
         endDate: position?.endDate?.split("T")[0] ?? "-",
         tenure

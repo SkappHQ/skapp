@@ -16,7 +16,11 @@ public class EmployeeEmploymentCareerProgressionDetailsDto {
 
 	private Long jobFamilyId;
 
+	private String jobFamilyName;
+
 	private Long jobTitleId;
+
+	private String jobTitleName;
 
 	private LocalDate startDate;
 

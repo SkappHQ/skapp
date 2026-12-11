@@ -280,7 +280,8 @@
     "displayZoneNotice": "Times shown in {{displayZone}}.",
     "organizationZoneNotice": "Your work day follows {{organizationZone}}.",
     "myTimesheetCsvFilePrefix": "MyTimesheet",
-    "allTimesheetCsvFilePrefix": "AllTimesheet"
+    "allTimesheetCsvFilePrefix": "AllTimesheet",
+    "employeeTimesheetCsvFilePrefix": "{{employeeName}}_Timesheet"
   },
   "timeWidget": {
     "clockIn": "Clock In",

@@ -250,21 +250,12 @@ const AddEditTeamModal = ({
   const suggestions = useMemo(() => {
     if (!searchedEmployeesData) return [];
 
-    const filteredEmployees = searchedEmployeesData?.filter(
-      (employee: EmployeeDataType) => {
-        if (allSelectedUsers?.length === 0) return true;
-
-        const isAlreadySelected = allSelectedUsers?.some((selectedUser) => {
-          const isSelected = selectedUser?.employeeId !== employee?.employeeId;
-
-          return !isSelected;
-        });
-
-        return !isAlreadySelected;
-      }
+    return searchedEmployeesData.filter(
+      (employee: EmployeeDataType) =>
+        !allSelectedUsers.some(
+          (selectedUser) => selectedUser.employeeId === employee.employeeId
+        )
     );
-
-    return filteredEmployees;
   }, [searchedEmployeesData, allSelectedUsers]);
 
   const handleCancel = () => {

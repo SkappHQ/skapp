@@ -2,19 +2,16 @@ package com.skapp.community.peopleplanner.payload.request;
 
 import com.skapp.community.peopleplanner.type.AccountStatus;
 import com.skapp.community.peopleplanner.type.EEO;
-import com.skapp.community.peopleplanner.type.Gender;
-import com.skapp.community.peopleplanner.type.Title;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.util.Set;
 
 @Getter
 @Setter
 public class EmployeeBulkDto {
 
-	private Title title;
+	private String title;
 
 	private String identificationNo;
 
@@ -44,7 +41,7 @@ public class EmployeeBulkDto {
 
 	private String employeeType;
 
-	private Gender gender;
+	private String gender;
 
 	private String phone;
 
@@ -52,17 +49,17 @@ public class EmployeeBulkDto {
 
 	private String addressLine2;
 
-	private LocalDate joinedDate;
+	private String joinedDate;
 
 	private EEO eeo;
 
 	private EmployeeBulkPersonalInfoDto employeePersonalInfo;
 
-	private ProbationPeriodDto employeePeriod;
+	private EmployeeBulkProbationPeriodDto employeePeriod;
 
-	private EmployeeEmergencyDto employeeEmergency;
+	private EmployeeBulkEmergencyDto employeeEmergency;
 
-	private EmployeeProgressionsDto employeeProgression;
+	private EmployeeBulkProgressionDto employeeProgression;
 
 	private AccountStatus accountStatus;
 

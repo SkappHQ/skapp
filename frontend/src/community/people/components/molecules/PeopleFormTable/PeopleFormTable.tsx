@@ -15,6 +15,12 @@ import IconButton from "~community/common/components/atoms/IconButton/IconButton
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
 import { capitalizeFirstLetter } from "~community/common/utils/commonUtil";
+import {
+  ACTION_COLUMN_WIDTH,
+  POSITIONAL_COLUMN_WIDTHS
+} from "~community/people/constants/stringConstants";
+
+import PeopleFormTableText from "./PeopleFormTableText";
 
 interface TableHeading {
   label: string;
@@ -39,6 +45,7 @@ interface Props {
   renderCustomCellContent?: <T, K extends keyof T>(obj: T, key: K) => ReactNode;
   excludedColumns?: string[];
   isResponsive?: boolean;
+  hasEqualColumnWidths?: boolean;
   tableName?: string;
 }
 
@@ -60,6 +67,7 @@ const PeopleFormTable: FC<Props> = ({
   renderCustomCellContent,
   excludedColumns = [],
   isResponsive = true,
+  hasEqualColumnWidths = false,
   tableName
 }) => {
   const translateText = useTranslator("peopleAria", "peopleFormTable");
@@ -79,7 +87,9 @@ const PeopleFormTable: FC<Props> = ({
         borderRadius: 2,
         ...(isResponsive && {
           whiteSpace: "nowrap",
-          maxWidth: "100%",
+          maxWidth: "100%"
+        }),
+        ...((isResponsive || hasEqualColumnWidths) && {
           tableLayout: "fixed"
         }),
         ...tableStyles
@@ -122,35 +132,14 @@ const PeopleFormTable: FC<Props> = ({
                     : index === headings.length - 1 && !actionsNeeded
                       ? "0 0.75rem 0 0"
                       : "0 0 0 0",
-                ...(index === 0 && {
-                  width: "5%" // same width as header
-                }),
-                ...(index === 1 && {
-                  width: "15%" //  width for 2nd column
-                }),
-                ...(index === 2 && {
-                  width: "15%" //  width for 3rd column
-                }),
-                ...(index === 3 && {
-                  width: "20%" //  4th column width
-                }),
-                ...(index === 4 && {
-                  width: "14%" //  5th column width
-                }),
-                ...(index === 5 && {
-                  width: "14%" //  6th column width
-                }),
-                ...(index === 6 && {
-                  width: "10%" //  7th column width
-                }),
-                ...(index === 7 && {
-                  width: "8%" //  8th column width
-                }),
+                width: hasEqualColumnWidths
+                  ? undefined
+                  : POSITIONAL_COLUMN_WIDTHS[index],
                 ...tableHeaderCellStyles
               }}
             >
               {label ? (
-                <Typography
+                <PeopleFormTableText
                   sx={{
                     color: theme.palette.text.secondary,
                     fontWeight: 400,
@@ -167,7 +156,7 @@ const PeopleFormTable: FC<Props> = ({
                   }}
                 >
                   {label.toUpperCase()}
-                </Typography>
+                </PeopleFormTableText>
               ) : (
                 ariaLabel && <span className="sr-only">{ariaLabel}</span>
               )}
@@ -179,6 +168,9 @@ const PeopleFormTable: FC<Props> = ({
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: "0 0.75rem 0 0",
+                ...(hasEqualColumnWidths && {
+                  width: ACTION_COLUMN_WIDTH
+                }),
                 ...tableHeaderCellStyles
               }}
             >
@@ -228,7 +220,7 @@ const PeopleFormTable: FC<Props> = ({
                     {typeof item[key] === "function" ? (
                       item[key]()
                     ) : (
-                      <Typography
+                      <PeopleFormTableText
                         sx={{
                           ...(isResponsive && {
                             textOverflow: "ellipsis",
@@ -242,7 +234,7 @@ const PeopleFormTable: FC<Props> = ({
                         {renderCustomCellContent
                           ? renderCustomCellContent(item, key)
                           : renderCellContent(item[key])}
-                      </Typography>
+                      </PeopleFormTableText>
                     )}
                   </TableCell>
                 )
@@ -254,6 +246,9 @@ const PeopleFormTable: FC<Props> = ({
                   alignItems: "center",
                   justifyContent: "center",
                   borderRadius: "0 0 0.75rem 0",
+                  ...(hasEqualColumnWidths && {
+                    width: ACTION_COLUMN_WIDTH
+                  }),
                   ...tableHeaderCellStyles
                 }}
               >

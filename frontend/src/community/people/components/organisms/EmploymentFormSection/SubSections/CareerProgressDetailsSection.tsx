@@ -201,11 +201,7 @@ const CareerProgressDetailsSection = ({
     handleChange,
     setFieldValue,
     handleSubmit
-  } = useCareerProgressionFormHandler({
-    formik,
-    isManager: isReadOnly,
-    isProfileView
-  });
+  } = useCareerProgressionFormHandler({ formik });
 
   const resetCareerForm = () => {
     setRowEdited(-1);
@@ -417,7 +413,10 @@ const CareerProgressDetailsSection = ({
                 />
               </Grid>
 
-              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+              <Grid
+                size={{ xs: 12, md: 6, xl: 4 }}
+                sx={{ mt: isInputsDisabled ? 0 : "2.25rem" }}
+              >
                 {!isInputsDisabled && (
                   <div className="flex gap-3">
                     <ButtonV2

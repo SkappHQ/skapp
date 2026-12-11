@@ -168,10 +168,7 @@ export interface BulkEmployeeDetails {
   jobTitle: string | null;
   employeePersonalInfo: EmployeePersonalInfoResponseType;
   employeeProgression: {
-    employmentType: EmploymentTypes | null;
     startDate: string | null;
-    endDate: string | null;
-    isCurrent: boolean;
   };
   employeeEmergency: EmergencyContactDetailsResponseType;
   employeePeriod: {

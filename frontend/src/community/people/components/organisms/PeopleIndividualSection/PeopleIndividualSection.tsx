@@ -47,7 +47,11 @@ const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
       case EditPeopleFormTypes.personal:
         return (
           <>
-            <GeneralDetailsSection isReadOnly={true} isLoading={isLoading} />
+            <GeneralDetailsSection
+              isReadOnly={true}
+              isLoading={isLoading}
+              isCountryShown={true}
+            />
             {isManager && (
               <>
                 <PrimaryContactDetailsSection isReadOnly={true} />
@@ -64,6 +68,8 @@ const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
         return (
           <IndividualEmployeeTimeReportSection
             selectedUser={Number(employeeId)}
+            employeeFirstName={employee?.personal?.general?.firstName}
+            employeeLastName={employee?.personal?.general?.lastName}
           />
         );
       case EditPeopleFormTypes.leave:
