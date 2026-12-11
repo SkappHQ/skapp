@@ -1,5 +1,6 @@
 import { Box, Stack, type SxProps, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
+import { Tooltip } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { JSX } from "react";
 import { type MouseEventHandler, useCallback, useMemo, useState } from "react";
@@ -59,6 +60,7 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
   const translateStorageText = useTranslator("StorageToastMessage");
 
   const AVAILABLE_FIELD_COUNT = 2;
+  const MAX_EMAIL_LENGTH = 50;
 
   const { user } = useAuth();
 
@@ -431,21 +433,20 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                 sx={{
                   display: !cardData?.email ? "none" : "flex",
                   minWidth: 0,
-                  maxWidth: "100%"
+                  maxWidth: "100%",
+                  lineHeight: 0
                 }}
               >
                 <MailIcon />
-                <Typography
-                  variant="caption"
-                  title={cardData?.email}
-                  sx={{
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap"
-                  }}
-                >
-                  {cardData?.email}
-                </Typography>
+                {cardData.email.length > MAX_EMAIL_LENGTH ? (
+                  <Tooltip content={cardData.email} position="bottom">
+                    <Typography variant="caption" sx={{ display: "block" }}>
+                      {`${cardData.email.slice(0, MAX_EMAIL_LENGTH)}...`}
+                    </Typography>
+                  </Tooltip>
+                ) : (
+                  <Typography variant="caption">{cardData.email}</Typography>
+                )}
               </Stack>
             )}
             {getTelNo() !== "+" && (
