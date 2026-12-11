@@ -20,6 +20,7 @@ const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r]/;
 
 const MULTIPLE_WHITESPACE_REGEX = /\s+/g;
 
+// Matches a trailing bracketed hint on a header, such as "(DD/MM/YYYY)".
 const HEADER_HINT_REGEX = /\([^()]*\)$/;
 
 export const toCsvRow = (values: string[]): string =>
@@ -66,11 +67,10 @@ const getCell = (
 const getMissingBulkAssignHeaders = (
   fields: string[],
   headers: BulkAssignCsvHeaders
-): string[] => {
-  return toCsvValues(headers).filter(
+): string[] =>
+  toCsvValues(headers).filter(
     (header) => !fields.some((field) => isHeaderMatch(field, header))
   );
-};
 
 const getUnexpectedBulkAssignHeaders = (
   fields: string[],
