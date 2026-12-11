@@ -1,5 +1,6 @@
 import { Box, Stack, type SxProps, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
+import { Tooltip } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { JSX } from "react";
 import { type MouseEventHandler, useCallback, useMemo, useState } from "react";
@@ -435,13 +436,17 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                 }}
               >
                 <MailIcon />
-                <Typography
-                  variant="caption"
-                  className="block truncate"
-                  title={cardData.email}
-                >
-                  {cardData.email}
-                </Typography>
+                <Box sx={{ minWidth: 0 }}>
+                  <Tooltip content={cardData.email} position="bottom" fullWidth>
+                    <Typography
+                      variant="caption"
+                      noWrap
+                      sx={{ display: "block" }}
+                    >
+                      {cardData.email}
+                    </Typography>
+                  </Tooltip>
+                </Box>
               </Stack>
             )}
             {getTelNo() !== "+" && (
