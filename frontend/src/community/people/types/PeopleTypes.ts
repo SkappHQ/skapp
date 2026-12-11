@@ -175,7 +175,9 @@ export interface L3CareerProgressionDetailsType {
   progressionId?: number;
   employmentType?: EmploymentTypes;
   jobFamilyId?: number;
+  jobFamilyName?: string;
   jobTitleId?: number;
+  jobTitleName?: string;
   startDate?: string;
   endDate?: string;
   isCurrentEmployment?: boolean;

@@ -13,6 +13,9 @@ import com.skapp.community.peopleplanner.model.Employee;
 import com.skapp.community.peopleplanner.model.EmployeeEmergency;
 import com.skapp.community.peopleplanner.model.EmployeeManager;
 import com.skapp.community.peopleplanner.model.EmployeePersonalInfo;
+import com.skapp.community.peopleplanner.model.EmployeeProgression;
+import com.skapp.community.peopleplanner.model.JobFamily;
+import com.skapp.community.peopleplanner.model.JobTitle;
 import com.skapp.community.peopleplanner.payload.request.EmployeeSkillDto;
 import com.skapp.community.peopleplanner.payload.request.employee.CreateEmployeeRequestDto;
 import com.skapp.community.peopleplanner.payload.request.employee.EmployeeCommonDetailsDto;
@@ -22,6 +25,7 @@ import com.skapp.community.peopleplanner.payload.request.employee.EmployeePerson
 import com.skapp.community.peopleplanner.payload.request.employee.EmployeeSystemPermissionsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentBasicDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentBillableRateDetailsDto;
+import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentCareerProgressionDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentIdentificationAndDiversityDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.employment.EmployeeEmploymentPreviousEmploymentDetailsDto;
 import com.skapp.community.peopleplanner.payload.request.employee.personal.EmployeeExtraInfoDto;
@@ -31,6 +35,8 @@ import com.skapp.community.peopleplanner.payload.request.employee.personal.Emplo
 import com.skapp.community.peopleplanner.payload.request.employee.personal.EmployeePersonalSocialMediaDetailsDto;
 import com.skapp.community.peopleplanner.repository.EmployeeBillableRateDao;
 import com.skapp.community.peopleplanner.repository.EmployeeDao;
+import com.skapp.community.peopleplanner.repository.JobFamilyDao;
+import com.skapp.community.peopleplanner.repository.JobTitleDao;
 import com.skapp.community.peopleplanner.service.PeopleReadService;
 import com.skapp.community.peopleplanner.service.EmployeeSkillService;
 import com.skapp.community.peopleplanner.type.EmployeeProfileViewAccessLevel;
@@ -43,8 +49,11 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
@@ -62,6 +71,10 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 	private final EmployeeSkillService employeeSkillService;
 
 	private final EmployeeBillableRateDao employeeBillableRateDao;
+
+	private final JobFamilyDao jobFamilyDao;
+
+	private final JobTitleDao jobTitleDao;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -253,8 +266,7 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 
 		if (accessLevel.canSeeSensitiveData()) {
 			Optional.ofNullable(employee.getEmployeeProgressions())
-				.ifPresent(progressions -> dto.setCareerProgression(
-						progressions.stream().map(peopleMapper::employeeProgressionToCareerProgressionDto).toList()));
+				.ifPresent(progressions -> dto.setCareerProgression(mapCareerProgressions(progressions)));
 
 			dto.setIdentificationAndDiversityDetails(mapIdentificationAndDiversityDetails(employee));
 			dto.setPreviousEmployment(mapPreviousEmploymentDetails(employee));
@@ -267,6 +279,29 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 		}
 
 		return dto;
+	}
+
+	private List<EmployeeEmploymentCareerProgressionDetailsDto> mapCareerProgressions(
+			List<EmployeeProgression> progressions) {
+		Map<Long, String> jobFamilyNames = jobFamilyDao
+			.findAllById(
+					progressions.stream().map(EmployeeProgression::getJobFamilyId).filter(Objects::nonNull).toList())
+			.stream()
+			.collect(Collectors.toMap(JobFamily::getJobFamilyId, JobFamily::getName));
+
+		Map<Long, String> jobTitleNames = jobTitleDao
+			.findAllById(
+					progressions.stream().map(EmployeeProgression::getJobTitleId).filter(Objects::nonNull).toList())
+			.stream()
+			.collect(Collectors.toMap(JobTitle::getJobTitleId, JobTitle::getName));
+
+		return progressions.stream().map(progression -> {
+			EmployeeEmploymentCareerProgressionDetailsDto dto = peopleMapper
+				.employeeProgressionToCareerProgressionDto(progression);
+			dto.setJobFamilyName(jobFamilyNames.get(progression.getJobFamilyId()));
+			dto.setJobTitleName(jobTitleNames.get(progression.getJobTitleId()));
+			return dto;
+		}).toList();
 	}
 
 	private EmployeeEmploymentBillableRateDetailsDto mapEmploymentBillableRateDetails(Employee employee) {
