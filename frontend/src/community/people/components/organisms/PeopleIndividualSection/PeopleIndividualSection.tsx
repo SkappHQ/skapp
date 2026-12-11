@@ -47,7 +47,11 @@ const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
       case EditPeopleFormTypes.personal:
         return (
           <>
-            <GeneralDetailsSection isReadOnly={true} isLoading={isLoading} />
+            <GeneralDetailsSection
+              isReadOnly={true}
+              isLoading={isLoading}
+              isCountryShown={true}
+            />
             {isManager && (
               <>
                 <PrimaryContactDetailsSection isReadOnly={true} />
