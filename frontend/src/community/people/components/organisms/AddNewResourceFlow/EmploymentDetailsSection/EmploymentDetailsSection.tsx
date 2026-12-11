@@ -370,7 +370,11 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
       let newManagerList = managerList;
 
       if (id) {
-        newManagerList = filterByValue(newManagerList, id, "employeeId");
+        newManagerList = filterByValue(
+          newManagerList,
+          Number(id),
+          "employeeId"
+        );
       }
 
       if (employeeEmploymentDetails.primarySupervisor?.employeeId) {
