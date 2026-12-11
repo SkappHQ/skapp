@@ -9,13 +9,11 @@ const PeopleAccount = () => {
 
   const translateText = useTranslator("peopleModule");
 
-  //  handle go back and route change
-
   return (
     <ContentLayout
-      onBackClick={() => {}}
       pageHead={translateText(["editAllInfo", "tabTitle"])}
       title={""}
+      isBackButtonVisible
     >
       <>
         <AccountSectionWrapper employeeId={Number(user?.userId)} />
