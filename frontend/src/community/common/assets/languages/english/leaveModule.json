@@ -274,7 +274,7 @@
       "downloadTemplateLink": "Download CSV Template",
       "employeeEmailHeader": "Employee Email",
       "policyNameHeader": "Policy Name",
-      "effectiveDateHeader": "Effective Date",
+      "effectiveDateHeader": "Effective Date ({{format}})",
       "errorHeader": "Error",
       "templateExampleEmployeeEmail": "john.doe@example.com",
       "templateExamplePolicyName": "Annual Leave Policy",

@@ -20,6 +20,9 @@ const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r]/;
 
 const MULTIPLE_WHITESPACE_REGEX = /\s+/g;
 
+// Matches a trailing bracketed hint on a header, such as "(DD/MM/YYYY)".
+const HEADER_HINT_REGEX = /\([^()]*\)$/;
+
 export const toCsvRow = (values: string[]): string =>
   values
     .map(
@@ -37,12 +40,26 @@ const toCsvValues = (row: BulkAssignCsvHeaders): string[] => [
 const normalizeHeader = (header: string): string =>
   header.trim().toLowerCase().replaceAll(MULTIPLE_WHITESPACE_REGEX, " ");
 
+const getAcceptedHeaders = (header: string): string[] => [
+  normalizeHeader(header),
+  normalizeHeader(header.trim().replace(HEADER_HINT_REGEX, ""))
+];
+
+const isHeaderMatch = (field: string, header: string): boolean =>
+  getAcceptedHeaders(header).includes(normalizeHeader(field));
+
+const findExpectedHeader = (
+  field: string,
+  headers: BulkAssignCsvHeaders
+): string | undefined =>
+  toCsvValues(headers).find((header) => isHeaderMatch(field, header));
+
 const getCell = (
   row: Record<string, string | undefined>,
   header: string
 ): string => {
-  const entry = Object.entries(row).find(
-    ([rowHeader]) => normalizeHeader(rowHeader) === normalizeHeader(header)
+  const entry = Object.entries(row).find(([rowHeader]) =>
+    isHeaderMatch(rowHeader, header)
   );
   return (entry?.[1] ?? "").trim();
 };
@@ -50,21 +67,27 @@ const getCell = (
 const getMissingBulkAssignHeaders = (
   fields: string[],
   headers: BulkAssignCsvHeaders
-): string[] => {
-  const present = new Set(fields.map(normalizeHeader));
-  return toCsvValues(headers).filter(
-    (header) => !present.has(normalizeHeader(header))
+): string[] =>
+  toCsvValues(headers).filter(
+    (header) => !fields.some((field) => isHeaderMatch(field, header))
   );
-};
 
 const getUnexpectedBulkAssignHeaders = (
   fields: string[],
   headers: BulkAssignCsvHeaders
 ): string[] => {
-  const expected = new Set(toCsvValues(headers).map(normalizeHeader));
-  return fields.filter(
-    (field) => field.trim() !== "" && !expected.has(normalizeHeader(field))
-  );
+  const matchedHeaders = new Set<string>();
+  return fields.filter((field) => {
+    if (field.trim() === "") {
+      return false;
+    }
+    const header = findExpectedHeader(field, headers);
+    if (!header || matchedHeaders.has(header)) {
+      return true;
+    }
+    matchedHeaders.add(header);
+    return false;
+  });
 };
 
 const buildBulkAssignPayload = (
