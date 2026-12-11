@@ -2,9 +2,7 @@ import { Box } from "@mui/material";
 import { RefObject } from "react";
 
 import IndividualEmployeeTimeReportSection from "~community/attendance/components/molecules/IndividualEmployeeTimeReportBody/IndividualEmployeeTimeReportBody";
-import { useAuth } from "~community/auth/providers/AuthProvider";
 import useSessionData from "~community/common/hooks/useSessionData";
-import { AdminTypes, ManagerTypes } from "~community/common/types/AuthTypes";
 import IndividualEmployeeLeaveReportSection from "~community/leave/components/molecules/IndividualEmployeeLeaveReportSection/IndividualEmployeeLeaveReportSection";
 import { usePeopleStore } from "~community/people/store/store";
 import { EditPeopleFormTypes } from "~community/people/types/PeopleEditTypes";
@@ -23,19 +21,21 @@ interface Props {
 const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
   const { currentStep, employee } = usePeopleStore((state) => state);
 
-  const { user } = useAuth();
+  const {
+    isSuperAdmin,
+    isPeopleAdmin,
+    isPeopleManager,
+    isLeaveManager,
+    isLeaveAdmin,
+    isAttendanceManager,
+    isAttendanceAdmin
+  } = useSessionData();
 
-  const { isEmployee } = useSessionData();
+  const isManager =
+    isLeaveManager || isLeaveAdmin || isAttendanceManager || isAttendanceAdmin;
 
-  const isLeaveManager = user?.roles?.includes(
-    ManagerTypes.LEAVE_MANAGER || AdminTypes.LEAVE_ADMIN
-  );
-
-  const isAttendanceManager = user?.roles?.includes(
-    ManagerTypes.ATTENDANCE_MANAGER || AdminTypes.ATTENDANCE_ADMIN
-  );
-
-  const isManager = isLeaveManager || isAttendanceManager;
+  const canViewSupervisors =
+    isSuperAdmin || isPeopleAdmin || isPeopleManager || isManager;
 
   const getSections = () => {
     switch (currentStep) {
@@ -57,7 +57,10 @@ const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
         );
       case EditPeopleFormTypes.employment:
         return (
-          <EmploymentDetailsSection isReadOnly={true} isEmployee={isEmployee} />
+          <EmploymentDetailsSection
+            isReadOnly={true}
+            isEmployee={!canViewSupervisors}
+          />
         );
       case EditPeopleFormTypes.timesheet:
         return (
