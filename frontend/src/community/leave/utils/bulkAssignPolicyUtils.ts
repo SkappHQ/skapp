@@ -58,8 +58,8 @@ const getCell = (
   row: Record<string, string | undefined>,
   header: string
 ): string => {
-  const entry = Object.entries(row).find(
-    ([rowHeader]) => isHeaderMatch(rowHeader, header)
+  const entry = Object.entries(row).find(([rowHeader]) =>
+    isHeaderMatch(rowHeader, header)
   );
   return (entry?.[1] ?? "").trim();
 };
