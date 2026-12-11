@@ -201,11 +201,7 @@ const CareerProgressDetailsSection = ({
     handleChange,
     setFieldValue,
     handleSubmit
-  } = useCareerProgressionFormHandler({
-    formik,
-    isManager: isReadOnly,
-    isProfileView
-  });
+  } = useCareerProgressionFormHandler({ formik });
 
   const resetCareerForm = () => {
     setRowEdited(-1);

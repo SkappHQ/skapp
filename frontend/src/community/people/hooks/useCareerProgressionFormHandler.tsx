@@ -25,15 +25,9 @@ import { EmployeeTypesList } from "../utils/data/employeeSetupStaticData";
 
 interface Props {
   formik: FormikProps<L3CareerProgressionDetailsType>;
-  isManager?: boolean;
-  isProfileView?: boolean;
 }
 
-const useCareerProgressionFormHandler = ({
-  formik,
-  isManager,
-  isProfileView
-}: Props) => {
+const useCareerProgressionFormHandler = ({ formik }: Props) => {
   const {
     values,
     setFieldValue,
