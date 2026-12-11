@@ -249,3 +249,7 @@ export function callDurationPattern(): RegExp {
 export function callDurationPartsPattern(): RegExp {
   return /^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m?)?$/i;
 }
+
+export function csvFormulaTriggerPattern(): RegExp {
+  return /^[=+\-@\t\r]/;
+}

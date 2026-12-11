@@ -4,6 +4,8 @@ import { RecordLocationStatus } from "~community/attendance/enums/timesheetEnums
 import { daysTypes } from "~community/common/constants/stringConstants";
 import { LeaveStates } from "~community/common/types/CommonTypes";
 import { Holiday } from "~community/people/types/HolidayTypes";
+import { JobFamilyDropDownType } from "~community/people/types/JobFamilyTypes";
+import { JobTitles } from "~community/people/types/JobRolesTypes";
 
 export interface TimesheetEmployeeType {
   employeeId: number;
@@ -38,18 +40,14 @@ export interface TimeRecordDataType {
       authPic?: string;
       employeeId?: number;
       designation?: string;
-      jobLevel?: {
-        name?: string;
-      };
-      jobRole?: {
-        name?: string;
-      };
       teams: {
         team: {
           teamName?: string;
         };
       }[];
     };
+    jobFamily?: JobFamilyDropDownType;
+    jobTitle?: JobTitles;
   };
 }
 export interface ManagerTimesheetHeaderType {

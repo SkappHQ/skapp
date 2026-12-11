@@ -1,10 +1,7 @@
 import { ParseResult } from "papaparse";
 
-import { createCSV } from "~community/common/utils/bulkUploadUtils";
-import {
-  CSV_DELIMITER,
-  MAX_BULK_ASSIGN_ROWS
-} from "~community/leave/constants/leavePolicyConstants";
+import { createCSV, toCsvRow } from "~community/common/utils/bulkUploadUtils";
+import { MAX_BULK_ASSIGN_ROWS } from "~community/leave/constants/leavePolicyConstants";
 import {
   BulkAssignCsvError,
   BulkAssignCsvHeaders,
@@ -14,19 +11,7 @@ import {
   BulkAssignPolicyRow
 } from "~community/leave/types/LeavePolicyTypes";
 
-// Spreadsheets evaluate a leading =, +, - or @ as a formula even inside a quoted
-// field, so any value starting with one is prefixed with a single quote.
-const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r]/;
-
 const MULTIPLE_WHITESPACE_REGEX = /\s+/g;
-
-export const toCsvRow = (values: string[]): string =>
-  values
-    .map(
-      (value) =>
-        `"${value.replace(FORMULA_TRIGGER_REGEX, "'$&").replaceAll('"', '""')}"`
-    )
-    .join(CSV_DELIMITER);
 
 const toCsvValues = (row: BulkAssignCsvHeaders): string[] => [
   row.employeeEmail,
