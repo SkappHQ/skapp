@@ -362,7 +362,8 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
         gap="1rem"
         sx={{
           justifyContent: "center",
-          alignItems: "center"
+          alignItems: "center",
+          minWidth: 0
         }}
       >
         <Avatar
@@ -387,7 +388,12 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
             cardData?.authPic !== ((employee?.common?.authPic as string) ?? "")
           }
         />
-        <Stack direction="column" alignItems="flex-start" gap="1rem">
+        <Stack
+          direction="column"
+          alignItems="flex-start"
+          gap="1rem"
+          sx={{ minWidth: 0 }}
+        >
           <Stack direction="column" alignItems="flex-start" gap="0.125rem">
             <Typography variant="h2">
               {`${cardData?.firstName} ${cardData?.lastName}`}
@@ -414,6 +420,7 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
             }
             alignItems="flex-start"
             gap="0.5rem"
+            sx={{ minWidth: 0, maxWidth: "100%" }}
           >
             {cardData?.email && (
               <Stack
@@ -422,11 +429,23 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                 gap="0.5rem"
                 justifyContent={"flex-start"}
                 sx={{
-                  display: !cardData?.email ? "none" : "flex"
+                  display: !cardData?.email ? "none" : "flex",
+                  minWidth: 0,
+                  maxWidth: "100%"
                 }}
               >
                 <MailIcon />
-                <Typography variant="caption">{cardData?.email}</Typography>
+                <Typography
+                  variant="caption"
+                  title={cardData?.email}
+                  sx={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap"
+                  }}
+                >
+                  {cardData?.email}
+                </Typography>
               </Stack>
             )}
             {getTelNo() !== "+" && (
@@ -435,9 +454,16 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                 alignItems="center"
                 gap="0.5rem"
                 justifyContent={"flex-start"}
+                sx={{ flexShrink: 0 }}
               >
                 <LocalPhoneIcon />
-                <Typography variant="caption">{getTelNo()}</Typography>
+                <Typography
+                  variant="caption"
+                  title={getTelNo()}
+                  sx={{ whiteSpace: "nowrap" }}
+                >
+                  {getTelNo()}
+                </Typography>
               </Stack>
             )}
           </Stack>
@@ -513,9 +539,11 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                   lineHeight: "1rem",
                   padding: "0.25rem 0.5rem",
                   backgroundColor: theme.palette.grey[200],
-                  borderRadius: "4rem"
+                  borderRadius: "4rem",
+                  maxWidth: "8rem"
                 }}
                 max={3}
+                isTooltipEnabled
                 showHoverModal
                 modalPosition={"right"}
               />

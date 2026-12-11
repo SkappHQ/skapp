@@ -13,6 +13,7 @@ interface Props {
   showHoverModal?: boolean;
   modalPosition?: PopperOwnProps["placement"];
   hoverStyles?: SxProps;
+  isTooltipEnabled?: boolean;
 }
 
 const StyledPopper = styled(Popper)`
@@ -25,7 +26,8 @@ const BasicChipGroup: FC<Props> = ({
   chipStyles,
   showHoverModal,
   modalPosition,
-  hoverStyles
+  hoverStyles,
+  isTooltipEnabled
 }) => {
   const theme: Theme = useTheme();
   const anchorElement = useRef<HTMLDivElement>(null);
@@ -50,6 +52,7 @@ const BasicChipGroup: FC<Props> = ({
               chipStyles={chipStyles}
               tabIndex={-1}
               ariaHidden={true}
+              isTooltipEnabled={isTooltipEnabled}
             />
           ) : null
         )}
