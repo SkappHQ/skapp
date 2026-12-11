@@ -437,27 +437,19 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                 }}
               >
                 <MailIcon />
-                {cardData.email.length > MAX_EMAIL_LENGTH ? (
-                  <Box sx={{ minWidth: 0 }}>
-                    <Tooltip
-                      content={cardData.email}
-                      position="bottom"
-                      fullWidth
+                <Box sx={{ minWidth: 0 }}>
+                  <Tooltip content={cardData.email} position="bottom" fullWidth>
+                    <Typography
+                      variant="caption"
+                      noWrap
+                      sx={{ display: "block" }}
                     >
-                      <Typography
-                        variant="caption"
-                        noWrap
-                        sx={{ display: "block" }}
-                      >
-                        {`${cardData.email.slice(0, MAX_EMAIL_LENGTH)}...`}
-                      </Typography>
-                    </Tooltip>
-                  </Box>
-                ) : (
-                  <Typography variant="caption" noWrap>
-                    {cardData.email}
-                  </Typography>
-                )}
+                      {cardData.email.length > MAX_EMAIL_LENGTH
+                        ? `${cardData.email.slice(0, MAX_EMAIL_LENGTH)}...`
+                        : cardData.email}
+                    </Typography>
+                  </Tooltip>
+                </Box>
               </Stack>
             )}
             {getTelNo() !== "+" && (
