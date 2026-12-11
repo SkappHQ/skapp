@@ -374,6 +374,7 @@ const Account: NextPage = () => {
         onBackClick={handleBackBtnClick}
         pageHead={translateText(["editAllInfo", "tabTitle"])}
         title={""}
+        isBackButtonVisible
       >
         <Stack direction={"column"}>
           <UserDetailsCentered
