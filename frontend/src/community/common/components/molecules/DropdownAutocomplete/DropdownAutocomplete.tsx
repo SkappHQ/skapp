@@ -112,7 +112,7 @@ const DropdownAutocomplete: FC<Props> = ({
         {tooltip && <Tooltip title={tooltip} maxWidth={toolTipWidth} />}
       </Stack>
 
-      <Autocomplete
+      <Autocomplete<DropDownType, false, boolean, false>
         disablePortal
         id={inputName}
         options={itemList}
@@ -227,8 +227,12 @@ const DropdownAutocomplete: FC<Props> = ({
                 )
         }
         disabled={readOnly || isDisabled}
-        onChange={onChange}
-        value={value}
+        onChange={(event, selected) => {
+          if (selected) {
+            void onChange?.(event, selected);
+          }
+        }}
+        value={value ?? null}
         isOptionEqualToValue={(option, value) => option.value === value.value}
       />
       {!!error && (
