@@ -33,6 +33,8 @@ public class PeopleConstants {
 
 	public static final String FIELD_TIN = "TIN";
 
+	public static final String FIELD_WORK_EMAIL = "Work Email";
+
 	public static final String DELETED_PREFIX = "DELETED_";
 
 	public static final int MAXIMUM_HOLIDAYS_PER_DAY = 3;

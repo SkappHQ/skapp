@@ -2514,7 +2514,8 @@ public class PeopleServiceImpl implements PeopleService {
 	private void handleValidationException(EmployeeBulkDto employeeBulkDto, ValidationException e,
 			List<EmployeeBulkResponseDto> results) {
 		boolean isRowValidation = e
-			.getMessageKey() == PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED;
+			.getMessageKey() == PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED
+				&& e.getValidationErrors() != null;
 		List<String> errors = isRowValidation ? e.getValidationErrors() : List.of(e.getMessage());
 		results.addAll(errors.stream().map(error -> createErrorResponse(employeeBulkDto, error)).toList());
 	}
@@ -2712,15 +2713,15 @@ public class PeopleServiceImpl implements PeopleService {
 	private void validateMandatoryFields(EmployeeBulkDto employeeBulkDto, List<String> errors) {
 		List<String> missedFields = new ArrayList<>();
 
-		if (employeeBulkDto.getFirstName() == null) {
-			missedFields.add("First name");
+		if (StringUtils.isBlank(employeeBulkDto.getFirstName())) {
+			missedFields.add(PeopleConstants.FIELD_FIRST_NAME);
 		}
-		if (employeeBulkDto.getLastName() == null) {
-			missedFields.add("Last name");
+		if (StringUtils.isBlank(employeeBulkDto.getLastName())) {
+			missedFields.add(PeopleConstants.FIELD_LAST_NAME);
 		}
 
-		if (employeeBulkDto.getWorkEmail() == null) {
-			missedFields.add("Work Email");
+		if (StringUtils.isBlank(employeeBulkDto.getWorkEmail())) {
+			missedFields.add(PeopleConstants.FIELD_WORK_EMAIL);
 		}
 
 		for (String missedField : missedFields) {
@@ -2818,7 +2819,7 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	private void validateUserEmail(String workEmail, List<String> errors) {
-		if (workEmail == null) {
+		if (StringUtils.isBlank(workEmail)) {
 			return;
 		}
 
