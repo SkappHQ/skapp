@@ -1,12 +1,13 @@
 import { ParseResult } from "papaparse";
 
+import { toCsvRow } from "~community/common/utils/bulkUploadUtils";
 import { MAX_BULK_ASSIGN_ROWS } from "~community/leave/constants/leavePolicyConstants";
 import {
   BulkAssignCsvError,
   BulkAssignCsvHeaders
 } from "~community/leave/types/LeavePolicyTypes";
 
-import { toCsvRow, validateBulkAssignCsv } from "../bulkAssignPolicyUtils";
+import { validateBulkAssignCsv } from "../bulkAssignPolicyUtils";
 
 const headers: BulkAssignCsvHeaders = {
   employeeEmail: "Employee Email",

@@ -1,4 +1,17 @@
+import { CSV_DELIMITER } from "~community/common/constants/stringConstants";
 import { BulkUploadResponse } from "~community/common/types/BulkUploadTypes";
+
+// Spreadsheets evaluate a leading =, +, - or @ as a formula even inside a quoted
+// field, so any value starting with one is prefixed with a single quote.
+const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r]/;
+
+export const toCsvRow = (values: string[]): string =>
+  values
+    .map(
+      (value) =>
+        `"${value.replace(FORMULA_TRIGGER_REGEX, "'$&").replaceAll('"', '""')}"`
+    )
+    .join(CSV_DELIMITER);
 
 export const createCSV = (
   stream: ReadableStream<Uint8Array>,

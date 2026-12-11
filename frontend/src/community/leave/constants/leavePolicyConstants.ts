@@ -28,8 +28,6 @@ export const MIN_WAITING_PERIOD_DAYS = 1;
 
 export const MAX_BULK_ASSIGN_ROWS = 1000;
 
-export const CSV_DELIMITER = ",";
-
 export const CARRYOVER_EXPIRY_DATE_FORMAT = "MM-dd";
 
 export const CARRYOVER_EXPIRY_REFERENCE_YEAR = 2025;

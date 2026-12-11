@@ -97,4 +97,6 @@ export const HYPHEN = "-";
 
 export const UNDERSCORE = "_";
 
+export const CSV_DELIMITER = ",";
+
 export const SPACED_HYPHEN = " - ";

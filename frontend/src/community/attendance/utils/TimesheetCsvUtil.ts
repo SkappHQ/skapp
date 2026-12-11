@@ -7,7 +7,7 @@ import {
   UNDERSCORE
 } from "~community/common/constants/stringConstants";
 import { ManagerTeamType } from "~community/common/types/CommonTypes";
-import { createCSV } from "~community/common/utils/bulkUploadUtils";
+import { createCSV, toCsvRow } from "~community/common/utils/bulkUploadUtils";
 import { concatStrings } from "~community/common/utils/commonUtil";
 import {
   convertDateToFormat,
@@ -85,9 +85,11 @@ export const downloadManagerTimesheetCsv = (
       controller.enqueue(headerString);
       for (const item of recordData?.items || []) {
         const { employee, timeRecords } = item;
-        const jobFamilyName = `"${(employee?.jobFamily?.name ?? "").replaceAll('"', '""')}"`;
-        const jobTitleName = `"${(employee?.jobTitle?.name ?? "").replaceAll('"', '""')}"`;
-        const employeeDetailsString = `${employee?.employee?.firstName} ${employee?.employee?.lastName},${jobFamilyName},${jobTitleName},`;
+        const jobDetailsString = toCsvRow([
+          employee?.jobFamily?.name ?? "",
+          employee?.jobTitle?.name ?? ""
+        ]);
+        const employeeDetailsString = `${employee?.employee?.firstName} ${employee?.employee?.lastName},${jobDetailsString},`;
         let workedHoursString = "";
         timeRecords?.forEach((record) => {
           workedHoursString =

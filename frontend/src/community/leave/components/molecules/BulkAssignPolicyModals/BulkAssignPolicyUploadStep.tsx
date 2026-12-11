@@ -4,16 +4,14 @@ import { FC, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import DragAndDropField from "~community/common/components/molecules/DragAndDropField/DragAndDropField";
+import { CSV_DELIMITER } from "~community/common/constants/stringConstants";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { FileUploadType } from "~community/common/types/CommonTypes";
 import { IconName } from "~community/common/types/IconTypes";
 import { useBulkAssignLeavePolicies } from "~community/leave/api/LeavePolicyAssignmentApi";
-import {
-  CSV_DELIMITER,
-  MAX_BULK_ASSIGN_ROWS
-} from "~community/leave/constants/leavePolicyConstants";
+import { MAX_BULK_ASSIGN_ROWS } from "~community/leave/constants/leavePolicyConstants";
 import useBulkAssignCsvHeaders from "~community/leave/hooks/useBulkAssignCsvHeaders";
 import {
   BulkAssignCsvError,
