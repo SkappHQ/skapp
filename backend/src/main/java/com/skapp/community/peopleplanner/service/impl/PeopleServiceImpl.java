@@ -2511,6 +2511,12 @@ public class PeopleServiceImpl implements PeopleService {
 		results.add(bulkResponseDto);
 	}
 
+	private void handleValidationException(EmployeeBulkDto employeeBulkDto, ValidationException e,
+			List<EmployeeBulkResponseDto> results) {
+		List<String> errors = e.getValidationErrors() != null ? e.getValidationErrors() : List.of(e.getMessage());
+		results.addAll(errors.stream().map(error -> createErrorResponse(employeeBulkDto, error)).toList());
+	}
+
 	private EmployeeBulkResponseDto createSuccessResponse(EmployeeBulkDto employeeBulkDto, String message) {
 		EmployeeBulkResponseDto bulkResponseDto = new EmployeeBulkResponseDto();
 		bulkResponseDto.setEmail(employeeBulkDto.getWorkEmail() != null ? employeeBulkDto.getWorkEmail()
@@ -2556,8 +2562,10 @@ public class PeopleServiceImpl implements PeopleService {
 			.filter(responseDto -> responseDto.getStatus() == BulkItemStatus.ERROR)
 			.toList();
 
-		int successCount = totalSize - errorResults.size();
-		errorResponseDto.setBulkStatusSummary(new BulkStatusSummary(successCount, errorResults.size()));
+		int successCount = (int) results.stream()
+			.filter(responseDto -> responseDto.getStatus() == BulkItemStatus.SUCCESS)
+			.count();
+		errorResponseDto.setBulkStatusSummary(new BulkStatusSummary(successCount, totalSize - successCount));
 		errorResponseDto.setBulkRecordErrorLogs(errorResults);
 		outValues.set(new ResponseEntityDto(false, errorResponseDto));
 
@@ -2572,7 +2580,7 @@ public class PeopleServiceImpl implements PeopleService {
 		if (!validationErrors.isEmpty()) {
 			throw new ValidationException(
 					PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED,
-					List.of(validationErrors.getFirst()));
+					validationErrors);
 		}
 
 		if (employeeBulkDto.getIdentificationNo() != null)
@@ -2699,7 +2707,7 @@ public class PeopleServiceImpl implements PeopleService {
 		}
 	}
 
-	private void validateMandatoryFields(EmployeeBulkDto employeeBulkDto) {
+	private void validateMandatoryFields(EmployeeBulkDto employeeBulkDto, List<String> errors) {
 		List<String> missedFields = new ArrayList<>();
 
 		if (employeeBulkDto.getFirstName() == null) {
@@ -2713,9 +2721,9 @@ public class PeopleServiceImpl implements PeopleService {
 			missedFields.add("Work Email");
 		}
 
-		if (!missedFields.isEmpty()) {
-			throw new ValidationException(PeopleMessageConstant.PEOPLE_ERROR_MISSING_USER_BULK_MANDATORY_FIELDS,
-					List.of(missedFields.getFirst()));
+		for (String missedField : missedFields) {
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_MISSING_USER_BULK_MANDATORY_FIELDS,
+					new Object[] { missedField }));
 		}
 	}
 
@@ -2808,7 +2816,11 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	private void validateUserEmail(String workEmail, List<String> errors) {
-		if (workEmail != null && (workEmail.matches(Validation.EMAIL_REGEX))) {
+		if (workEmail == null) {
+			return;
+		}
+
+		if (workEmail.matches(Validation.EMAIL_REGEX)) {
 			Optional<User> userBulkDtoUser = userDao.findByEmail(workEmail);
 			if (userBulkDtoUser.isPresent()) {
 				errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_USER_EMAIL_ALREADY_EXIST));
@@ -2818,17 +2830,15 @@ public class PeopleServiceImpl implements PeopleService {
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_EMAIL));
 		}
 
-		if (workEmail != null && workEmail.length() > PeopleConstants.MAX_EMAIL_LENGTH)
+		if (workEmail.length() > PeopleConstants.MAX_EMAIL_LENGTH)
 			errors.add(messageUtil.getMessage(CommonMessageConstant.COMMON_ERROR_VALIDATION_EMAIL_LENGTH,
 					new Object[] { PeopleConstants.MAX_EMAIL_LENGTH }));
 
-		if (workEmail != null) {
-			try {
-				enterpriseValidations(workEmail);
-			}
-			catch (Exception e) {
-				errors.add(e.getMessage());
-			}
+		try {
+			enterpriseValidations(workEmail);
+		}
+		catch (Exception e) {
+			errors.add(e.getMessage());
 		}
 	}
 
@@ -3021,11 +3031,11 @@ public class PeopleServiceImpl implements PeopleService {
 	private List<String> validateEmployeeBulkDto(EmployeeBulkDto employeeBulkDto) {
 		List<String> errors = new ArrayList<>();
 
-		validateMandatoryFields(employeeBulkDto);
+		validateMandatoryFields(employeeBulkDto, errors);
 
 		if (employeeBulkDto.getTimeZone() != null && !employeeBulkDto.getTimeZone().isBlank()
 				&& !DateTimeUtils.isValidTimeZone(employeeBulkDto.getTimeZone())) {
-			throw new EntityNotFoundException(PeopleMessageConstant.PEOPLE_ERROR_INVALID_TIMEZONE);
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_TIMEZONE));
 		}
 
 		if (employeeBulkDto.getIdentificationNo() != null)
@@ -3107,6 +3117,9 @@ public class PeopleServiceImpl implements PeopleService {
 			}
 			catch (DataIntegrityViolationException e) {
 				handleDataIntegrityException(employeeBulkDto, e, results);
+			}
+			catch (ValidationException e) {
+				handleValidationException(employeeBulkDto, e, results);
 			}
 			catch (Exception e) {
 				handleGeneralException(employeeBulkDto, e, results);
