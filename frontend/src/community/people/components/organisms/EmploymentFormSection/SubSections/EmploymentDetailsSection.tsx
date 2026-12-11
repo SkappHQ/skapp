@@ -54,7 +54,7 @@ interface Props {
   isUpdate?: boolean;
   isProfileView?: boolean;
   isInputsDisabled?: boolean;
-  isEmployee?: boolean;
+  shouldHideSupervisors?: boolean;
 }
 
 const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
@@ -64,7 +64,7 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
       isUpdate = false,
       isProfileView = false,
       isInputsDisabled = false,
-      isEmployee = false
+      shouldHideSupervisors = false
     }: Props,
     ref
   ) => {
@@ -405,7 +405,7 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
               )}
             </Grid>
 
-            {!isEmployee && (
+            {!shouldHideSupervisors && (
               <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 <AvatarSearch
                   id="primary-manager-search"
@@ -439,7 +439,7 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
               </Grid>
             )}
 
-            {isMultiLevelApprovalEnabled && !isEmployee && (
+            {isMultiLevelApprovalEnabled && !shouldHideSupervisors && (
               <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 <AvatarSearch
                   id="request-authorizer-search"
@@ -483,13 +483,8 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
               </Grid>
             )}
 
-            {!isEmployee && (
-              <Grid
-                size={{ xs: 12, md: 6, xl: 4 }}
-                sx={{
-                  display: isMultiLevelApprovalEnabled ? "none" : "block"
-                }}
-              >
+            {!shouldHideSupervisors && !isMultiLevelApprovalEnabled && (
+              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 {!isProTier ? (
                   <AvatarSearch
                     id="secondary-manager-search"

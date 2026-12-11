@@ -34,8 +34,8 @@ const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
   const isManager =
     isLeaveManager || isLeaveAdmin || isAttendanceManager || isAttendanceAdmin;
 
-  const canViewSupervisors =
-    isSuperAdmin || isPeopleAdmin || isPeopleManager || isManager;
+  const shouldHideSupervisors =
+    !isSuperAdmin && !isPeopleAdmin && !isPeopleManager;
 
   const getSections = () => {
     switch (currentStep) {
@@ -59,7 +59,7 @@ const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
         return (
           <EmploymentDetailsSection
             isReadOnly={true}
-            isEmployee={!canViewSupervisors}
+            shouldHideSupervisors={shouldHideSupervisors}
           />
         );
       case EditPeopleFormTypes.timesheet:
