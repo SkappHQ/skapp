@@ -438,13 +438,25 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
               >
                 <MailIcon />
                 {cardData.email.length > MAX_EMAIL_LENGTH ? (
-                  <Tooltip content={cardData.email} position="bottom" fullWidth>
-                    <Typography variant="caption" sx={{ display: "block" }}>
-                      {`${cardData.email.slice(0, MAX_EMAIL_LENGTH)}...`}
-                    </Typography>
-                  </Tooltip>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Tooltip
+                      content={cardData.email}
+                      position="bottom"
+                      fullWidth
+                    >
+                      <Typography
+                        variant="caption"
+                        noWrap
+                        sx={{ display: "block" }}
+                      >
+                        {`${cardData.email.slice(0, MAX_EMAIL_LENGTH)}...`}
+                      </Typography>
+                    </Tooltip>
+                  </Box>
                 ) : (
-                  <Typography variant="caption">{cardData.email}</Typography>
+                  <Typography variant="caption" noWrap>
+                    {cardData.email}
+                  </Typography>
                 )}
               </Stack>
             )}
