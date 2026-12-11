@@ -99,4 +99,10 @@ export const UNDERSCORE = "_";
 
 export const CSV_DELIMITER = ",";
 
+export const DOUBLE_QUOTE = '"';
+
+export const ESCAPED_DOUBLE_QUOTE = '""';
+
+export const CSV_FORMULA_ESCAPE = "'$&";
+
 export const SPACED_HYPHEN = " - ";
