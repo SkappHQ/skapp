@@ -1,19 +1,23 @@
 import {
-  CSV_DELIMITER,
-  CSV_FORMULA_ESCAPE,
+  COMMA,
   DOUBLE_QUOTE,
-  ESCAPED_DOUBLE_QUOTE
+  SINGLE_QUOTE
 } from "~community/common/constants/stringConstants";
 import { csvFormulaTriggerPattern } from "~community/common/regex/regexPatterns";
 import { BulkUploadResponse } from "~community/common/types/BulkUploadTypes";
 
 export const toCsvRow = (values: string[]): string =>
   values
-    .map(
-      (value) =>
-        `${DOUBLE_QUOTE}${value.replace(csvFormulaTriggerPattern(), CSV_FORMULA_ESCAPE).replaceAll(DOUBLE_QUOTE, ESCAPED_DOUBLE_QUOTE)}${DOUBLE_QUOTE}`
-    )
-    .join(CSV_DELIMITER);
+    .map((value) => {
+      const escapedValue = value
+        .replace(
+          csvFormulaTriggerPattern(),
+          (match) => `${SINGLE_QUOTE}${match}`
+        )
+        .replaceAll(DOUBLE_QUOTE, `${DOUBLE_QUOTE}${DOUBLE_QUOTE}`);
+      return `${DOUBLE_QUOTE}${escapedValue}${DOUBLE_QUOTE}`;
+    })
+    .join(COMMA);
 
 export const createCSV = (
   stream: ReadableStream<Uint8Array>,
