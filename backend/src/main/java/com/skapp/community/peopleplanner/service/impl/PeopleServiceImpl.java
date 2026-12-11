@@ -1168,46 +1168,37 @@ public class PeopleServiceImpl implements PeopleService {
 			employee.setEmployeeEmergencies(new ArrayList<>());
 		}
 
-		List<EmployeeEmergency> result = new ArrayList<>();
+		updateEmergencyContact(employee, requestDto.getEmergency().getPrimaryEmergencyContact(), true);
+		updateEmergencyContact(employee, requestDto.getEmergency().getSecondaryEmergencyContact(), false);
+	}
 
-		if (requestDto.getEmergency().getPrimaryEmergencyContact() != null) {
-			EmployeeEmergency primary = employee.getEmployeeEmergencies()
-				.stream()
-				.filter(contact -> contact.getIsPrimary() == true)
-				.findFirst()
-				.orElse(new EmployeeEmergency());
-
-			primary.setEmployee(employee);
-			primary.setIsPrimary(true);
-
-			EmployeeEmergencyContactDetailsDto dto = requestDto.getEmergency().getPrimaryEmergencyContact();
-			CommonModuleUtils.setIfExists(dto::getName, primary::setName);
-			CommonModuleUtils.setIfExists(dto::getRelationship, primary::setEmergencyRelationship);
-			CommonModuleUtils.setIfExists(dto::getContactNo, primary::setContactNo);
-
-			result.add(primary);
+	private void updateEmergencyContact(Employee employee, EmployeeEmergencyContactDetailsDto contactDto,
+			boolean isPrimary) {
+		if (contactDto == null) {
+			return;
 		}
 
-		if (requestDto.getEmergency().getSecondaryEmergencyContact() != null) {
-			EmployeeEmergency secondary = employee.getEmployeeEmergencies()
-				.stream()
-				.filter(contact -> contact.getIsPrimary() == false)
-				.findFirst()
-				.orElse(new EmployeeEmergency());
+		EmployeeEmergency emergencyContact = employee.getEmployeeEmergencies()
+			.stream()
+			.filter(contact -> Boolean.valueOf(isPrimary).equals(contact.getIsPrimary()))
+			.findFirst()
+			.orElse(null);
 
-			secondary.setEmployee(employee);
-			secondary.setIsPrimary(false);
-
-			EmployeeEmergencyContactDetailsDto dto = requestDto.getEmergency().getSecondaryEmergencyContact();
-			CommonModuleUtils.setIfExists(dto::getName, secondary::setName);
-			CommonModuleUtils.setIfExists(dto::getRelationship, secondary::setEmergencyRelationship);
-			CommonModuleUtils.setIfExists(dto::getContactNo, secondary::setContactNo);
-
-			result.add(secondary);
+		if (emergencyContact == null && isPrimary && !employee.getEmployeeEmergencies().isEmpty()) {
+			emergencyContact = employee.getEmployeeEmergencies().getFirst();
+			emergencyContact.setIsPrimary(true);
 		}
 
-		employee.getEmployeeEmergencies().clear();
-		employee.getEmployeeEmergencies().addAll(result);
+		if (emergencyContact == null) {
+			emergencyContact = new EmployeeEmergency();
+			emergencyContact.setEmployee(employee);
+			emergencyContact.setIsPrimary(isPrimary);
+			employee.getEmployeeEmergencies().add(emergencyContact);
+		}
+
+		CommonModuleUtils.setIfExists(contactDto::getName, emergencyContact::setName);
+		CommonModuleUtils.setIfExists(contactDto::getRelationship, emergencyContact::setEmergencyRelationship);
+		CommonModuleUtils.setIfExists(contactDto::getContactNo, emergencyContact::setContactNo);
 	}
 
 	private void processEmployeeVisas(CreateEmployeeRequestDto requestDto, Employee employee) {
