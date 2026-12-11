@@ -2514,8 +2514,7 @@ public class PeopleServiceImpl implements PeopleService {
 	private void handleValidationException(EmployeeBulkDto employeeBulkDto, ValidationException e,
 			List<EmployeeBulkResponseDto> results) {
 		boolean isRowValidation = e
-			.getMessageKey() == PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED
-				&& e.getValidationErrors() != null;
+			.getMessageKey() == PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED;
 		List<String> errors = isRowValidation ? e.getValidationErrors() : List.of(e.getMessage());
 		results.addAll(errors.stream().map(error -> createErrorResponse(employeeBulkDto, error)).toList());
 	}
