@@ -50,7 +50,7 @@ const BasicChipGroup: FC<Props> = ({
 
           if (isTooltipEnabled) {
             return (
-              <Tooltip key={index} content={item} position="bottom">
+              <Tooltip key={item} content={item} position="bottom">
                 <BasicChip
                   label={item}
                   chipStyles={chipStyles}
