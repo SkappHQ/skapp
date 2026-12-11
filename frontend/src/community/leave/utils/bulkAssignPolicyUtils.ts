@@ -20,6 +20,8 @@ const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r]/;
 
 const MULTIPLE_WHITESPACE_REGEX = /\s+/g;
 
+const TRAILING_BRACKETED_HINT_REGEX = /\([^)]*\)\s*$/;
+
 export const toCsvRow = (values: string[]): string =>
   values
     .map(
@@ -35,7 +37,11 @@ const toCsvValues = (row: BulkAssignCsvHeaders): string[] => [
 ];
 
 const normalizeHeader = (header: string): string =>
-  header.trim().toLowerCase().replaceAll(MULTIPLE_WHITESPACE_REGEX, " ");
+  header
+    .replace(TRAILING_BRACKETED_HINT_REGEX, "")
+    .trim()
+    .toLowerCase()
+    .replaceAll(MULTIPLE_WHITESPACE_REGEX, " ");
 
 const getCell = (
   row: Record<string, string | undefined>,
