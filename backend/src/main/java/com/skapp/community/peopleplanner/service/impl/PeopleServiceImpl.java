@@ -2287,7 +2287,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 		if (socialSecurityNumber != null && socialSecurityNumber.length() > PeopleConstants.MAX_SSN_LENGTH)
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_SSN_LENGTH, "First Name" }));
+					new Object[] { PeopleConstants.MAX_SSN_LENGTH, PeopleConstants.FIELD_SSN }));
 	}
 
 	public void validatePayrollIdInBulk(String payrollId, List<String> errors) {
@@ -2297,7 +2297,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 		if (payrollId.length() > PeopleConstants.MAX_PAYROLL_ID_LENGTH) {
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_PAYROLL_ID_LENGTH, "Payroll ID" }));
+					new Object[] { PeopleConstants.MAX_PAYROLL_ID_LENGTH, PeopleConstants.FIELD_PAYROLL_ID }));
 		}
 
 		if (employeeDao.existsByPayrollIdAndEmployeeIdNot(payrollId, null)) {
@@ -2312,7 +2312,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 		if (tin.length() > PeopleConstants.MAX_TIN_LENGTH) {
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_TIN_LENGTH, "TIN" }));
+					new Object[] { PeopleConstants.MAX_TIN_LENGTH, PeopleConstants.FIELD_TIN }));
 		}
 
 		if (employeeDao.existsByTinAndEmployeeIdNot(tin, null)) {
@@ -2370,14 +2370,14 @@ public class PeopleServiceImpl implements PeopleService {
 	public void validateFirstName(String firstName, List<String> errors) {
 		if (firstName != null && firstName.length() > PeopleConstants.MAX_NAME_LENGTH)
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_NAME_LENGTH, "First Name" }));
+					new Object[] { PeopleConstants.MAX_NAME_LENGTH, PeopleConstants.FIELD_FIRST_NAME }));
 
 	}
 
 	public void validateLastName(String lastName, List<String> errors) {
 		if (lastName != null && lastName.length() > PeopleConstants.MAX_NAME_LENGTH)
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_NAME_LENGTH, "Last Name" }));
+					new Object[] { PeopleConstants.MAX_NAME_LENGTH, PeopleConstants.FIELD_LAST_NAME }));
 	}
 
 	public void validateEmergencyContactName(String name, List<String> errors) {
@@ -2511,6 +2511,14 @@ public class PeopleServiceImpl implements PeopleService {
 		results.add(bulkResponseDto);
 	}
 
+	private void handleValidationException(EmployeeBulkDto employeeBulkDto, ValidationException e,
+			List<EmployeeBulkResponseDto> results) {
+		boolean isRowValidation = e
+			.getMessageKey() == PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED;
+		List<String> errors = isRowValidation ? e.getValidationErrors() : List.of(e.getMessage());
+		results.addAll(errors.stream().map(error -> createErrorResponse(employeeBulkDto, error)).toList());
+	}
+
 	private EmployeeBulkResponseDto createSuccessResponse(EmployeeBulkDto employeeBulkDto, String message) {
 		EmployeeBulkResponseDto bulkResponseDto = new EmployeeBulkResponseDto();
 		bulkResponseDto.setEmail(employeeBulkDto.getWorkEmail() != null ? employeeBulkDto.getWorkEmail()
@@ -2556,8 +2564,10 @@ public class PeopleServiceImpl implements PeopleService {
 			.filter(responseDto -> responseDto.getStatus() == BulkItemStatus.ERROR)
 			.toList();
 
-		int successCount = totalSize - errorResults.size();
-		errorResponseDto.setBulkStatusSummary(new BulkStatusSummary(successCount, errorResults.size()));
+		int successCount = (int) results.stream()
+			.filter(responseDto -> responseDto.getStatus() == BulkItemStatus.SUCCESS)
+			.count();
+		errorResponseDto.setBulkStatusSummary(new BulkStatusSummary(successCount, totalSize - successCount));
 		errorResponseDto.setBulkRecordErrorLogs(errorResults);
 		outValues.set(new ResponseEntityDto(false, errorResponseDto));
 
@@ -2572,7 +2582,7 @@ public class PeopleServiceImpl implements PeopleService {
 		if (!validationErrors.isEmpty()) {
 			throw new ValidationException(
 					PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED,
-					List.of(validationErrors.getFirst()));
+					validationErrors);
 		}
 
 		if (employeeBulkDto.getIdentificationNo() != null)
@@ -2699,23 +2709,23 @@ public class PeopleServiceImpl implements PeopleService {
 		}
 	}
 
-	private void validateMandatoryFields(EmployeeBulkDto employeeBulkDto) {
+	private void validateMandatoryFields(EmployeeBulkDto employeeBulkDto, List<String> errors) {
 		List<String> missedFields = new ArrayList<>();
 
-		if (employeeBulkDto.getFirstName() == null) {
-			missedFields.add("First name");
+		if (StringUtils.isBlank(employeeBulkDto.getFirstName())) {
+			missedFields.add(PeopleConstants.FIELD_FIRST_NAME);
 		}
-		if (employeeBulkDto.getLastName() == null) {
-			missedFields.add("Last name");
-		}
-
-		if (employeeBulkDto.getWorkEmail() == null) {
-			missedFields.add("Work Email");
+		if (StringUtils.isBlank(employeeBulkDto.getLastName())) {
+			missedFields.add(PeopleConstants.FIELD_LAST_NAME);
 		}
 
-		if (!missedFields.isEmpty()) {
-			throw new ValidationException(PeopleMessageConstant.PEOPLE_ERROR_MISSING_USER_BULK_MANDATORY_FIELDS,
-					List.of(missedFields.getFirst()));
+		if (StringUtils.isBlank(employeeBulkDto.getWorkEmail())) {
+			missedFields.add(PeopleConstants.FIELD_WORK_EMAIL);
+		}
+
+		for (String missedField : missedFields) {
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_MISSING_USER_BULK_MANDATORY_FIELDS,
+					new Object[] { missedField }));
 		}
 	}
 
@@ -2808,7 +2818,11 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	private void validateUserEmail(String workEmail, List<String> errors) {
-		if (workEmail != null && (workEmail.matches(Validation.EMAIL_REGEX))) {
+		if (StringUtils.isBlank(workEmail)) {
+			return;
+		}
+
+		if (workEmail.matches(Validation.EMAIL_REGEX)) {
 			Optional<User> userBulkDtoUser = userDao.findByEmail(workEmail);
 			if (userBulkDtoUser.isPresent()) {
 				errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_USER_EMAIL_ALREADY_EXIST));
@@ -2818,17 +2832,15 @@ public class PeopleServiceImpl implements PeopleService {
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_EMAIL));
 		}
 
-		if (workEmail != null && workEmail.length() > PeopleConstants.MAX_EMAIL_LENGTH)
+		if (workEmail.length() > PeopleConstants.MAX_EMAIL_LENGTH)
 			errors.add(messageUtil.getMessage(CommonMessageConstant.COMMON_ERROR_VALIDATION_EMAIL_LENGTH,
 					new Object[] { PeopleConstants.MAX_EMAIL_LENGTH }));
 
-		if (workEmail != null) {
-			try {
-				enterpriseValidations(workEmail);
-			}
-			catch (Exception e) {
-				errors.add(e.getMessage());
-			}
+		try {
+			enterpriseValidations(workEmail);
+		}
+		catch (Exception e) {
+			errors.add(e.getMessage());
 		}
 	}
 
@@ -3021,11 +3033,11 @@ public class PeopleServiceImpl implements PeopleService {
 	private List<String> validateEmployeeBulkDto(EmployeeBulkDto employeeBulkDto) {
 		List<String> errors = new ArrayList<>();
 
-		validateMandatoryFields(employeeBulkDto);
+		validateMandatoryFields(employeeBulkDto, errors);
 
 		if (employeeBulkDto.getTimeZone() != null && !employeeBulkDto.getTimeZone().isBlank()
 				&& !DateTimeUtils.isValidTimeZone(employeeBulkDto.getTimeZone())) {
-			throw new EntityNotFoundException(PeopleMessageConstant.PEOPLE_ERROR_INVALID_TIMEZONE);
+			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_INVALID_TIMEZONE));
 		}
 
 		if (employeeBulkDto.getIdentificationNo() != null)
@@ -3107,6 +3119,9 @@ public class PeopleServiceImpl implements PeopleService {
 			}
 			catch (DataIntegrityViolationException e) {
 				handleDataIntegrityException(employeeBulkDto, e, results);
+			}
+			catch (ValidationException e) {
+				handleValidationException(employeeBulkDto, e, results);
 			}
 			catch (Exception e) {
 				handleGeneralException(employeeBulkDto, e, results);
