@@ -2297,7 +2297,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 		if (payrollId.length() > PeopleConstants.MAX_PAYROLL_ID_LENGTH) {
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_PAYROLL_ID_LENGTH, "Payroll ID" }));
+					new Object[] { PeopleConstants.MAX_PAYROLL_ID_LENGTH, PeopleConstants.FIELD_PAYROLL_ID }));
 		}
 
 		if (employeeDao.existsByPayrollIdAndEmployeeIdNot(payrollId, null)) {
@@ -2312,7 +2312,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 		if (tin.length() > PeopleConstants.MAX_TIN_LENGTH) {
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_TIN_LENGTH, "TIN" }));
+					new Object[] { PeopleConstants.MAX_TIN_LENGTH, PeopleConstants.FIELD_TIN }));
 		}
 
 		if (employeeDao.existsByTinAndEmployeeIdNot(tin, null)) {
@@ -2370,14 +2370,14 @@ public class PeopleServiceImpl implements PeopleService {
 	public void validateFirstName(String firstName, List<String> errors) {
 		if (firstName != null && firstName.length() > PeopleConstants.MAX_NAME_LENGTH)
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_NAME_LENGTH, "First Name" }));
+					new Object[] { PeopleConstants.MAX_NAME_LENGTH, PeopleConstants.FIELD_FIRST_NAME }));
 
 	}
 
 	public void validateLastName(String lastName, List<String> errors) {
 		if (lastName != null && lastName.length() > PeopleConstants.MAX_NAME_LENGTH)
 			errors.add(messageUtil.getMessage(PeopleMessageConstant.PEOPLE_ERROR_EXCEEDING_MAX_CHARACTER_LIMIT,
-					new Object[] { PeopleConstants.MAX_NAME_LENGTH, "Last Name" }));
+					new Object[] { PeopleConstants.MAX_NAME_LENGTH, PeopleConstants.FIELD_LAST_NAME }));
 	}
 
 	public void validateEmergencyContactName(String name, List<String> errors) {
@@ -2513,7 +2513,9 @@ public class PeopleServiceImpl implements PeopleService {
 
 	private void handleValidationException(EmployeeBulkDto employeeBulkDto, ValidationException e,
 			List<EmployeeBulkResponseDto> results) {
-		List<String> errors = e.getValidationErrors() != null ? e.getValidationErrors() : List.of(e.getMessage());
+		boolean isRowValidation = e
+			.getMessageKey() == PeopleMessageConstant.PEOPLE_ERROR_USER_ENTITLEMENT_BULK_UPLOAD_VALIDATION_FAILED;
+		List<String> errors = isRowValidation ? e.getValidationErrors() : List.of(e.getMessage());
 		results.addAll(errors.stream().map(error -> createErrorResponse(employeeBulkDto, error)).toList());
 	}
 
