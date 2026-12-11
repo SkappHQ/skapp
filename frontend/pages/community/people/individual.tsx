@@ -131,6 +131,8 @@ const Individual: NextPage = () => {
           <>
             <IndividualEmployeeTimeReportSection
               selectedUser={Number(viewEmployeeId)}
+              employeeFirstName={employee?.firstName}
+              employeeLastName={employee?.lastName}
             />
           </>
         );
