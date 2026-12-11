@@ -2,7 +2,6 @@ package com.skapp.community.peopleplanner.payload.request;
 
 import com.skapp.community.peopleplanner.type.BloodGroup;
 import com.skapp.community.peopleplanner.type.Ethnicity;
-import com.skapp.community.peopleplanner.type.MaritalStatus;
 import lombok.Getter;
 import lombok.Setter;
 import tools.jackson.databind.JsonNode;
@@ -27,7 +26,7 @@ public class EmployeeBulkPersonalInfoDto {
 
 	private String nin;
 
-	private MaritalStatus maritalStatus;
+	private String maritalStatus;
 
 	private JsonNode socialMediaDetails;
 

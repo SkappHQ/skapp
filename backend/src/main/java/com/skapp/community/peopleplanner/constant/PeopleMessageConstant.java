@@ -259,7 +259,17 @@ public enum PeopleMessageConstant implements MessageConstant {
 			"api.error.people.validation.primary-supervisor-same-as-request-authorizer"),
 	PEOPLE_ERROR_VALIDATION_OTHER_SUPERVISORS_NOT_ALLOWED("api.error.people.validation.other-supervisors-not-allowed"),
 	PEOPLE_ERROR_INVALID_SEARCH_LIMIT("api.error.people.employee.invalid.search-limit"),
-	PEOPLE_ERROR_INVALID_BULK_BIRTH_DATE("api.error.people.bulk.invalid-birth-date");
+	PEOPLE_ERROR_INVALID_BULK_BIRTH_DATE("api.error.people.bulk.invalid-birth-date"),
+	PEOPLE_ERROR_INVALID_BULK_GENDER("api.error.people.bulk.invalid-gender"),
+	PEOPLE_ERROR_INVALID_BULK_MARITAL_STATUS("api.error.people.bulk.invalid-marital-status"),
+	PEOPLE_ERROR_INVALID_BULK_EMPLOYMENT_TYPE("api.error.people.bulk.invalid-employment-type"),
+	PEOPLE_ERROR_INVALID_BULK_JOINED_DATE("api.error.people.bulk.invalid-joined-date"),
+	PEOPLE_ERROR_INVALID_BULK_TITLE("api.error.people.bulk.invalid-title"),
+	PEOPLE_ERROR_INVALID_BULK_EMERGENCY_RELATIONSHIP("api.error.people.bulk.invalid-emergency-relationship"),
+	PEOPLE_ERROR_INVALID_BULK_CURRENT_EMPLOYMENT_START_DATE(
+			"api.error.people.bulk.invalid-current-employment-start-date"),
+	PEOPLE_ERROR_INVALID_BULK_PROBATION_START_DATE("api.error.people.bulk.invalid-probation-start-date"),
+	PEOPLE_ERROR_INVALID_BULK_PROBATION_END_DATE("api.error.people.bulk.invalid-probation-end-date");
 
 	private final String messageKey;
 
