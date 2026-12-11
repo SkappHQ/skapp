@@ -149,7 +149,7 @@ export const useCheckPolicyLeaveAlreadyNudged = (
 const nudgePolicyLeaveRequestManagers = async (
   leaveRequestId: number
 ): Promise<void> => {
-  await authFetch.get(
+  await authFetch.post(
     policyLeaveReviewEndPoints.NUDGE_POLICY_LEAVE_REQUEST_MANAGERS(
       leaveRequestId
     )
