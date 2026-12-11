@@ -9,7 +9,7 @@ import {
   TableColumn
 } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
-import { ChangeEvent, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import ROUTES from "~community/common/constants/routes";
@@ -55,6 +55,13 @@ const WorkLocationsTable = () => {
       ) ?? [],
     [locationPages]
   );
+
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isLoading || router.query.section !== "work-locations") return;
+    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [isLoading, router.query.section]);
 
   const handleEditClick = (id: number) => {
     router.push(ROUTES.CONFIGURATIONS.WORK_LOCATION_EDIT(id));
@@ -135,7 +142,7 @@ const WorkLocationsTable = () => {
   }));
 
   return (
-    <div className="flex flex-col gap-6 w-full">
+    <div ref={sectionRef} className="flex flex-col gap-6 w-full">
       <h2 className="h2">{translateText(["pageTitle"])}</h2>
       <div className="flex gap-2 items-center justify-between">
         <InputField
