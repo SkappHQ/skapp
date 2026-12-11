@@ -454,14 +454,9 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                 alignItems="center"
                 gap="0.5rem"
                 justifyContent={"flex-start"}
-                sx={{ flexShrink: 0 }}
               >
                 <LocalPhoneIcon />
-                <Typography
-                  variant="caption"
-                  title={getTelNo()}
-                  sx={{ whiteSpace: "nowrap" }}
-                >
+                <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
                   {getTelNo()}
                 </Typography>
               </Stack>
