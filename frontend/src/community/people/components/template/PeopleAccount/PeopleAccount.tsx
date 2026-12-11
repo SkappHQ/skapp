@@ -9,8 +9,6 @@ const PeopleAccount = () => {
 
   const translateText = useTranslator("peopleModule");
 
-  //  handle go back and route change
-
   return (
     <ContentLayout
       pageHead={translateText(["editAllInfo", "tabTitle"])}
