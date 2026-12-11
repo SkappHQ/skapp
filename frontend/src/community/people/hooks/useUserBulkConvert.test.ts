@@ -87,10 +87,7 @@ describe("useUserBulkConvert", () => {
         jobFamily: "Engineering",
         jobTitle: "Software Engineer",
         employeeProgression: {
-          employmentType: "FULL_TIME",
-          startDate: "2023-01-15",
-          endDate: null,
-          isCurrent: true
+          startDate: "2023-01-15"
         }
       }
     ]);
@@ -171,10 +168,7 @@ describe("useUserBulkConvert", () => {
         jobFamily: "HR",
         jobTitle: "HR Manager",
         employeeProgression: {
-          employmentType: null,
-          startDate: null,
-          endDate: null,
-          isCurrent: true
+          startDate: null
         }
       }
     ]);
@@ -260,10 +254,7 @@ describe("useUserBulkConvert", () => {
         jobFamily: "NonExistent",
         jobTitle: "NonExistent",
         employeeProgression: {
-          employmentType: null,
-          startDate: null,
-          endDate: null,
-          isCurrent: true
+          startDate: null
         }
       }
     ]);

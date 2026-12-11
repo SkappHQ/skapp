@@ -3,7 +3,6 @@ import { AccountStatus } from "~community/leave/types/LeaveTypes";
 import { SystemPermissionTypes } from "~community/people/types/AddNewResourceTypes";
 import {
   BulkEmployeeDetails,
-  EmploymentTypes,
   RelationshipTypes
 } from "~community/people/types/EmployeeTypes";
 import { BulkUploadUser } from "~community/people/types/UserBulkUploadTypes";
@@ -111,12 +110,7 @@ const useUserBulkConvert = () => {
           jobFamily: user?.jobFamily,
           jobTitle: user?.jobTitle,
           employeeProgression: {
-            employmentType: user?.employeeType
-              ? (user?.employeeType?.toUpperCase() as EmploymentTypes)
-              : null,
-            startDate: user?.careerProgressionStartDate ?? null,
-            endDate: null,
-            isCurrent: true
+            startDate: user?.careerProgressionStartDate ?? null
           }
         };
 
