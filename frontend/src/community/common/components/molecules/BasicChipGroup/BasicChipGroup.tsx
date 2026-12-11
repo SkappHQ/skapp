@@ -2,7 +2,6 @@ import { Popper, type PopperOwnProps } from "@mui/base";
 import { Box, Fade, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
 import { Stack, type SxProps, styled } from "@mui/system";
-import { Tooltip } from "@skapp/skapp-ui";
 import { type FC, useRef, useState } from "react";
 
 import BasicChip from "../../atoms/Chips/BasicChip/BasicChip";
@@ -45,33 +44,18 @@ const BasicChipGroup: FC<Props> = ({
   return (
     <>
       <Stack direction={"row"} gap="0.25rem">
-        {values?.map((item, index) => {
-          if (index >= max) return null;
-
-          if (isTooltipEnabled) {
-            return (
-              <Tooltip key={index} content={item} position="bottom">
-                <BasicChip
-                  label={item}
-                  chipStyles={chipStyles}
-                  tabIndex={-1}
-                  ariaHidden={true}
-                  withTooltip={false}
-                />
-              </Tooltip>
-            );
-          }
-
-          return (
+        {values?.map((item, index) =>
+          index < max ? (
             <BasicChip
               key={index}
               label={item}
               chipStyles={chipStyles}
               tabIndex={-1}
               ariaHidden={true}
+              isTooltipEnabled={isTooltipEnabled}
             />
-          );
-        })}
+          ) : null
+        )}
         {values?.length > max && (
           <Box
             ref={anchorElement}

@@ -60,7 +60,6 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
   const translateStorageText = useTranslator("StorageToastMessage");
 
   const AVAILABLE_FIELD_COUNT = 2;
-  const MAX_EMAIL_LENGTH = 50;
 
   const { user } = useAuth();
 
@@ -433,20 +432,21 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                 sx={{
                   display: !cardData?.email ? "none" : "flex",
                   minWidth: 0,
-                  maxWidth: "100%",
-                  lineHeight: 0
+                  maxWidth: "100%"
                 }}
               >
                 <MailIcon />
-                {cardData.email.length > MAX_EMAIL_LENGTH ? (
-                  <Tooltip content={cardData.email} position="bottom">
-                    <Typography variant="caption" sx={{ display: "block" }}>
-                      {`${cardData.email.slice(0, MAX_EMAIL_LENGTH)}...`}
+                <Box sx={{ minWidth: 0 }}>
+                  <Tooltip content={cardData.email} position="bottom" fullWidth>
+                    <Typography
+                      variant="caption"
+                      noWrap
+                      sx={{ display: "block" }}
+                    >
+                      {cardData.email}
                     </Typography>
                   </Tooltip>
-                ) : (
-                  <Typography variant="caption">{cardData.email}</Typography>
-                )}
+                </Box>
               </Stack>
             )}
             {getTelNo() !== "+" && (
