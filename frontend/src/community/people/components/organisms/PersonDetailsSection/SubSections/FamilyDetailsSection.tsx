@@ -271,8 +271,11 @@ const FamilyDetailsSection = ({
           </Grid>
         )}
 
-        <Grid size={{ xs: 12, md: 6, xl: 4 }}>
-          {!isInputsDisabled && (
+        {!isInputsDisabled && (
+          <Grid
+            size={{ xs: 12, md: 6, xl: 4 }}
+            sx={{ mt: disableParentName ? "2.25rem" : "1rem" }}
+          >
             <ButtonV2
               onClick={() => handleSubmit()}
               variant={"secondary"}
@@ -298,8 +301,8 @@ const FamilyDetailsSection = ({
                 ? translateButtonText(["saveChanges"])
                 : translateButtonText(["add"])}
             </ButtonV2>
-          )}
-        </Grid>
+          </Grid>
+        )}
 
         {!employee?.personal?.family?.length ? null : (
           <PeopleFormTable
