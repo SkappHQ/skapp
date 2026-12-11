@@ -159,7 +159,7 @@ public class PolicyLeaveController {
 
 	@Operation(summary = "Nudge the supervisors of a pending leave request",
 			description = "Only the employee who raised the request may nudge, and only once a day")
-	@GetMapping("/{id}/nudge")
+	@PostMapping("/{id}/nudge")
 	@PreAuthorize("hasAnyRole('ROLE_LEAVE_EMPLOYEE')")
 	public ResponseEntity<ResponseEntityDto> nudgePolicyLeaveRequestManagers(@PathVariable Long id) {
 		ResponseEntityDto response = policyLeaveService.nudgePolicyLeaveRequestManagers(id);
