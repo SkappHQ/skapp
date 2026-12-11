@@ -10,6 +10,7 @@ import com.skapp.community.peopleplanner.model.Holiday;
 import com.skapp.community.peopleplanner.payload.response.HolidayResponseDto;
 import com.skapp.community.timeplanner.payload.response.EmployeeTimesheetResponseDto;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface CommonMapper {
@@ -18,6 +19,7 @@ public interface CommonMapper {
 
 	User createSuperAdminRequestDtoToUser(SuperAdminSignUpRequestDto superAdminSignUpRequestDto);
 
+	@Mapping(target = "employee", source = ".")
 	EmployeeTimesheetResponseDto employeeToEmployeeTimesheetResponseDto(Employee employee);
 
 	OrganizationResponseDto organizationToOrganizationResponseDto(Organization organization);
