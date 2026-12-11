@@ -3,11 +3,8 @@ import { RefObject } from "react";
 
 import IndividualEmployeeTimeReportSection from "~community/attendance/components/molecules/IndividualEmployeeTimeReportBody/IndividualEmployeeTimeReportBody";
 import { useAuth } from "~community/auth/providers/AuthProvider";
-import {
-  AdminTypes,
-  EmployeeTypes,
-  ManagerTypes
-} from "~community/common/types/AuthTypes";
+import useSessionData from "~community/common/hooks/useSessionData";
+import { AdminTypes, ManagerTypes } from "~community/common/types/AuthTypes";
 import IndividualEmployeeLeaveReportSection from "~community/leave/components/molecules/IndividualEmployeeLeaveReportSection/IndividualEmployeeLeaveReportSection";
 import { usePeopleStore } from "~community/people/store/store";
 import { EditPeopleFormTypes } from "~community/people/types/PeopleEditTypes";
@@ -28,16 +25,14 @@ const PeopleIndividualSection = ({ employeeId, formRef, isLoading }: Props) => {
 
   const { user } = useAuth();
 
+  const { isEmployee } = useSessionData();
+
   const isLeaveManager = user?.roles?.includes(
     ManagerTypes.LEAVE_MANAGER || AdminTypes.LEAVE_ADMIN
   );
 
   const isAttendanceManager = user?.roles?.includes(
     ManagerTypes.ATTENDANCE_MANAGER || AdminTypes.ATTENDANCE_ADMIN
-  );
-
-  const isEmployee = user?.roles?.every((role) =>
-    Object.values(EmployeeTypes).includes(role as EmployeeTypes)
   );
 
   const isManager = isLeaveManager || isAttendanceManager;
