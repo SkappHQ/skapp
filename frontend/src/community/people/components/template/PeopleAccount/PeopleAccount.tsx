@@ -13,9 +13,9 @@ const PeopleAccount = () => {
 
   return (
     <ContentLayout
-      onBackClick={() => {}}
       pageHead={translateText(["editAllInfo", "tabTitle"])}
       title={""}
+      isBackButtonVisible
     >
       <>
         <AccountSectionWrapper employeeId={Number(user?.userId)} />
