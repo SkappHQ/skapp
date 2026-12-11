@@ -227,6 +227,7 @@ const PreviousEmploymentDetailsSection = ({
             tableStyles={{
               mt: "2rem"
             }}
+            hasEqualColumnWidths
             tableName={translateAria(["previousEmploymentTable"])}
           />
         )}

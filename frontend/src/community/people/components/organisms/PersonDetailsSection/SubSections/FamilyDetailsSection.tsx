@@ -314,6 +314,7 @@ const FamilyDetailsSection = ({
             tableStyles={{
               mt: "2rem"
             }}
+            hasEqualColumnWidths
             tableName={translateAria(["familyDetailsTable"])}
           />
         )}

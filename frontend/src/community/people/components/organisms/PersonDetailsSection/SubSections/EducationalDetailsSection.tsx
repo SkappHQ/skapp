@@ -243,6 +243,7 @@ const EducationalDetailsSection = (props: Props): JSX.Element => {
             tableStyles={{
               mt: "2rem"
             }}
+            hasEqualColumnWidths
             tableName={translateAria(["educationalDetailsTable"])}
           />
         )}
