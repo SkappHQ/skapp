@@ -217,6 +217,11 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
     };
   }, [initialEmployee, teams]);
 
+  const displayEmail =
+    cardData.email.length > MAX_EMAIL_LENGTH
+      ? `${cardData.email.slice(0, MAX_EMAIL_LENGTH)}...`
+      : cardData.email;
+
   const employmentStatus = cardData?.accountStatus as AccountStatusEnums;
 
   const statusStyle = getStatusStyle(employmentStatus);
@@ -444,9 +449,7 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
                       noWrap
                       sx={{ display: "block" }}
                     >
-                      {cardData.email.length > MAX_EMAIL_LENGTH
-                        ? `${cardData.email.slice(0, MAX_EMAIL_LENGTH)}...`
-                        : cardData.email}
+                      {displayEmail}
                     </Typography>
                   </Tooltip>
                 </Box>
