@@ -970,7 +970,7 @@ public class TimeServiceImpl implements TimeService {
 		List<TimeRecordsResponseDto> response = new ArrayList<>();
 		for (Employee employee : employees.getContent()) {
 			TimeRecordsResponseDto timeRecordsResponseDto = new TimeRecordsResponseDto();
-			timeRecordsResponseDto.setEmployee(commonMapper.employeeToEmployeeTeamResponseDto(employee));
+			timeRecordsResponseDto.setEmployee(commonMapper.employeeToEmployeeTimesheetResponseDto(employee));
 			timeRecordsResponseDto.setHolidays(getEmployeeHolidays(holidays, employee));
 
 			List<EmployeeTimeRecord> employeeTimeRecords = timeRecords.stream()
@@ -1615,7 +1615,7 @@ public class TimeServiceImpl implements TimeService {
 		for (Employee employee : employees) {
 			TimeRecordsResponseDto employeeTimeRecordSummary = new TimeRecordsResponseDto();
 			List<TimeRecordChipResponseDto> timeRecords = new ArrayList<>();
-			employeeTimeRecordSummary.setEmployee(commonMapper.employeeToEmployeeTeamResponseDto(employee));
+			employeeTimeRecordSummary.setEmployee(commonMapper.employeeToEmployeeTimesheetResponseDto(employee));
 			employeeTimeRecordSummary.setHolidays(getEmployeeHolidays(holidays, employee));
 
 			List<TimeRecordsByEmployeesDto> timeRecordsForUser = timeRecordsByEmployees.stream()

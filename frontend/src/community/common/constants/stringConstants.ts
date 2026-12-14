@@ -98,3 +98,9 @@ export const HYPHEN = "-";
 export const UNDERSCORE = "_";
 
 export const SPACED_HYPHEN = " - ";
+
+export const COMMA = ",";
+
+export const DOUBLE_QUOTE = '"';
+
+export const SINGLE_QUOTE = "'";
