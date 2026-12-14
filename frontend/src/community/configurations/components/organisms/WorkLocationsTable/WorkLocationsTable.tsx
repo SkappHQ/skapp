@@ -31,6 +31,7 @@ import {
 const WorkLocationsTable = () => {
   const router = useRouter();
   const translateText = useTranslator("configurations", "workLocation");
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
   const [emptyStateType, setEmptyStateType] = useState<EmptyStateType>(
     "noData" as EmptyStateType
@@ -59,8 +60,6 @@ const WorkLocationsTable = () => {
       ) ?? [],
     [locationPages]
   );
-
-  const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isLoading || !shouldScrollToWorkLocations) return;
