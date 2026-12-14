@@ -107,11 +107,15 @@ public class TimeUtil {
 		}
 	}
 
-	public static void applySlotHoursToRecordAndRequest(TimeRecord timeRecord, TimeRequest timeRequest,
-			List<TimeSlot> daySlots) {
-		applySlotHoursToRequest(timeRequest, daySlots);
-		timeRecord.setWorkedHours(timeRequest.getWorkHours());
-		timeRecord.setBreakHours(timeRequest.getBreakHours());
+	public static void applySlotHoursToRecord(TimeRecord timeRecord, List<TimeSlot> daySlots) {
+		timeRecord.setWorkedHours(sumClosedSlotHours(daySlots, SlotType.WORK));
+		timeRecord.setBreakHours(sumClosedSlotHours(daySlots, SlotType.BREAK));
+	}
+
+	public static void applyRequestedHoursToRequest(TimeRequest timeRequest) {
+		timeRequest.setWorkHours(CommonModuleUtils.calculateHoursBetweenEpochMillis(timeRequest.getRequestedStartTime(),
+				timeRequest.getRequestedEndTime()));
+		timeRequest.setBreakHours(0f);
 	}
 
 	public static void applySlotHoursToRequest(TimeRequest timeRequest, List<TimeSlot> daySlots) {
