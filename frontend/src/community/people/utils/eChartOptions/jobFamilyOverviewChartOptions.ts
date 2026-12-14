@@ -7,7 +7,7 @@ import {
 import { SingleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import { getCommonEChartOptions } from "~community/common/utils/eChartsCommonStyles";
 import {
-  ECHARTS_LEGEND_ICON_TEXT_GAP_PX,
+  JOB_FAMILY_CHART_LEGEND_FIXED_WIDTH_PX,
   JOB_FAMILY_CHART_LEGEND_ICON_SIZE_PX,
   JOB_FAMILY_CHART_LEGEND_ITEM_GAP_PX,
   JOB_FAMILY_CHART_LEGEND_MIN_TEXT_WIDTH_PX,
@@ -26,12 +26,6 @@ import {
 
 import JobFamilyOverviewGraphTooltip from "./JobFamilyOverviewGraphTooltip";
 
-const LEGEND_FIXED_WIDTH_PX =
-  JOB_FAMILY_CHART_PIE_TO_LEGEND_GAP_PX +
-  JOB_FAMILY_CHART_LEGEND_ICON_SIZE_PX +
-  ECHARTS_LEGEND_ICON_TEXT_GAP_PX +
-  JOB_FAMILY_CHART_LEGEND_RIGHT_PX;
-
 const getChartLayout = ({ width, height }: ChartSize): JobFamilyChartLayout => {
   if (width <= 0 || height <= 0) {
     return {
@@ -46,7 +40,9 @@ const getChartLayout = ({ width, height }: ChartSize): JobFamilyChartLayout => {
   const defaultRadius =
     (Math.min(width, height) / 2) * JOB_FAMILY_CHART_PIE_RADIUS_RATIO;
   const maxPieRight =
-    width - LEGEND_FIXED_WIDTH_PX - JOB_FAMILY_CHART_LEGEND_MIN_TEXT_WIDTH_PX;
+    width -
+    JOB_FAMILY_CHART_LEGEND_FIXED_WIDTH_PX -
+    JOB_FAMILY_CHART_LEGEND_MIN_TEXT_WIDTH_PX;
   const pieRight = Math.min(defaultCenterX + defaultRadius, maxPieRight);
   const pieRadius = Math.min(
     defaultRadius,
@@ -58,7 +54,8 @@ const getChartLayout = ({ width, height }: ChartSize): JobFamilyChartLayout => {
   );
   const legendLeft =
     pieCenterX + pieRadius + JOB_FAMILY_CHART_PIE_TO_LEGEND_GAP_PX;
-  const textWidth = width - pieCenterX - pieRadius - LEGEND_FIXED_WIDTH_PX;
+  const textWidth =
+    width - pieCenterX - pieRadius - JOB_FAMILY_CHART_LEGEND_FIXED_WIDTH_PX;
 
   return {
     pieRadius: Math.floor(pieRadius),

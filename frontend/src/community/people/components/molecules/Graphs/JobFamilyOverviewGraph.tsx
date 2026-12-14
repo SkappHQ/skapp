@@ -72,7 +72,13 @@ const JobFamilyOverviewGraph = ({
                   {translateText(["dashboard.jobFamilyChartTitle"])}
                 </Typography>
               </Box>
-              {isChartVisible ? (
+              {isDataLoading && <JobFamilyChartSkeleton />}
+              {!isDataLoading && chartData.length === 0 && (
+                <Stack height="100%" justifyContent="center">
+                  <NoDataScreen />
+                </Stack>
+              )}
+              {isChartVisible && (
                 <Box ref={chartContainerRef}>
                   <ReactECharts
                     option={graphData}
@@ -80,12 +86,6 @@ const JobFamilyOverviewGraph = ({
                     opts={{ renderer: "svg" }}
                   />
                 </Box>
-              ) : isDataLoading ? (
-                <JobFamilyChartSkeleton />
-              ) : (
-                <Stack height="100%" justifyContent="center">
-                  <NoDataScreen />
-                </Stack>
               )}
             </Box>
           </>
