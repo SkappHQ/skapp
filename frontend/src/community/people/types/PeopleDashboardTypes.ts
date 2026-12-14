@@ -58,6 +58,28 @@ export type GenderDistributionType = {
   itemStyle: { color: string };
 };
 
+export type ChartSize = {
+  width: number;
+  height: number;
+};
+
+export type JobFamilyLegendPosition = {
+  left?: number;
+  right?: number;
+};
+
+export type JobFamilyLegendTextStyle = {
+  width?: number;
+  overflow?: "truncate";
+};
+
+export type JobFamilyChartLayout = {
+  pieRadius: number | string;
+  pieCenterX: number | string;
+  legendPosition: JobFamilyLegendPosition;
+  legendTextStyle: JobFamilyLegendTextStyle;
+};
+
 export type JobFamilyBreakdownType = {
   value: number;
   name: string;
