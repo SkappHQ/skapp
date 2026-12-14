@@ -4,6 +4,9 @@ import com.skapp.TestSkappApplication;
 import com.skapp.community.common.security.AuthorityService;
 import com.skapp.community.common.service.JwtService;
 import com.skapp.community.common.service.TimeZoneService;
+import com.skapp.community.leaveplanner.model.PolicyLeaveRequest;
+import com.skapp.community.leaveplanner.repository.PolicyLeaveRequestDao;
+import com.skapp.community.leaveplanner.type.LeaveRequestStatus;
 import com.skapp.community.peopleplanner.constant.PeopleConstants;
 import com.skapp.support.MockUserFactory;
 import com.skapp.support.SecurityTestUtils;
@@ -22,12 +25,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
 
 import static com.skapp.support.TestConstants.STATUS_PATH;
 import static com.skapp.support.TestConstants.STATUS_SUCCESSFUL;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -117,7 +123,18 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 
 	private static final String NULL_JOIN_DATE_EMPLOYEE_2 = "UPDATE employee SET join_date = NULL WHERE employee_id = 2";
 
-	private static final String DEACTIVATE_EMPLOYEE_2 = "UPDATE employee SET account_status = 'DEACTIVATED' WHERE employee_id = 2";
+	// Employee 1's requests on policy 500: future pending (970), future approved (971),
+	// past approved (972) and denied (973). 974 is employee 1's pending request on policy
+	// 600 (another leave type) and 975 is employee 2's pending request on policy 500.
+	private static final String SEED_REPLACED_POLICY_LEAVE_REQUESTS = "INSERT INTO lv_leave_request (id, employee_id, policy_id, start_date, end_date, leave_state, status, duration_days) VALUES "
+			+ "(970, 1, 500, DATEADD('DAY', 10, CURRENT_DATE), DATEADD('DAY', 11, CURRENT_DATE), 'FULLDAY', 'PENDING', 2), "
+			+ "(971, 1, 500, DATEADD('DAY', 20, CURRENT_DATE), DATEADD('DAY', 21, CURRENT_DATE), 'FULLDAY', 'APPROVED', 2), "
+			+ "(972, 1, 500, DATEADD('DAY', -20, CURRENT_DATE), DATEADD('DAY', -19, CURRENT_DATE), 'FULLDAY', 'APPROVED', 2), "
+			+ "(973, 1, 500, DATEADD('DAY', -10, CURRENT_DATE), DATEADD('DAY', -9, CURRENT_DATE), 'FULLDAY', 'DENIED', 2), "
+			+ "(974, 1, 600, DATEADD('DAY', 10, CURRENT_DATE), DATEADD('DAY', 11, CURRENT_DATE), 'FULLDAY', 'PENDING', 2), "
+			+ "(975, 2, 500, DATEADD('DAY', 10, CURRENT_DATE), DATEADD('DAY', 11, CURRENT_DATE), 'FULLDAY', 'PENDING', 2)";
+
+	private static final String DEACTIVATE_EMPLOYEE_2 ="UPDATE employee SET account_status = 'DEACTIVATED' WHERE employee_id = 2";
 
 	private static final String DOWNGRADE_USER2_TO_EMPLOYEE = "UPDATE employee_role SET leave_role = 'LEAVE_EMPLOYEE', people_role = 'PEOPLE_EMPLOYEE', attendance_role = 'ATTENDANCE_EMPLOYEE' WHERE employee_id = 2";
 
@@ -134,6 +151,25 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 	private final UserDetailsService userDetailsService;
 
 	private final MockMvc mvc;
+
+	private final PolicyLeaveRequestDao policyLeaveRequestDao;
+
+	private List<Long> requestIdsWithStatus(Long policyId, LeaveRequestStatus status) {
+		return policyLeaveRequestDao.findByPolicy_IdAndStatus(policyId, status)
+			.stream()
+			.map(PolicyLeaveRequest::getId)
+			.sorted()
+			.toList();
+	}
+
+	private void assertReplacedPolicyRequestsVoided() {
+		assertEquals(List.of(970L), requestIdsWithStatus(500L, LeaveRequestStatus.CANCELLED));
+		assertEquals(List.of(971L), requestIdsWithStatus(500L, LeaveRequestStatus.REVOKED));
+		assertEquals(List.of(972L), requestIdsWithStatus(500L, LeaveRequestStatus.APPROVED));
+		assertEquals(List.of(973L), requestIdsWithStatus(500L, LeaveRequestStatus.DENIED));
+		assertEquals(List.of(975L), requestIdsWithStatus(500L, LeaveRequestStatus.PENDING));
+		assertEquals(List.of(974L), requestIdsWithStatus(600L, LeaveRequestStatus.PENDING));
+	}
 
 	private String leaveAdminToken() {
 		SecurityTestUtils.setupSecurityContext(authorityService, MockUserFactory.createLeaveAdmin());
@@ -303,6 +339,30 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
 				.andExpect(jsonPath("$.results[0].items[0].policyId").value(501));
+		}
+
+		@Test
+		@DisplayName("Replacing a policy cancels its pending and revokes its future approved requests; other requests are untouched")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT,
+				SEED_REPLACED_POLICY_LEAVE_REQUESTS })
+		void assign_ReplacingPolicy_VoidsReplacedPolicyRequests() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 501, "SPECIFIC", isoDateInCurrentYear(6, 1))).andDo(print())
+				.andExpect(status().isOk());
+
+			assertReplacedPolicyRequestsVoided();
+		}
+
+		@Test
+		@DisplayName("A first-time assignment with no previous policy on the leave type voids no requests")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_REPLACED_POLICY_LEAVE_REQUESTS })
+		void assign_NoPreviousPolicy_VoidsNothing() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 501, "SPECIFIC", isoDateInCurrentYear(6, 1))).andDo(print())
+				.andExpect(status().isOk());
+
+			assertTrue(requestIdsWithStatus(500L, LeaveRequestStatus.CANCELLED).isEmpty());
+			assertTrue(requestIdsWithStatus(500L, LeaveRequestStatus.REVOKED).isEmpty());
+			assertEquals(List.of(970L, 975L), requestIdsWithStatus(500L, LeaveRequestStatus.PENDING));
+			assertEquals(List.of(971L, 972L), requestIdsWithStatus(500L, LeaveRequestStatus.APPROVED));
 		}
 
 		@Test
@@ -831,6 +891,20 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			performGet(leaveAdminToken(), 1).andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items", hasSize(1)))
 				.andExpect(jsonPath("$.results[0].items[0].policyId").value(501));
+		}
+
+		@Test
+		@DisplayName("A bulk row replacing a policy cancels its pending and revokes its future approved requests")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT,
+				SEED_REPLACED_POLICY_LEAVE_REQUESTS })
+		void bulkAssign_ReplacingPolicy_VoidsReplacedPolicyRequests() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Senior", csvDateInCurrentYear(6, 1)));
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1));
+
+			assertReplacedPolicyRequestsVoided();
 		}
 
 		@Test
