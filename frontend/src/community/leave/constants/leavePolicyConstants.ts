@@ -1,3 +1,4 @@
+import { DateFormatType } from "~community/common/constants/timeConstants";
 import {
   AccrualTiming,
   FirstAccrualType,
@@ -53,3 +54,5 @@ export const leavePolicyFormInitialValues: LeavePolicyFormData = {
   firstAccrual: FirstAccrualType.PRORATED,
   receiveAccruedTime: AccrualTiming.PERIOD_END
 };
+
+export const BULK_ASSIGN_EFFECTIVE_DATE_FORMAT: DateFormatType = "DD/MM/YYYY";

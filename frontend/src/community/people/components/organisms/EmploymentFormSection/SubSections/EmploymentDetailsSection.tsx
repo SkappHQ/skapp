@@ -54,7 +54,7 @@ interface Props {
   isUpdate?: boolean;
   isProfileView?: boolean;
   isInputsDisabled?: boolean;
-  isEmployee?: boolean;
+  shouldHideSupervisors?: boolean;
 }
 
 const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
@@ -64,7 +64,7 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
       isUpdate = false,
       isProfileView = false,
       isInputsDisabled = false,
-      isEmployee = false
+      shouldHideSupervisors = false
     }: Props,
     ref
   ) => {
@@ -405,42 +405,41 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
               )}
             </Grid>
 
-            <Grid
-              size={{ xs: 12, md: 6, xl: 4 }}
-              sx={{ display: isEmployee ? "none" : "block" }}
-            >
-              <AvatarSearch
-                id="primary-manager-search"
-                title={translateText(["primarySupervisor"])}
-                newResourceManager={
-                  employee?.employment?.employmentDetails?.primarySupervisor
-                }
-                isManagerPopperOpen={isPrimaryManagerPopperOpen}
-                managerSuggestions={primaryManagerSuggestions}
-                managerSearchTerm={primaryManagerSearchTerm}
-                handleManagerRemove={handlePrimaryManagerRemove}
-                handleManagerSelect={handlePrimaryManagerSelect}
-                setIsManagerPopperOpen={setIsPrimaryManagerPopperOpen}
-                onManagerSearchChange={onPrimaryManagerSearchChange}
-                errors={errors?.primarySupervisor ?? ""}
-                inputName={"primarySupervisor"}
-                isDisabled={isReadOnly || isProfileView || isInputsDisabled}
-                placeholder={
-                  !isReadOnly && !isProfileView
-                    ? translateText(["selectPrimarySupervisor"])
-                    : ""
-                }
-                needSearchIcon={!isReadOnly && !isProfileView}
-                noSearchResultTexts={translateText(["noSearchResults"])}
-                isDisabledLabel={isInputsDisabled}
-                componentStyle={{
-                  width: "100%"
-                }}
-                onKeyDown={handleBackspacePressPrimary}
-              />
-            </Grid>
+            {!shouldHideSupervisors && (
+              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+                <AvatarSearch
+                  id="primary-manager-search"
+                  title={translateText(["primarySupervisor"])}
+                  newResourceManager={
+                    employee?.employment?.employmentDetails?.primarySupervisor
+                  }
+                  isManagerPopperOpen={isPrimaryManagerPopperOpen}
+                  managerSuggestions={primaryManagerSuggestions}
+                  managerSearchTerm={primaryManagerSearchTerm}
+                  handleManagerRemove={handlePrimaryManagerRemove}
+                  handleManagerSelect={handlePrimaryManagerSelect}
+                  setIsManagerPopperOpen={setIsPrimaryManagerPopperOpen}
+                  onManagerSearchChange={onPrimaryManagerSearchChange}
+                  errors={errors?.primarySupervisor ?? ""}
+                  inputName={"primarySupervisor"}
+                  isDisabled={isReadOnly || isProfileView || isInputsDisabled}
+                  placeholder={
+                    !isReadOnly && !isProfileView
+                      ? translateText(["selectPrimarySupervisor"])
+                      : ""
+                  }
+                  needSearchIcon={!isReadOnly && !isProfileView}
+                  noSearchResultTexts={translateText(["noSearchResults"])}
+                  isDisabledLabel={isInputsDisabled}
+                  componentStyle={{
+                    width: "100%"
+                  }}
+                  onKeyDown={handleBackspacePressPrimary}
+                />
+              </Grid>
+            )}
 
-            {isMultiLevelApprovalEnabled && !isEmployee && (
+            {isMultiLevelApprovalEnabled && !shouldHideSupervisors && (
               <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 <AvatarSearch
                   id="request-authorizer-search"
@@ -484,78 +483,74 @@ const EmploymentDetailsSection = forwardRef<FormMethods, Props>(
               </Grid>
             )}
 
-            <Grid
-              size={{ xs: 12, md: 6, xl: 4 }}
-              sx={{
-                display:
-                  isEmployee || isMultiLevelApprovalEnabled ? "none" : "block"
-              }}
-            >
-              {!isProTier ? (
-                <AvatarSearch
-                  id="secondary-manager-search"
-                  title={translateText(["secondarySupervisor"])}
-                  newResourceManager={
-                    employee?.employment?.employmentDetails
-                      ?.otherSupervisors?.[0]
-                  }
-                  isManagerPopperOpen={isSecondaryManagerPopperOpen}
-                  managerSuggestions={secondaryManagerSuggestions}
-                  managerSearchTerm={secondaryManagerSearchTerm}
-                  handleManagerRemove={handleSecondaryManagerRemove}
-                  handleManagerSelect={handleSecondaryManagerSelect}
-                  setIsManagerPopperOpen={setIsSecondaryManagerPopperOpen}
-                  onManagerSearchChange={onSecondaryManagerSearchChange}
-                  errors={errors?.otherSupervisors ?? ""}
-                  inputName={"secondarySupervisor"}
-                  isDisabled={
-                    isReadOnly ||
-                    isProfileView ||
-                    Number(
-                      employee?.employment?.employmentDetails?.primarySupervisor
-                        ?.employeeId ?? 0
-                    ) <= 0 ||
-                    isInputsDisabled
-                  }
-                  isDisabledLabel={
-                    Number(
-                      employee?.employment?.employmentDetails?.primarySupervisor
-                        ?.employeeId ?? 0
-                    ) <= 0 || isInputsDisabled
-                  }
-                  placeholder={
-                    !isReadOnly && !isProfileView
-                      ? translateText(["selectSecondarySupervisor"])
-                      : ""
-                  }
-                  needSearchIcon={!isReadOnly && !isProfileView}
-                  noSearchResultTexts={translateText(["noSearchResults"])}
-                  onKeyDown={handleBackspacePressSecondary}
-                />
-              ) : (
-                <SupervisorSelector
-                  employee={employee}
-                  otherSupervisorsCount={otherSupervisorsCount}
-                  managerSuggestions={secondaryManagerSuggestions}
-                  managerSearchTerm={secondaryManagerSearchTerm}
-                  setManagerSearchTerm={setSecondaryManagerSearchTerm}
-                  onmanagerSearchChange={onSecondaryManagerSearchChange}
-                  selectedManagers={selectedOtherSupervisors}
-                  setSelectedManagers={setSelectedOtherSupervisors}
-                  isInputsDisabled={
-                    isInputsDisabled ||
-                    !employee?.employment?.employmentDetails?.primarySupervisor
-                      ?.employeeId ||
-                    isReadOnly ||
-                    isProfileView
-                  }
-                  label={translateText(["otherSupervisors"])}
-                  filterEl={secondarySupervisorFilterEl}
-                  setFilterEl={setSecondarySupervisorFilterEl}
-                  isSearchResultsLoading={isSecondaryManagersLoading}
-                />
-              )}
-            </Grid>
+            {!shouldHideSupervisors && !isMultiLevelApprovalEnabled && (
+              <Grid size={{ xs: 12, md: 6, xl: 4 }}>
+                {!isProTier ? (
+                  <AvatarSearch
+                    id="secondary-manager-search"
+                    title={translateText(["secondarySupervisor"])}
+                    newResourceManager={
+                      employee?.employment?.employmentDetails
+                        ?.otherSupervisors?.[0]
+                    }
+                    isManagerPopperOpen={isSecondaryManagerPopperOpen}
+                    managerSuggestions={secondaryManagerSuggestions}
+                    managerSearchTerm={secondaryManagerSearchTerm}
+                    handleManagerRemove={handleSecondaryManagerRemove}
+                    handleManagerSelect={handleSecondaryManagerSelect}
+                    setIsManagerPopperOpen={setIsSecondaryManagerPopperOpen}
+                    onManagerSearchChange={onSecondaryManagerSearchChange}
+                    errors={errors?.otherSupervisors ?? ""}
+                    inputName={"secondarySupervisor"}
+                    isDisabled={
+                      isReadOnly ||
+                      isProfileView ||
+                      Number(
+                        employee?.employment?.employmentDetails
+                          ?.primarySupervisor?.employeeId ?? 0
+                      ) <= 0 ||
+                      isInputsDisabled
+                    }
+                    isDisabledLabel={
+                      Number(
+                        employee?.employment?.employmentDetails
+                          ?.primarySupervisor?.employeeId ?? 0
+                      ) <= 0 || isInputsDisabled
+                    }
+                    placeholder={
+                      !isReadOnly && !isProfileView
+                        ? translateText(["selectSecondarySupervisor"])
+                        : ""
+                    }
+                    needSearchIcon={!isReadOnly && !isProfileView}
+                    noSearchResultTexts={translateText(["noSearchResults"])}
+                    onKeyDown={handleBackspacePressSecondary}
+                  />
+                ) : (
+                  <SupervisorSelector
+                    employee={employee}
+                    otherSupervisorsCount={otherSupervisorsCount}
+                    managerSuggestions={secondaryManagerSuggestions}
+                    managerSearchTerm={secondaryManagerSearchTerm}
+                    setManagerSearchTerm={setSecondaryManagerSearchTerm}
+                    onmanagerSearchChange={onSecondaryManagerSearchChange}
+                    selectedManagers={selectedOtherSupervisors}
+                    setSelectedManagers={setSelectedOtherSupervisors}
+                    isInputsDisabled={
+                      isInputsDisabled ||
+                      !employee?.employment?.employmentDetails
+                        ?.primarySupervisor?.employeeId ||
+                      isReadOnly ||
+                      isProfileView
+                    }
+                    label={translateText(["otherSupervisors"])}
+                    filterEl={secondarySupervisorFilterEl}
+                    setFilterEl={setSecondarySupervisorFilterEl}
+                    isSearchResultsLoading={isSecondaryManagersLoading}
+                  />
+                )}
+              </Grid>
+            )}
             {isPeopleManager && (
               <Grid size={{ xs: 12, md: 6, xl: 4 }}>
                 <InputDate
