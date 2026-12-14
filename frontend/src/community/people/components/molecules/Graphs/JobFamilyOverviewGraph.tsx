@@ -1,10 +1,13 @@
 import { Box, Stack, type Theme, Typography, useTheme } from "@mui/material";
 import ReactECharts from "echarts-for-react";
-import { JSX } from "react";
+import { JSX, useEffect, useRef, useState } from "react";
 
 import NoDataScreen from "~community/common/components/molecules/NoDataScreen/NoDataScreen";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { JobFamilyOutput } from "~community/people/types/PeopleDashboardTypes";
+import {
+  ChartSize,
+  JobFamilyOutput
+} from "~community/people/types/PeopleDashboardTypes";
 import { useJobFamilyOverviewChartOptions } from "~community/people/utils/eChartOptions/jobFamilyOverviewChartOptions";
 
 import JobFamilyChartSkeleton from "./Skeletons/JobFamilyChartSkeleton";
@@ -25,7 +28,30 @@ const JobFamilyOverviewGraph = ({
   const theme: Theme = useTheme();
   const classes = styles(theme);
 
-  const graphData = useJobFamilyOverviewChartOptions(chartData);
+  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const [chartSize, setChartSize] = useState<ChartSize>({
+    width: 0,
+    height: 0
+  });
+
+  const graphData = useJobFamilyOverviewChartOptions(chartData, chartSize);
+
+  const isChartVisible = !error && !isDataLoading && chartData?.length > 0;
+
+  useEffect(() => {
+    const node = chartContainerRef.current;
+    if (!node) return;
+
+    const updateSize = () => {
+      const { width, height } = node.getBoundingClientRect();
+      setChartSize({ width, height });
+    };
+    updateSize();
+
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isChartVisible]);
 
   return (
     <>
@@ -47,7 +73,7 @@ const JobFamilyOverviewGraph = ({
                   <NoDataScreen />
                 </Stack>
               ) : (
-                <Box>
+                <Box ref={chartContainerRef}>
                   <ReactECharts
                     option={graphData}
                     style={{ height: "16.5rem", margin: 0 }}

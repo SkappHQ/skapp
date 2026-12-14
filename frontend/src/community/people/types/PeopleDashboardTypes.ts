@@ -58,6 +58,11 @@ export type GenderDistributionType = {
   itemStyle: { color: string };
 };
 
+export type ChartSize = {
+  width: number;
+  height: number;
+};
+
 export type JobFamilyBreakdownType = {
   value: number;
   name: string;

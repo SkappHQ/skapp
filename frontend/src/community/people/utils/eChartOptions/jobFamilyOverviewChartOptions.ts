@@ -6,17 +6,55 @@ import {
 } from "~community/common/hooks/useMediaQuery";
 import { SingleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import { getCommonEChartOptions } from "~community/common/utils/eChartsCommonStyles";
-import { JobFamilyBreakdownType } from "~community/people/types/PeopleDashboardTypes";
+import {
+  JOB_FAMILY_CHART_LEGEND_GAP,
+  JOB_FAMILY_CHART_LEGEND_ICON_SIZE,
+  JOB_FAMILY_CHART_LEGEND_ICON_TEXT_GAP,
+  JOB_FAMILY_CHART_LEGEND_RIGHT,
+  JOB_FAMILY_CHART_PIE_CENTER_X_RATIO,
+  JOB_FAMILY_CHART_PIE_RADIUS_RATIO
+} from "~community/people/constants/peopleDashboardConstants";
+import {
+  ChartSize,
+  JobFamilyBreakdownType
+} from "~community/people/types/PeopleDashboardTypes";
 
 import JobFamilyOverviewGraphTooltip from "./JobFamilyOverviewGraphTooltip";
 
+const getLegendLayout = ({ width, height }: ChartSize) => {
+  if (width <= 0 || height <= 0) {
+    return { right: JOB_FAMILY_CHART_LEGEND_RIGHT };
+  }
+
+  const pieRadius =
+    (Math.min(width, height) / 2) * JOB_FAMILY_CHART_PIE_RADIUS_RATIO;
+  const legendLeft =
+    width * JOB_FAMILY_CHART_PIE_CENTER_X_RATIO +
+    pieRadius +
+    JOB_FAMILY_CHART_LEGEND_GAP;
+  const textWidth =
+    width -
+    legendLeft -
+    JOB_FAMILY_CHART_LEGEND_RIGHT -
+    JOB_FAMILY_CHART_LEGEND_ICON_SIZE -
+    JOB_FAMILY_CHART_LEGEND_ICON_TEXT_GAP;
+
+  return {
+    left: Math.round(legendLeft),
+    textWidth: Math.max(Math.floor(textWidth), 0)
+  };
+};
+
 export const useJobFamilyOverviewChartOptions = (
-  data: JobFamilyBreakdownType[]
+  data: JobFamilyBreakdownType[],
+  chartSize: ChartSize
 ) => {
   const theme: Theme = useTheme();
   const commonOptions = getCommonEChartOptions(theme);
   const isTabScreen = useMediaQuery()(MediaQueries.BELOW_1024);
   const isLaptopScreen = useMediaQuery()(MediaQueries.BELOW_1440);
+
+  const { textWidth, ...legendPosition } = getLegendLayout(chartSize);
 
   return {
     ...commonOptions,
@@ -39,12 +77,12 @@ export const useJobFamilyOverviewChartOptions = (
       type: "scroll",
       show: !(isLaptopScreen && !isTabScreen),
       orient: "vertical",
-      right: 30,
+      ...legendPosition,
       top: "middle",
       height: "90%",
       icon: "circle",
-      itemWidth: 10,
-      itemHeight: 10,
+      itemWidth: JOB_FAMILY_CHART_LEGEND_ICON_SIZE,
+      itemHeight: JOB_FAMILY_CHART_LEGEND_ICON_SIZE,
       itemGap: 24,
       pageButtonPosition: "end",
       pageIconSize: 10,
@@ -58,14 +96,21 @@ export const useJobFamilyOverviewChartOptions = (
       textStyle: {
         color: theme.palette.text.primary,
         fontSize: 12,
-        fontFamily: theme.typography.fontFamily
+        fontFamily: theme.typography.fontFamily,
+        ...(textWidth !== undefined && {
+          width: textWidth,
+          overflow: "truncate"
+        })
+      },
+      tooltip: {
+        show: true
       }
     },
     series: [
       {
         type: "pie",
-        radius: ["75%"], // Inner and outer radius to enlarge the chart
-        center: ["35%", "50%"],
+        radius: [`${JOB_FAMILY_CHART_PIE_RADIUS_RATIO * 100}%`],
+        center: [`${JOB_FAMILY_CHART_PIE_CENTER_X_RATIO * 100}%`, "50%"],
         data: data,
         emphasis: {
           itemStyle: {
