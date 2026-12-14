@@ -36,19 +36,23 @@ const JobFamilyOverviewGraph = ({
 
   const graphData = useJobFamilyOverviewChartOptions(chartData, chartSize);
 
-  const isChartVisible = !error && !isDataLoading && chartData?.length > 0;
+  const isChartVisible = !error && !isDataLoading && chartData.length > 0;
+
+  const updateChartSize = () => {
+    const node = chartContainerRef.current;
+    if (!node) return;
+
+    const { width, height } = node.getBoundingClientRect();
+    setChartSize({ width, height });
+  };
 
   useEffect(() => {
     const node = chartContainerRef.current;
     if (!node) return;
 
-    const updateSize = () => {
-      const { width, height } = node.getBoundingClientRect();
-      setChartSize({ width, height });
-    };
-    updateSize();
+    updateChartSize();
 
-    const observer = new ResizeObserver(updateSize);
+    const observer = new ResizeObserver(updateChartSize);
     observer.observe(node);
     return () => observer.disconnect();
   }, [isChartVisible]);

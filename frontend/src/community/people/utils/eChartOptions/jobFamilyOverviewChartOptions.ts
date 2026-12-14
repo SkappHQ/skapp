@@ -23,7 +23,10 @@ import JobFamilyOverviewGraphTooltip from "./JobFamilyOverviewGraphTooltip";
 
 const getLegendLayout = ({ width, height }: ChartSize) => {
   if (width <= 0 || height <= 0) {
-    return { right: JOB_FAMILY_CHART_LEGEND_RIGHT };
+    return {
+      position: { right: JOB_FAMILY_CHART_LEGEND_RIGHT },
+      textStyle: {}
+    };
   }
 
   const pieRadius =
@@ -40,8 +43,11 @@ const getLegendLayout = ({ width, height }: ChartSize) => {
     JOB_FAMILY_CHART_LEGEND_ICON_TEXT_GAP;
 
   return {
-    left: Math.round(legendLeft),
-    textWidth: Math.max(Math.floor(textWidth), 0)
+    position: { left: Math.round(legendLeft) },
+    textStyle: {
+      width: Math.max(Math.floor(textWidth), 0),
+      overflow: "truncate"
+    }
   };
 };
 
@@ -54,7 +60,7 @@ export const useJobFamilyOverviewChartOptions = (
   const isTabScreen = useMediaQuery()(MediaQueries.BELOW_1024);
   const isLaptopScreen = useMediaQuery()(MediaQueries.BELOW_1440);
 
-  const { textWidth, ...legendPosition } = getLegendLayout(chartSize);
+  const legendLayout = getLegendLayout(chartSize);
 
   return {
     ...commonOptions,
@@ -77,7 +83,7 @@ export const useJobFamilyOverviewChartOptions = (
       type: "scroll",
       show: !(isLaptopScreen && !isTabScreen),
       orient: "vertical",
-      ...legendPosition,
+      ...legendLayout.position,
       top: "middle",
       height: "90%",
       icon: "circle",
@@ -97,10 +103,7 @@ export const useJobFamilyOverviewChartOptions = (
         color: theme.palette.text.primary,
         fontSize: 12,
         fontFamily: theme.typography.fontFamily,
-        ...(textWidth !== undefined && {
-          width: textWidth,
-          overflow: "truncate"
-        })
+        ...legendLayout.textStyle
       },
       tooltip: {
         show: true
