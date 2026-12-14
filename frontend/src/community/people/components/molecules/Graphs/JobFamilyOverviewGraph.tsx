@@ -1,6 +1,6 @@
 import { Box, Stack, type Theme, Typography, useTheme } from "@mui/material";
 import ReactECharts from "echarts-for-react";
-import { JSX, useEffect, useRef, useState } from "react";
+import { JSX, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import NoDataScreen from "~community/common/components/molecules/NoDataScreen/NoDataScreen";
 import { useTranslator } from "~community/common/hooks/useTranslator";
@@ -38,24 +38,26 @@ const JobFamilyOverviewGraph = ({
 
   const isChartVisible = !error && !isDataLoading && chartData.length > 0;
 
-  const updateChartSize = () => {
+  const updateChartSize = useCallback((node: HTMLElement) => {
+    const width = node.clientWidth;
+    const height = node.clientHeight;
+    setChartSize((previous) =>
+      previous.width === width && previous.height === height
+        ? previous
+        : { width, height }
+    );
+  }, []);
+
+  useLayoutEffect(() => {
     const node = chartContainerRef.current;
     if (!node) return;
 
-    const { width, height } = node.getBoundingClientRect();
-    setChartSize({ width, height });
-  };
+    updateChartSize(node);
 
-  useEffect(() => {
-    const node = chartContainerRef.current;
-    if (!node) return;
-
-    updateChartSize();
-
-    const observer = new ResizeObserver(updateChartSize);
+    const observer = new ResizeObserver(() => updateChartSize(node));
     observer.observe(node);
     return () => observer.disconnect();
-  }, [isChartVisible]);
+  }, [isChartVisible, updateChartSize]);
 
   return (
     <>
@@ -70,13 +72,7 @@ const JobFamilyOverviewGraph = ({
                   {translateText(["dashboard.jobFamilyChartTitle"])}
                 </Typography>
               </Box>
-              {isDataLoading ? (
-                <JobFamilyChartSkeleton />
-              ) : !isDataLoading && chartData?.length === 0 ? (
-                <Stack height="100%" justifyContent="center">
-                  <NoDataScreen />
-                </Stack>
-              ) : (
+              {isChartVisible ? (
                 <Box ref={chartContainerRef}>
                   <ReactECharts
                     option={graphData}
@@ -84,6 +80,12 @@ const JobFamilyOverviewGraph = ({
                     opts={{ renderer: "svg" }}
                   />
                 </Box>
+              ) : isDataLoading ? (
+                <JobFamilyChartSkeleton />
+              ) : (
+                <Stack height="100%" justifyContent="center">
+                  <NoDataScreen />
+                </Stack>
               )}
             </Box>
           </>

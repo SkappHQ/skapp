@@ -63,6 +63,13 @@ export type ChartSize = {
   height: number;
 };
 
+export type JobFamilyChartLayout = {
+  pieRadius: number | string;
+  pieCenterX: number | string;
+  legendPosition: { left?: number; right?: number };
+  legendTextStyle: { width?: number; overflow?: "truncate" };
+};
+
 export type JobFamilyBreakdownType = {
   value: number;
   name: string;
