@@ -165,11 +165,6 @@ const Dashboard: NextPage = () => {
   }, [query]);
 
   const translateText = useTranslator("dashboard");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "myRequests",
-    "myLeaveAllocation"
-  );
   const { user } = useAuth();
 
   // Permissions map for modules
