@@ -1390,8 +1390,8 @@ public class TimeServiceImpl implements TimeService {
 
 		List<TimeSlot> removedSlots = mergeEditIntoDay(daySlots, timeRecord, timeRequest);
 
-		saveMergedDay(timeRecord, daySlots, removedSlots);
 		TimeUtil.applySlotHoursToRequest(timeRequest, daySlots);
+		saveMergedDay(timeRecord, daySlots, removedSlots);
 	}
 
 	private List<TimeSlot> mergeEditIntoDay(List<TimeSlot> daySlots, TimeRecord timeRecord, TimeRequest timeRequest) {
@@ -1435,6 +1435,7 @@ public class TimeServiceImpl implements TimeService {
 
 		List<TimeSlot> removedSlots = mergeManualEntryIntoDay(daySlots, timeRecord, timeRequest);
 
+		TimeUtil.applyRequestedHoursToRequest(timeRequest);
 		saveMergedDay(timeRecord, daySlots, removedSlots);
 		timeRequest.setTimeRecord(timeRecord);
 	}
@@ -1807,13 +1808,12 @@ public class TimeServiceImpl implements TimeService {
 			return;
 		}
 
-		Optional<TimeRecord> dayRecord = findDayRecord(timeRequest);
-		List<TimeSlot> daySlotCopies = dayRecord.map(timeSlotDao::findTimeSlotByTimeRecord)
-			.orElseGet(List::of)
+		TimeRecord timeRecord = timeRequest.getTimeRecord();
+		List<TimeSlot> daySlotCopies = timeSlotDao.findTimeSlotByTimeRecord(timeRecord)
 			.stream()
 			.map(this::detachedCopyOf)
 			.collect(Collectors.toCollection(ArrayList::new));
-		mergeEditIntoDay(daySlotCopies, dayRecord.orElse(null), timeRequest);
+		mergeEditIntoDay(daySlotCopies, timeRecord, timeRequest);
 		TimeUtil.applySlotHoursToRequest(timeRequest, daySlotCopies);
 	}
 
