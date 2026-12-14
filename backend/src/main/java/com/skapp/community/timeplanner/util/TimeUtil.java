@@ -112,6 +112,12 @@ public class TimeUtil {
 		timeRecord.setBreakHours(sumClosedSlotHours(daySlots, SlotType.BREAK));
 	}
 
+	public static void applyRequestedHoursToRequest(TimeRequest timeRequest) {
+		timeRequest.setWorkHours(CommonModuleUtils.calculateHoursBetweenEpochMillis(timeRequest.getRequestedStartTime(),
+				timeRequest.getRequestedEndTime()));
+		timeRequest.setBreakHours(0f);
+	}
+
 	public static void applySlotHoursToRequest(TimeRequest timeRequest, List<TimeSlot> daySlots) {
 		timeRequest.setWorkHours(sumClosedSlotHours(daySlots, SlotType.WORK));
 		timeRequest.setBreakHours(sumClosedSlotHours(daySlots, SlotType.BREAK));

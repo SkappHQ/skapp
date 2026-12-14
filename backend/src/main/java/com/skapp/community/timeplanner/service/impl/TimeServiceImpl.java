@@ -1803,9 +1803,7 @@ public class TimeServiceImpl implements TimeService {
 
 	private void setRequestHours(TimeRequest timeRequest) {
 		if (timeRequest.getRequestType() == RequestType.MANUAL_ENTRY_REQUEST) {
-			timeRequest.setWorkHours(CommonModuleUtils.calculateHoursBetweenEpochMillis(
-					timeRequest.getRequestedStartTime(), timeRequest.getRequestedEndTime()));
-			timeRequest.setBreakHours(0f);
+			TimeUtil.applyRequestedHoursToRequest(timeRequest);
 			return;
 		}
 
