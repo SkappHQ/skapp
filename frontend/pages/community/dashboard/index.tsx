@@ -29,7 +29,6 @@ import { ModuleTypes } from "~community/common/types/CommonTypes";
 import { replaceTabQueryParam } from "~community/common/utils/commonUtil";
 import { getCurrentAndNextYear } from "~community/common/utils/dateTimeUtils";
 import { useGetLeaveAllocation } from "~community/leave/api/MyRequestApi";
-import { useGetMyPolicyBalances } from "~community/leave/api/PolicyLeaveApi";
 import LeaveAllocationSummary from "~community/leave/components/organisms/LeaveDashboard/LeaveAllocationSummary";
 import LeaveDashboard from "~community/leave/components/organisms/LeaveDashboard/LeaveDashboard";
 import LeaveManagerModalController from "~community/leave/components/organisms/LeaveManagerModalController/LeaveManagerModalController";
@@ -166,11 +165,6 @@ const Dashboard: NextPage = () => {
   }, [query]);
 
   const translateText = useTranslator("dashboard");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "myRequests",
-    "myLeaveAllocation"
-  );
   const { user } = useAuth();
 
   // Permissions map for modules
@@ -256,14 +250,8 @@ const Dashboard: NextPage = () => {
     !isLeavePolicyConfigLoading && !isLeavePoliciesEnabled
   );
 
-  const { data: nextYearPolicyBalances } = useGetMyPolicyBalances(
-    nextYear.toString(),
-    isLeavePoliciesEnabled
-  );
-
-  const isNextYearAvailable = isLeavePoliciesEnabled
-    ? (nextYearPolicyBalances?.length ?? 0) > 0
-    : (isEntitlementAvailableNextYear?.length ?? 0) > 0;
+  const isNextYearAvailable =
+    !isLeavePoliciesEnabled && Boolean(isEntitlementAvailableNextYear?.length);
 
   const isLeaveOnlyView = user && visibleTabs.length === 0;
   const showYearSelector = isLeaveOnlyView && isNextYearAvailable;
