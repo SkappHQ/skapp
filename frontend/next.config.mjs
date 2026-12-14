@@ -499,6 +499,10 @@ const nextConfig = {
         destination: "/enterprise/report/tenure"
       },
       {
+        source: "/report/individual-clock-in",
+        destination: "/enterprise/report/individual-clock-in"
+      },
+      {
         source: "/crm",
         destination: "/community/crm/contacts"
       },
