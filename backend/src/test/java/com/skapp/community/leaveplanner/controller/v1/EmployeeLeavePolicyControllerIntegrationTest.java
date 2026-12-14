@@ -134,7 +134,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			+ "(974, 1, 600, DATEADD('DAY', 10, CURRENT_DATE), DATEADD('DAY', 11, CURRENT_DATE), 'FULLDAY', 'PENDING', 2), "
 			+ "(975, 2, 500, DATEADD('DAY', 10, CURRENT_DATE), DATEADD('DAY', 11, CURRENT_DATE), 'FULLDAY', 'PENDING', 2)";
 
-	private static final String DEACTIVATE_EMPLOYEE_2 ="UPDATE employee SET account_status = 'DEACTIVATED' WHERE employee_id = 2";
+	private static final String DEACTIVATE_EMPLOYEE_2 = "UPDATE employee SET account_status = 'DEACTIVATED' WHERE employee_id = 2";
 
 	private static final String DOWNGRADE_USER2_TO_EMPLOYEE = "UPDATE employee_role SET leave_role = 'LEAVE_EMPLOYEE', people_role = 'PEOPLE_EMPLOYEE', attendance_role = 'ATTENDANCE_EMPLOYEE' WHERE employee_id = 2";
 
