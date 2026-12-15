@@ -165,7 +165,7 @@ describe("validateBulkAssignCsv", () => {
     const validation = validateBulkAssignCsv(
       buildParseResult(
         [validRow],
-        ["Employee Email", "Policy Name", "Effective Date"]
+        ["Employee Email", "Policy Name", "Effective Date (DD/MM/YYYY)"]
       ),
       headers
     );
