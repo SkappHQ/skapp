@@ -205,10 +205,35 @@ describe("dateTimeUtils", () => {
     expect(end).toBe("2023-12-31");
   });
 
-  test("getStartAndEndDateOfTheMonth should return start and end dates of the month", () => {
-    const { start, end } = getStartAndEndDateOfTheMonth();
-    expect(start).toMatch(/^\d{4}-\d{2}-01$/);
-    expect(end).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  test("getStartAndEndDateOfTheMonth should return start and end dates of the given month in the current year", () => {
+    jest.useFakeTimers({ now: new Date("2026-12-15T10:00:00Z") });
+    expect(getStartAndEndDateOfTheMonth(2)).toEqual({
+      start: "2026-02-01",
+      end: "2026-02-28"
+    });
+    expect(getStartAndEndDateOfTheMonth(12)).toEqual({
+      start: "2026-12-01",
+      end: "2026-12-31"
+    });
+    jest.useRealTimers();
+  });
+
+  test("getStartAndEndDateOfTheMonth should handle leap years", () => {
+    jest.useFakeTimers({ now: new Date("2024-06-10T10:00:00Z") });
+    expect(getStartAndEndDateOfTheMonth(2)).toEqual({
+      start: "2024-02-01",
+      end: "2024-02-29"
+    });
+    jest.useRealTimers();
+  });
+
+  test("getStartAndEndDateOfTheMonth should not overflow into the next month when today is the 31st", () => {
+    jest.useFakeTimers({ now: new Date("2026-01-31T10:00:00Z") });
+    expect(getStartAndEndDateOfTheMonth(2)).toEqual({
+      start: "2026-02-01",
+      end: "2026-02-28"
+    });
+    jest.useRealTimers();
   });
 
   test("convertToYYYYMMDDFromDate should convert date to YYYY-MM-DD format", () => {

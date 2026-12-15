@@ -61,10 +61,15 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
 
   const [month, setMonth] = useState(isAtLeastCoreTier ? getCurrentMonth() : 1);
 
+  const { start: monthStart, end: monthEnd } = useMemo(
+    () => getStartAndEndDateOfTheMonth(month),
+    [month]
+  );
+
   const { data: dailyLogData, isLoading: isDailyLogLoading } =
     useGetDailyLogsByEmployeeId(
-      getStartAndEndDateOfTheMonth(month).start,
-      getStartAndEndDateOfTheMonth(month).end,
+      monthStart,
+      monthEnd,
       selectedUser,
       isAtLeastCoreTier
     );
@@ -96,21 +101,20 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
   }, [isAtLeastCoreTier, workHoursGraphData]);
 
   const handleDownloadDailyLogCsv = (): void => {
-    const { start, end } = getStartAndEndDateOfTheMonth(month);
     const employeeName = [employeeFirstName, employeeLastName]
       .filter(Boolean)
       .join(" ");
     downloadEmployeeDailyLogCsv(
       dailyLogs || [],
       employeeName,
-      start,
-      end,
+      monthStart,
+      monthEnd,
       buildTimesheetCsvFileName(
         translateText(["employeeTimesheetCsvFilePrefix"], {
           employeeName
         }),
-        start,
-        end
+        monthStart,
+        monthEnd
       )
     );
   };
