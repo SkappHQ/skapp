@@ -228,6 +228,10 @@ public class JobServiceImpl implements JobService {
 				Employee employee = optionalEmployee.get();
 				JobFamily transferJobFamily = optionalTransferJobFamily.get();
 				JobTitle transferJobTitle = optionalTransferJobTitle.get();
+				if (employee.getJobFamily() == null
+						|| !jobFamily.getJobFamilyId().equals(employee.getJobFamily().getJobFamilyId())) {
+					throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_EMPLOYEE_MISMATCH);
+				}
 				if (jobFamily != transferJobFamily && transferJobFamily.getJobTitles().contains(transferJobTitle)) {
 					employee.setJobFamily(transferJobFamily);
 					employee.setJobTitle(transferJobTitle);
