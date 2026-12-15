@@ -14,6 +14,7 @@ import {
 import AssignLeavePolicyForm, {
   PolicyOption
 } from "~community/leave/components/molecules/AssignLeavePolicyModal/AssignLeavePolicyForm";
+import ReplaceLeavePolicyModal from "~community/leave/components/molecules/ReplaceLeavePolicyModal/ReplaceLeavePolicyModal";
 import SetJoinDateModal from "~community/leave/components/molecules/SetJoinDateModal/SetJoinDateModal";
 import { UNPAGINATED_SIZE } from "~community/leave/constants/policyLeaveTypeConstants";
 import useCanSetJoinDate from "~community/leave/hooks/useCanSetJoinDate";
@@ -53,6 +54,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
   const [specificDate, setSpecificDate] = useState<string>("");
   const [specificDateError, setSpecificDateError] = useState<string>("");
   const [isSetJoinDateOpen, setIsSetJoinDateOpen] = useState<boolean>(false);
+  const [isReplaceModalOpen, setIsReplaceModalOpen] = useState<boolean>(false);
 
   const { data: employee, isLoading: isEmployeeLoading } =
     useGetEmployeeById(employeeId);
@@ -118,6 +120,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
     setSelectedEffectiveDateType(undefined);
     setSpecificDate("");
     setSpecificDateError("");
+    setIsReplaceModalOpen(false);
   };
 
   const handleClose = (): void => {
@@ -166,20 +169,18 @@ const AssignLeavePolicyModal: FC<Props> = ({
   const employeeSubject =
     employeeName || translateText(["employeeFallbackSubject"]);
 
-  const conflictWarning = useMemo(() => {
-    if (!selectedPolicy) return "";
-
-    const supersededAssignment = findSupersededAssignment(
-      existingAssignmentsPage?.items ?? [],
+  const supersededAssignment = useMemo(
+    () =>
       selectedPolicy
-    );
-    if (!supersededAssignment) return "";
+        ? findSupersededAssignment(
+            existingAssignmentsPage?.items ?? [],
+            selectedPolicy
+          )
+        : undefined,
+    [selectedPolicy, existingAssignmentsPage]
+  );
 
-    return translateText(["assignModal", "conflictWarning"], {
-      employeeName: employeeSubject,
-      leaveType: supersededAssignment.leaveTypeName
-    });
-  }, [selectedPolicy, existingAssignmentsPage, employeeSubject, translateText]);
+  const isReplaceConfirmOpen = isReplaceModalOpen && !!supersededAssignment;
 
   const joinDateWarning = needsJoinDate
     ? translateText(["assignModal", "joinDateMissingLabel"], {
@@ -213,6 +214,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
   };
 
   const onAssignError = (): void => {
+    setIsReplaceModalOpen(false);
     setToastMessage({
       open: true,
       toastType: ToastType.ERROR,
@@ -237,6 +239,17 @@ const AssignLeavePolicyModal: FC<Props> = ({
       );
       return;
     }
+    if (supersededAssignment) {
+      setIsReplaceModalOpen(true);
+      return;
+    }
+    handleAssign();
+  };
+
+  const handleAssign = (): void => {
+    if (!selectedPolicy || !effectiveDateType) {
+      return;
+    }
     assignLeavePolicy({
       employeeId,
       policyId: selectedPolicy.id,
@@ -247,13 +260,17 @@ const AssignLeavePolicyModal: FC<Props> = ({
     });
   };
 
+  const handleReplaceModalClose = (): void => {
+    setIsReplaceModalOpen(false);
+  };
+
   const isSaveDisabled =
     !effectiveSelectedPolicyId || isPending || isEmployeeLoading;
 
   return (
     <>
       <SmallModal
-        isOpen={isOpen && !isSetJoinDateOpen}
+        isOpen={isOpen && !isSetJoinDateOpen && !isReplaceConfirmOpen}
         onClose={handleClose}
         modalHeader={translateText(["assignModal", "title"])}
         content={
@@ -269,7 +286,6 @@ const AssignLeavePolicyModal: FC<Props> = ({
             onSpecificDateChange={handleSpecificDateChange}
             accrualPreview={accrualPreview}
             isFlexiblePolicy={isFlexiblePolicy}
-            conflictWarning={conflictWarning}
             joinDateWarning={joinDateWarning}
             isJoinDateErrorVisible={isJoinDateErrorVisible}
           />
@@ -297,6 +313,16 @@ const AssignLeavePolicyModal: FC<Props> = ({
               }
         }}
       />
+      {supersededAssignment && (
+        <ReplaceLeavePolicyModal
+          isOpen={isOpen && isReplaceConfirmOpen}
+          employeeName={employeeSubject}
+          leaveType={supersededAssignment.leaveTypeName}
+          isPending={isPending}
+          onCancel={handleReplaceModalClose}
+          onConfirm={handleAssign}
+        />
+      )}
       <SetJoinDateModal
         employeeId={employeeId}
         isOpen={isSetJoinDateOpen}

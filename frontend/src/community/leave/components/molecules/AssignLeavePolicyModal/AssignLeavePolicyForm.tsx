@@ -43,7 +43,6 @@ interface Props {
   onSpecificDateChange: (isoDate: string) => void;
   accrualPreview: AccrualPreviewRow[];
   isFlexiblePolicy: boolean;
-  conflictWarning: string;
   joinDateWarning: string;
   isJoinDateErrorVisible: boolean;
 }
@@ -60,7 +59,6 @@ const AssignLeavePolicyForm: FC<Props> = ({
   onSpecificDateChange,
   accrualPreview,
   isFlexiblePolicy,
-  conflictWarning,
   joinDateWarning,
   isJoinDateErrorVisible
 }) => {
@@ -103,10 +101,6 @@ const AssignLeavePolicyForm: FC<Props> = ({
       />
 
       <div className="flex flex-col gap-4 max-h-[50vh] overflow-y-auto pr-2">
-        {conflictWarning && (
-          <InfoTipBanner status="warning" description={conflictWarning} />
-        )}
-
         <div className="flex flex-col gap-2">
           <p id={EFFECTIVE_DATE_LABEL_ID} className="body2 text-secondary-text">
             {translateText(["assignModal", "effectiveDateLabel"])}

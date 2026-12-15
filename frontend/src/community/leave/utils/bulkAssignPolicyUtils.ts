@@ -13,9 +13,6 @@ import {
 
 const MULTIPLE_WHITESPACE_REGEX = /\s+/g;
 
-// Matches a trailing bracketed hint on a header, such as "(DD/MM/YYYY)".
-const HEADER_HINT_REGEX = /\([^()]*\)$/;
-
 const toCsvValues = (row: BulkAssignCsvHeaders): string[] => [
   row.employeeEmail,
   row.policyName,
@@ -25,13 +22,8 @@ const toCsvValues = (row: BulkAssignCsvHeaders): string[] => [
 const normalizeHeader = (header: string): string =>
   header.trim().toLowerCase().replaceAll(MULTIPLE_WHITESPACE_REGEX, " ");
 
-const getAcceptedHeaders = (header: string): string[] => [
-  normalizeHeader(header),
-  normalizeHeader(header.trim().replace(HEADER_HINT_REGEX, ""))
-];
-
 const isHeaderMatch = (field: string, header: string): boolean =>
-  getAcceptedHeaders(header).includes(normalizeHeader(field));
+  normalizeHeader(header) === normalizeHeader(field);
 
 const findExpectedHeader = (
   field: string,

@@ -12,16 +12,12 @@ import { validateBulkAssignCsv } from "../bulkAssignPolicyUtils";
 const headers: BulkAssignCsvHeaders = {
   employeeEmail: "Employee Email",
   policyName: "Policy Name",
-  effectiveDate: "Effective Date (DD/MM/YYYY)"
+  effectiveDate: "Effective Date"
 };
 
 const buildParseResult = (
   data: Record<string, string>[],
-  fields: string[] = [
-    "Employee Email",
-    "Policy Name",
-    "Effective Date (DD/MM/YYYY)"
-  ],
+  fields: string[] = ["Employee Email", "Policy Name", "Effective Date"],
   errors: ParseResult<Record<string, string>>["errors"] = []
 ): ParseResult<Record<string, string>> =>
   ({
@@ -33,7 +29,7 @@ const buildParseResult = (
 const validRow = {
   "Employee Email": " john.doe@example.com ",
   "Policy Name": "Annual Leave Policy",
-  "Effective Date (DD/MM/YYYY)": "01/06/2026"
+  "Effective Date": "01/06/2026"
 };
 
 describe("validateBulkAssignCsv", () => {
@@ -99,7 +95,7 @@ describe("validateBulkAssignCsv", () => {
 
     expect(validation).toEqual({
       error: BulkAssignCsvError.MISSING_COLUMNS,
-      missingColumns: ["Policy Name", "Effective Date (DD/MM/YYYY)"],
+      missingColumns: ["Policy Name", "Effective Date"],
       unexpectedColumns: [],
       payload: null
     });
@@ -139,12 +135,7 @@ describe("validateBulkAssignCsv", () => {
     const validation = validateBulkAssignCsv(
       buildParseResult(
         [{ ...validRow, Error: "Employee already has an Annual Leave policy" }],
-        [
-          "Employee Email",
-          "Policy Name",
-          "Effective Date (DD/MM/YYYY)",
-          "Error"
-        ]
+        ["Employee Email", "Policy Name", "Effective Date", "Error"]
       ),
       headers
     );
@@ -161,13 +152,7 @@ describe("validateBulkAssignCsv", () => {
     const validation = validateBulkAssignCsv(
       buildParseResult(
         [validRow],
-        [
-          "Employee Email",
-          "Policy Name",
-          "Effective Date (DD/MM/YYYY)",
-          "",
-          "  "
-        ]
+        ["Employee Email", "Policy Name", "Effective Date", "", "  "]
       ),
       headers
     );
@@ -176,30 +161,14 @@ describe("validateBulkAssignCsv", () => {
     expect(validation.payload).not.toBeNull();
   });
 
-  it("reads the effective date from a template with the old header", () => {
+  it("rejects a template with the old hinted effective date header", () => {
     const validation = validateBulkAssignCsv(
       buildParseResult(
-        [
-          {
-            "Employee Email": "john.doe@example.com",
-            "Policy Name": "Annual Leave Policy",
-            "Effective Date": "01/06/2026"
-          }
-        ],
-        ["Employee Email", "Policy Name", "Effective Date"]
+        [validRow],
+        ["Employee Email", "Policy Name", "Effective Date (DD/MM/YYYY)"]
       ),
       headers
     );
-
-    expect(validation.error).toBeNull();
-    expect(validation.payload?.assignments[0].effectiveDate).toBe("01/06/2026");
-  });
-
-  it("rejects a hinted header when the expected header has no hint", () => {
-    const validation = validateBulkAssignCsv(buildParseResult([validRow]), {
-      ...headers,
-      effectiveDate: "Effective Date"
-    });
 
     expect(validation).toEqual({
       error: BulkAssignCsvError.MISSING_COLUMNS,
@@ -209,42 +178,11 @@ describe("validateBulkAssignCsv", () => {
     });
   });
 
-  it("names the full hinted header when the effective date column is missing", () => {
-    const validation = validateBulkAssignCsv(
-      buildParseResult([validRow], ["Employee Email", "Policy Name"]),
-      headers
-    );
-
-    expect(validation.missingColumns).toEqual(["Effective Date (DD/MM/YYYY)"]);
-  });
-
-  it("rejects an effective date column with a different format hint", () => {
+  it("rejects an unrecognised extra column", () => {
     const validation = validateBulkAssignCsv(
       buildParseResult(
         [validRow],
-        ["Employee Email", "Policy Name", "Effective Date (MM/DD/YYYY)"]
-      ),
-      headers
-    );
-
-    expect(validation).toEqual({
-      error: BulkAssignCsvError.MISSING_COLUMNS,
-      missingColumns: ["Effective Date (DD/MM/YYYY)"],
-      unexpectedColumns: [],
-      payload: null
-    });
-  });
-
-  it("rejects a hint added to a column that has none", () => {
-    const validation = validateBulkAssignCsv(
-      buildParseResult(
-        [validRow],
-        [
-          "Employee Email",
-          "Policy Name (old)",
-          "Policy Name",
-          "Effective Date (DD/MM/YYYY)"
-        ]
+        ["Employee Email", "Policy Name (old)", "Policy Name", "Effective Date"]
       ),
       headers
     );
