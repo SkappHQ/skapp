@@ -74,7 +74,7 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			+ "(600, 'Casual Basic', 200, 'ACCRUAL', 'ACTIVE', false), "
 			+ "(700, 'Annual Flexible', 100, 'FLEXIBLE', 'ACTIVE', false)";
 
-	// Credits 10 days at the start of each year and carries unused days over without a cap.
+	// Credits 10 days at the start of each year with an uncapped carryover.
 	private static final String SEED_CARRYOVER_POLICY = "INSERT INTO lv_leave_policy (id, name, leave_type_id, policy_type, status, accrual_days, frequency, accrual_timing, first_accrual, is_carryover_enabled) "
 			+ "VALUES (503, 'Annual Carryover', 100, 'ACCRUAL', 'ACTIVE', 10, 'YEARLY', 'PERIOD_START', 'FULL', true)";
 
