@@ -178,7 +178,7 @@ describe("validateBulkAssignCsv", () => {
     });
   });
 
-  it("rejects a hint added to a column that has none", () => {
+  it("rejects an unrecognised extra column", () => {
     const validation = validateBulkAssignCsv(
       buildParseResult(
         [validRow],

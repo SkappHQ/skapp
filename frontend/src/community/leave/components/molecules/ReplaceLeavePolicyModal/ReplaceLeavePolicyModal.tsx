@@ -5,7 +5,8 @@ import { useTranslator } from "~community/common/hooks/useTranslator";
 
 interface Props {
   isOpen: boolean;
-  description: string;
+  employeeName: string;
+  leaveType: string;
   isPending: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -13,7 +14,8 @@ interface Props {
 
 const ReplaceLeavePolicyModal: FC<Props> = ({
   isOpen,
-  description,
+  employeeName,
+  leaveType,
   isPending,
   onCancel,
   onConfirm
@@ -24,12 +26,23 @@ const ReplaceLeavePolicyModal: FC<Props> = ({
     "replacePolicyModal"
   );
 
+  const handleClose = (): void => {
+    if (isPending) {
+      return;
+    }
+    onCancel();
+  };
+
   return (
     <SmallModal
       isOpen={isOpen}
-      onClose={onCancel}
+      onClose={handleClose}
       modalHeader={translateText(["title"])}
-      content={<p className="body1 text-black">{description}</p>}
+      content={
+        <p className="body1 text-black">
+          {translateText(["description"], { employeeName, leaveType })}
+        </p>
+      }
       buttons={{
         buttonLeft: {
           variant: "tertiary",
