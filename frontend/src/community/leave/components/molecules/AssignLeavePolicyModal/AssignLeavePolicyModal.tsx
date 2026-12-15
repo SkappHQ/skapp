@@ -245,10 +245,10 @@ const AssignLeavePolicyModal: FC<Props> = ({
       setIsReplaceModalOpen(true);
       return;
     }
-    assignSelectedPolicy();
+    handleAssign();
   };
 
-  const assignSelectedPolicy = (): void => {
+  const handleAssign = (): void => {
     if (!selectedPolicy || !effectiveDateType) {
       return;
     }
@@ -260,6 +260,10 @@ const AssignLeavePolicyModal: FC<Props> = ({
         ? { specificDate }
         : {})
     });
+  };
+
+  const handleReplaceModalClose = (): void => {
+    setIsReplaceModalOpen(false);
   };
 
   const isSaveDisabled =
@@ -315,8 +319,8 @@ const AssignLeavePolicyModal: FC<Props> = ({
         isOpen={isOpen && isReplaceModalOpen}
         description={replaceWarning}
         isPending={isPending}
-        onCancel={() => setIsReplaceModalOpen(false)}
-        onConfirm={assignSelectedPolicy}
+        onCancel={handleReplaceModalClose}
+        onConfirm={handleAssign}
       />
       <SetJoinDateModal
         employeeId={employeeId}

@@ -535,12 +535,6 @@
       "saveBtnTxt": "Save",
       "cancelBtnTxt": "Cancel"
     },
-    "replacePolicyModal": {
-      "title": "Replace existing policy?",
-      "description": "{{employeeName}} has an existing {{leaveType}} policy. Assigning this policy will replace it, cancel any pending requests on it and revoke any approved future leave. Approved past leave stays as it is.",
-      "cancelBtnTxt": "Cancel",
-      "replaceBtnTxt": "Replace policy"
-    },
     "setJoinDateModal": {
       "title": "Set Join Date",
       "dateLabel": "Join date",
@@ -570,7 +564,13 @@
     "unassignSuccessDescription": "\"{{policyName}}\" has been unassigned from the employee.",
     "errorTitle": "Oops! Something went wrong",
     "assignErrorDescription": "Failed to assign the policy. Please try again or contact support.",
-    "unassignErrorDescription": "Failed to unassign the policy. Please try again or contact support."
+    "unassignErrorDescription": "Failed to unassign the policy. Please try again or contact support.",
+    "replacePolicyModal": {
+      "title": "Replace existing policy?",
+      "description": "{{employeeName}} has an existing {{leaveType}} policy. Assigning this policy will replace it, cancel any pending requests on it and revoke any approved future leave. Approved past leave stays as it is.",
+      "cancelBtnTxt": "Cancel",
+      "replaceBtnTxt": "Replace policy"
+    }
   },
   "leaveTypes": {
     "title": "Leave Types",
