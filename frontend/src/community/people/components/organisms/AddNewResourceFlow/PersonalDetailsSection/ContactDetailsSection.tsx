@@ -95,13 +95,10 @@ const ContactDetailsSection = forwardRef<FormMethods, props>((props, ref) => {
     const { name, value } = e.target;
 
     if (
-      name === "personalEmail" &&
-      (value === "" || isValidEmailPattern(value))
+      (name === "personalEmail" &&
+        (value === "" || isValidEmailPattern(value))) ||
+      ["addressLine1", "addressLine2"].includes(name)
     ) {
-      await setFieldValue(name, value);
-      setFieldError(name, "");
-      setEmployeeContactDetails(name, value);
-    } else if (["addressLine1", "addressLine2"].includes(name)) {
       await setFieldValue(name, value);
       setFieldError(name, "");
       setEmployeeContactDetails(name, value);
