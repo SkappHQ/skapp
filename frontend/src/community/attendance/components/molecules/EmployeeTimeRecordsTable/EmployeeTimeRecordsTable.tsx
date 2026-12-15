@@ -452,6 +452,7 @@ const EmployeeTimeRecordsTable = ({
               isResponsiveLayout={true}
               chipStyles={{
                 maxWidth: "fit-content",
+                height: "fit-content",
                 justifyContent: "flex-start"
               }}
               mediumScreenWidth={1024}
