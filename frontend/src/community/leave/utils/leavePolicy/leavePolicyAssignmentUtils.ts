@@ -1,7 +1,21 @@
+import { AxiosError } from "axios";
+
+import { ErrorResponse } from "~community/common/types/CommonTypes";
+import { EFFECTIVE_DATE_ERROR_KEYS } from "~community/leave/constants/leavePolicyConstants";
 import {
   EmployeeLeavePolicyType,
   LeavePolicyType
 } from "~community/leave/types/LeavePolicyTypes";
+
+export const getEffectiveDateErrorMessage = (
+  error: AxiosError<ErrorResponse["response"]["data"]>
+): string => {
+  const result = error.response?.data?.results?.[0];
+
+  return EFFECTIVE_DATE_ERROR_KEYS.includes(result?.messageKey ?? "")
+    ? (result?.message ?? "")
+    : "";
+};
 
 export const findSupersededAssignment = (
   assignments: EmployeeLeavePolicyType[],

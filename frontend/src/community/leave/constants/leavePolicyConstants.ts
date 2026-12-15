@@ -1,3 +1,7 @@
+import {
+  LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
+  LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES
+} from "~community/common/constants/errorMessageKeys";
 import { DateFormatType } from "~community/common/constants/timeConstants";
 import {
   AccrualTiming,
@@ -36,6 +40,11 @@ export const CARRYOVER_EXPIRY_REFERENCE_YEAR = 2025;
 export const JOIN_DATE_ERROR_ID = "assign-leave-policy-join-date-error";
 export const EFFECTIVE_DATE_LABEL_ID =
   "assign-leave-policy-effective-date-label";
+
+export const EFFECTIVE_DATE_ERROR_KEYS: string[] = [
+  LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
+  LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES
+];
 
 export const leavePolicyFormInitialValues: LeavePolicyFormData = {
   policyType: null,

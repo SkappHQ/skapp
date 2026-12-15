@@ -72,8 +72,6 @@ const LeaveStatusPopupController = (): JSX.Element => {
         return translateText(["myLeaveRequests", "supervisorNudged"]);
       case LeaveStatusTypes.CANCELLED:
         return translateText(["myLeaveRequests", "cancelledLeaveStatus"]);
-      case EmployeeLeaveStatusPopupTypes.CANCEL_REQUEST_POPUP:
-        return translateText(["myLeaveRequests", "confirmCancellation"]);
       case EmployeeLeaveStatusPopupTypes.CANCELLED_SUMMARY:
         return translateText(["myLeaveRequests", "leaveRequestCancelled"]);
       case LeaveStatusTypes.REVOKED:
@@ -84,6 +82,16 @@ const LeaveStatusPopupController = (): JSX.Element => {
         return "";
     }
   };
+
+  if (popupType === EmployeeLeaveStatusPopupTypes.CANCEL_REQUEST_POPUP) {
+    return (
+      <EmployeeConfirmCancelLeavePopup
+        isOpen={isEmployeeModalOpen}
+        onClose={handleCloseModal}
+        setPopupType={setPopupType}
+      />
+    );
+  }
 
   return (
     <>
@@ -108,11 +116,6 @@ const LeaveStatusPopupController = (): JSX.Element => {
               <EmployeeCancelLeaveStatusPopup
                 handleRequestStatusPopup={handleCloseModal}
               />
-            )}
-
-            {popupType ===
-              EmployeeLeaveStatusPopupTypes.CANCEL_REQUEST_POPUP && (
-              <EmployeeConfirmCancelLeavePopup setPopupType={setPopupType} />
             )}
 
             {popupType === EmployeeLeaveStatusPopupTypes.CANCELLED_SUMMARY && (

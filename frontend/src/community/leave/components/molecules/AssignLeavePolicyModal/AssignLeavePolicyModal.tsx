@@ -1,4 +1,5 @@
 import { SmallModal } from "@skapp/skapp-ui";
+import { AxiosError } from "axios";
 import { DateTime } from "luxon";
 import { FC, useMemo, useState } from "react";
 
@@ -6,6 +7,7 @@ import { MEDIUM_DATE_FORMAT } from "~community/common/constants/timeConstants";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
+import { ErrorResponse } from "~community/common/types/CommonTypes";
 import { useGetLeavePoliciesInfinite } from "~community/leave/api/LeavePolicyApi";
 import {
   useAssignLeavePolicy,
@@ -27,7 +29,8 @@ import {
 import { buildAccrualPreview } from "~community/leave/utils/accrualPreviewUtils";
 import {
   excludeAssignedPolicies,
-  findSupersededAssignment
+  findSupersededAssignment,
+  getEffectiveDateErrorMessage
 } from "~community/leave/utils/leavePolicy/leavePolicyAssignmentUtils";
 import { useGetEmployeeById } from "~community/people/api/PeopleApi";
 
@@ -213,8 +216,17 @@ const AssignLeavePolicyModal: FC<Props> = ({
     handleClose();
   };
 
-  const onAssignError = (): void => {
+  const onAssignError = (
+    error: AxiosError<ErrorResponse["response"]["data"]>
+  ): void => {
     setIsReplaceModalOpen(false);
+
+    const effectiveDateError = getEffectiveDateErrorMessage(error);
+    if (effectiveDateError) {
+      setSpecificDateError(effectiveDateError);
+      return;
+    }
+
     setToastMessage({
       open: true,
       toastType: ToastType.ERROR,

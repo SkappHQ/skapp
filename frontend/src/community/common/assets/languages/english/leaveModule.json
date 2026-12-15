@@ -191,6 +191,10 @@
       "policyInactiveError": {
         "title": "Policy no longer active",
         "description": "This leave policy has been deactivated. Contact your Admin for assistance"
+      },
+      "notYetEffectiveError": {
+        "title": "Policy not effective yet",
+        "description": "You can apply for leave once this policy becomes effective"
       }
     },
     "policySelectionModal": {

@@ -165,7 +165,7 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 
 		List<EmployeePolicyBalanceResponseDto> balances = assignments.stream()
 			.map(assignment -> toBalanceCard(assignment, balancesByAssignment.get(assignment.getId()), resolvedYear,
-					hasSupervisor, today))
+					hasSupervisor, today, cycleAnchor))
 			.toList();
 
 		log.info("getCurrentUserPolicyBalances: execution ended");
@@ -767,7 +767,7 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 	}
 
 	private EmployeePolicyBalanceResponseDto toBalanceCard(EmployeeLeavePolicy assignment,
-			PolicyLeaveBalanceDto balance, int year, boolean hasSupervisor, LocalDate today) {
+			PolicyLeaveBalanceDto balance, int year, boolean hasSupervisor, LocalDate today, MonthDay cycleAnchor) {
 		LeavePolicy policy = assignment.getPolicy();
 
 		EmployeePolicyBalanceResponseDto card = new EmployeePolicyBalanceResponseDto();
@@ -779,7 +779,9 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		card.setYear(year);
 		card.setEffectiveFrom(balance.getEffectiveFrom());
 		card.setValidFrom(balance.getUsableFrom());
-		card.setValidTo(balance.getCycleEnd());
+		card.setValidTo(isNotYetEffective(balance)
+				? PolicyLeaveAccrualUtil.resolveCycleContaining(balance.getEffectiveFrom(), cycleAnchor).getEndDate()
+				: balance.getCycleEnd());
 		card.setAccruedDays(balance.getAccruedDays());
 		card.setTotalDaysAllocated(balance.getTotalDaysAllocated());
 		card.setTotalDaysUsed(balance.getTotalDaysUsed());
@@ -800,6 +802,9 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		}
 		if (balance.getCycleEnd().isBefore(today)) {
 			return PolicyBalanceDisabledReason.ALLOCATION_PERIOD_EXPIRED;
+		}
+		if (isNotYetEffective(balance)) {
+			return PolicyBalanceDisabledReason.NOT_YET_EFFECTIVE;
 		}
 		if (!hasBalance(balance)) {
 			return PolicyBalanceDisabledReason.FULLY_UTILIZED;
@@ -837,6 +842,10 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 			return PolicyLeaveValidationFailure.INSUFFICIENT_BALANCE;
 		}
 		return null;
+	}
+
+	private boolean isNotYetEffective(PolicyLeaveBalanceDto balance) {
+		return balance.getEffectiveFrom().isAfter(balance.getCycleEnd());
 	}
 
 	private boolean hasBalance(PolicyLeaveBalanceDto balance) {
@@ -985,14 +994,17 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 	}
 
 	@Override
-	public PolicyLeaveDateWindowDto getCurrentLeaveCycle() {
-		log.info("getCurrentLeaveCycle: execution started");
+	public PolicyLeaveDateWindowDto getAllowedEffectiveDateWindow() {
+		log.info("getAllowedEffectiveDateWindow: execution started");
 
-		PolicyLeaveDateWindowDto currentLeaveCycle = PolicyLeaveAccrualUtil
-			.resolveCycleContaining(timeZoneService.currentOrganizationDate(), resolveCycleAnchor());
+		MonthDay cycleAnchor = resolveCycleAnchor();
+		PolicyLeaveDateWindowDto currentCycle = PolicyLeaveAccrualUtil
+			.resolveCycleContaining(timeZoneService.currentOrganizationDate(), cycleAnchor);
+		PolicyLeaveDateWindowDto nextCycle = PolicyLeaveAccrualUtil
+			.resolveCycleContaining(currentCycle.getEndDate().plusDays(1), cycleAnchor);
 
-		log.info("getCurrentLeaveCycle: execution ended");
-		return currentLeaveCycle;
+		log.info("getAllowedEffectiveDateWindow: execution ended");
+		return new PolicyLeaveDateWindowDto(currentCycle.getStartDate(), nextCycle.getEndDate());
 	}
 
 	private PolicyLeaveBalanceDto calculateBalanceForDate(EmployeeLeavePolicy assignment, LocalDate date) {

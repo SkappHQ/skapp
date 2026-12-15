@@ -6,7 +6,6 @@ import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
-import com.skapp.community.leaveplanner.payload.EffectiveDateValidationErrorDto;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.UnassignLeavePolicyRequestDto;
@@ -16,7 +15,6 @@ import com.skapp.community.peopleplanner.model.Employee;
 import lombok.experimental.UtilityClass;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 @UtilityClass
 public class EmployeeLeavePolicyUtil {
@@ -60,27 +58,22 @@ public class EmployeeLeavePolicyUtil {
 		return currentActiveAssignment != null && currentActiveAssignment.getPolicy().getId().equals(policy.getId());
 	}
 
-	public static Optional<EffectiveDateValidationErrorDto> validateSpecificEffectiveDate(LocalDate effectiveFrom,
-			Employee employee, PolicyLeaveDateWindowDto currentLeaveCycle) {
-		if (employee.getJoinDate() != null && effectiveFrom.isBefore(employee.getJoinDate())) {
-			EffectiveDateValidationErrorDto beforeJoinDateError = new EffectiveDateValidationErrorDto();
-			beforeJoinDateError
-				.setMessageKey(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE);
-			beforeJoinDateError
-				.setMessageArgs(new String[] { DateTimeUtils.formatDayMonthYearDate(employee.getJoinDate()) });
-			return Optional.of(beforeJoinDateError);
-		}
-		if (effectiveFrom.isBefore(currentLeaveCycle.getStartDate())
-				|| effectiveFrom.isAfter(currentLeaveCycle.getEndDate())) {
-			EffectiveDateValidationErrorDto outsideLeaveCycleError = new EffectiveDateValidationErrorDto();
-			outsideLeaveCycleError
-				.setMessageKey(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE);
-			outsideLeaveCycleError
-				.setMessageArgs(new String[] { DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getStartDate()),
-						DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getEndDate()) });
-			return Optional.of(outsideLeaveCycleError);
-		}
-		return Optional.empty();
+	public static boolean isBeforeJoinDate(LocalDate effectiveFrom, Employee employee) {
+		return employee.getJoinDate() != null && effectiveFrom.isBefore(employee.getJoinDate());
+	}
+
+	public static String[] getJoinDateMessageArgs(Employee employee) {
+		return new String[] { DateTimeUtils.formatDayMonthYearDate(employee.getJoinDate()) };
+	}
+
+	public static boolean isOutsideWindow(LocalDate effectiveFrom, PolicyLeaveDateWindowDto allowedWindow) {
+		return effectiveFrom.isBefore(allowedWindow.getStartDate())
+				|| effectiveFrom.isAfter(allowedWindow.getEndDate());
+	}
+
+	public static String[] getWindowMessageArgs(PolicyLeaveDateWindowDto allowedWindow) {
+		return new String[] { DateTimeUtils.formatDayMonthYearDate(allowedWindow.getStartDate()),
+				DateTimeUtils.formatDayMonthYearDate(allowedWindow.getEndDate()) };
 	}
 
 	public static EmailBodyTemplates getPolicyAssignedTemplate(PolicyType policyType) {

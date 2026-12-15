@@ -61,8 +61,6 @@ const PolicyEmployeeLeaveStatusPopupController: FC = () => {
         return translateText(["myLeaveRequests", "supervisorNudged"]);
       case PolicyLeaveRequestStatus.CANCELLED:
         return translateText(["myLeaveRequests", "cancelledLeaveStatus"]);
-      case PolicyLeaveReviewModalEnums.CANCEL_REQUEST_POPUP:
-        return translateText(["myLeaveRequests", "confirmCancellation"]);
       case PolicyLeaveReviewModalEnums.CANCELLED_SUMMARY:
         return translateText(["myLeaveRequests", "leaveRequestCancelled"]);
       case PolicyLeaveRequestStatus.REVOKED:
@@ -73,6 +71,20 @@ const PolicyEmployeeLeaveStatusPopupController: FC = () => {
         return "";
     }
   };
+
+  if (
+    popupType === PolicyLeaveReviewModalEnums.CANCEL_REQUEST_POPUP &&
+    myLeaveRequest
+  ) {
+    return (
+      <PolicyCancelLeaveModal
+        isOpen={isEmployeeModalOpen}
+        onClose={handleCloseModal}
+        request={myLeaveRequest}
+        setPopupType={setPopupType}
+      />
+    );
+  }
 
   return (
     <>
@@ -85,13 +97,6 @@ const PolicyEmployeeLeaveStatusPopupController: FC = () => {
           <>
             {popupType === PolicyLeaveRequestStatus.PENDING && (
               <PolicyEmployeeRequestModal
-                request={myLeaveRequest}
-                setPopupType={setPopupType}
-              />
-            )}
-
-            {popupType === PolicyLeaveReviewModalEnums.CANCEL_REQUEST_POPUP && (
-              <PolicyCancelLeaveModal
                 request={myLeaveRequest}
                 setPopupType={setPopupType}
               />
