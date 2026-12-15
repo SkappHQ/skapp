@@ -22,7 +22,7 @@ import { roundNumberToX } from "~community/common/utils/commonUtil";
 import {
   getCurrentMonth,
   getMonthName,
-  getStartAndEndDateOfTheMonth
+  getMonthStartAndEndDates
 } from "~community/common/utils/dateTimeUtils";
 import { useGetEmployeeById } from "~community/people/api/PeopleApi";
 import dailyLogMockData from "~enterprise/attendance/data/dailyLogMockData";
@@ -61,10 +61,7 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
 
   const [month, setMonth] = useState(isAtLeastCoreTier ? getCurrentMonth() : 1);
 
-  const { start: monthStart, end: monthEnd } = useMemo(
-    () => getStartAndEndDateOfTheMonth(month),
-    [month]
-  );
+  const { start: monthStart, end: monthEnd } = getMonthStartAndEndDates(month);
 
   const { data: dailyLogData, isLoading: isDailyLogLoading } =
     useGetDailyLogsByEmployeeId(

@@ -31,7 +31,6 @@ import {
   getOrdinalIndicator,
   getRecentYearsInStrings,
   getStandardDate,
-  getStartAndEndDateOfTheMonth,
   getStartAndEndOfCurrentMonth,
   getStartAndEndOfCurrentWeek,
   getTimeElapsedSinceDate,
@@ -203,12 +202,6 @@ describe("dateTimeUtils", () => {
     const { start, end } = getYearStartAndEndDates(2023);
     expect(start).toBe("2023-01-01");
     expect(end).toBe("2023-12-31");
-  });
-
-  test("getStartAndEndDateOfTheMonth should return start and end dates of the month", () => {
-    const { start, end } = getStartAndEndDateOfTheMonth(getCurrentMonth());
-    expect(start).toMatch(/^\d{4}-\d{2}-01$/);
-    expect(end).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   test("convertToYYYYMMDDFromDate should convert date to YYYY-MM-DD format", () => {
