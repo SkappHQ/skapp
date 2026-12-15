@@ -4,6 +4,7 @@ import { FC } from "react";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
+import { BULK_ASSIGN_EFFECTIVE_DATE_FORMAT } from "~community/leave/constants/leavePolicyConstants";
 import useBulkAssignCsvHeaders from "~community/leave/hooks/useBulkAssignCsvHeaders";
 import { downloadBulkAssignPolicyTemplate } from "~community/leave/utils/bulkAssignPolicyUtils";
 
@@ -24,7 +25,7 @@ const BulkAssignPolicyInstructionsStep: FC<Props> = ({ onContinue }) => {
     downloadBulkAssignPolicyTemplate(csvHeaders, {
       employeeEmail: translateText(["templateExampleEmployeeEmail"]),
       policyName: translateText(["templateExamplePolicyName"]),
-      effectiveDate: translateText(["templateExampleEffectiveDate"])
+      effectiveDate: BULK_ASSIGN_EFFECTIVE_DATE_FORMAT
     });
   };
 
