@@ -203,7 +203,7 @@ const PolicyLeaveReviewModal: FC<Props> = ({ request, setPopupType }) => {
             onClick={handleDeclineModel}
             disabled={isPending}
             aria-label={translateText(["cancelAreaLabel"])}
-            icon={<CloseIcon fill="var(--color-primary-text)" />}
+            icon={<CloseIcon fill="var(--color-semantic-red-text)" />}
             iconPosition="end"
           >
             {translateText(["declineLeave"])}

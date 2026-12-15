@@ -102,7 +102,7 @@ const PolicyLeaveDeclineModal: FC<Props> = ({
           variant={"error"}
           onClick={handleDecline}
           isLoading={isPending}
-          icon={<CloseIcon fill="var(--color-primary-text)" />}
+          icon={<CloseIcon fill="var(--color-semantic-red-text)" />}
           iconPosition="end"
         >
           {translateText(["declineLeave"])}
