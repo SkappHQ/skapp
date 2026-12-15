@@ -72,7 +72,7 @@ const PolicyCancelLeaveModal: FC<Props> = ({
       onClose={onClose}
       modalHeader={translateText(["myLeaveRequests", "confirmCancellation"])}
       content={
-        <p className="body1 text-black">
+        <p className="body1">
           {translateText(["myLeaveRequests", "confirmCancelDescription"])}
         </p>
       }

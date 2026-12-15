@@ -1,26 +1,18 @@
 import { AxiosError } from "axios";
 
-import {
-  LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
-  LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES
-} from "~community/common/constants/errorMessageKeys";
 import { ErrorResponse } from "~community/common/types/CommonTypes";
+import { EFFECTIVE_DATE_ERROR_KEYS } from "~community/leave/constants/leavePolicyConstants";
 import {
   EmployeeLeavePolicyType,
   LeavePolicyType
 } from "~community/leave/types/LeavePolicyTypes";
 
-const EFFECTIVE_DATE_ERROR_KEYS = new Set<string>([
-  LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
-  LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES
-]);
+export const getEffectiveDateErrorMessage = (
+  error: AxiosError<ErrorResponse["response"]["data"]>
+): string => {
+  const result = error.response?.data?.results?.[0];
 
-export const getEffectiveDateErrorMessage = (error: AxiosError): string => {
-  const errorData = error.response?.data as
-    ErrorResponse["response"]["data"] | undefined;
-  const result = errorData?.results?.[0];
-
-  return EFFECTIVE_DATE_ERROR_KEYS.has(result?.messageKey ?? "")
+  return EFFECTIVE_DATE_ERROR_KEYS.includes(result?.messageKey ?? "")
     ? (result?.message ?? "")
     : "";
 };

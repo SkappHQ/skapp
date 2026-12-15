@@ -7,6 +7,7 @@ import { MEDIUM_DATE_FORMAT } from "~community/common/constants/timeConstants";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
+import { ErrorResponse } from "~community/common/types/CommonTypes";
 import { useGetLeavePoliciesInfinite } from "~community/leave/api/LeavePolicyApi";
 import {
   useAssignLeavePolicy,
@@ -215,7 +216,9 @@ const AssignLeavePolicyModal: FC<Props> = ({
     handleClose();
   };
 
-  const onAssignError = (error: AxiosError): void => {
+  const onAssignError = (
+    error: AxiosError<ErrorResponse["response"]["data"]>
+  ): void => {
     setIsReplaceModalOpen(false);
 
     const effectiveDateError = getEffectiveDateErrorMessage(error);

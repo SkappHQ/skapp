@@ -779,12 +779,9 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		card.setYear(year);
 		card.setEffectiveFrom(balance.getEffectiveFrom());
 		card.setValidFrom(balance.getUsableFrom());
-		card.setValidTo(balance.getCycleEnd());
-		if (isNotYetEffective(balance)) {
-			PolicyLeaveDateWindowDto firstCycle = PolicyLeaveAccrualUtil
-				.resolveCycleContaining(balance.getEffectiveFrom(), cycleAnchor);
-			card.setValidTo(firstCycle.getEndDate());
-		}
+		card.setValidTo(isNotYetEffective(balance)
+				? PolicyLeaveAccrualUtil.resolveCycleContaining(balance.getEffectiveFrom(), cycleAnchor).getEndDate()
+				: balance.getCycleEnd());
 		card.setAccruedDays(balance.getAccruedDays());
 		card.setTotalDaysAllocated(balance.getTotalDaysAllocated());
 		card.setTotalDaysUsed(balance.getTotalDaysUsed());

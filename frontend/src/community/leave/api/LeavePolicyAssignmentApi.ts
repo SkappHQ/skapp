@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { AxiosError, AxiosResponse } from "axios";
 
+import { ErrorResponse } from "~community/common/types/CommonTypes";
 import authFetch from "~community/common/utils/axiosInterceptor";
 import { leavePolicyAssignmentEndPoints } from "~community/leave/api/utils/ApiEndpoints";
 import {
@@ -69,10 +70,10 @@ const assignLeavePolicy = (
 
 export const useAssignLeavePolicy = (
   onSuccess: () => void,
-  onError: (error: AxiosError) => void
+  onError: (error: AxiosError<ErrorResponse["response"]["data"]>) => void
 ): UseMutationResult<
   AxiosResponse<EmployeeLeavePoliciesResponse>,
-  AxiosError,
+  AxiosError<ErrorResponse["response"]["data"]>,
   AssignLeavePolicyPayload
 > => {
   const queryClient = useQueryClient();
