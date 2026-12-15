@@ -279,46 +279,33 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("A specific date in the previous leave cycle is rejected")
+		@DisplayName("A specific date in the previous leave cycle is accepted")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
-		void assign_SpecificDateInPreviousCycle_ReturnsBadRequest() throws Exception {
-			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDate(currentYear() - 1, 6, 1)))
-				.andDo(print())
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.results[0].messageKey")
-					.value("LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE"))
-				.andExpect(jsonPath("$.results[0].message", containsString(csvDateInCurrentYear(1, 1))))
-				.andExpect(jsonPath("$.results[0].message", containsString(csvDateInCurrentYear(12, 31))));
-		}
+		void assign_SpecificDateInPreviousCycle_IsAccepted() throws Exception {
+			String effectiveDate = isoDate(currentYear() - 1, 6, 1);
 
-		@Test
-		@DisplayName("A specific date in the next leave cycle is rejected")
-		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
-		void assign_SpecificDateInNextCycle_ReturnsBadRequest() throws Exception {
-			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDate(currentYear() + 1, 1, 1)))
-				.andDo(print())
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.results[0].messageKey")
-					.value("LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE"));
-		}
-
-		@Test
-		@DisplayName("The first and last days of the current leave cycle are both accepted")
-		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
-		void assign_SpecificDateOnCycleEdges_IsAccepted() throws Exception {
-			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDateInCurrentYear(1, 1))).andDo(print())
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", effectiveDate)).andDo(print())
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.results[0].effectiveFrom").value(isoDateInCurrentYear(1, 1)));
-			performAssign(leaveAdminToken(), assignBody(1, 600, "SPECIFIC", isoDateInCurrentYear(12, 31)))
-				.andDo(print())
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.results[0].effectiveFrom").value(isoDateInCurrentYear(12, 31)));
+				.andExpect(jsonPath("$.results[0].effectiveFrom").value(effectiveDate))
+				.andExpect(jsonPath("$.results[0].status").value("ACTIVE"));
 		}
 
 		@Test
-		@DisplayName("Re-assigning a held policy with an out-of-cycle date reports already assigned, as bulk does")
+		@DisplayName("A specific date in the next leave cycle is accepted")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void assign_SpecificDateInNextCycle_IsAccepted() throws Exception {
+			String effectiveDate = isoDate(currentYear() + 1, 1, 1);
+
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", effectiveDate)).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].effectiveFrom").value(effectiveDate))
+				.andExpect(jsonPath("$.results[0].status").value("ACTIVE"));
+		}
+
+		@Test
+		@DisplayName("Re-assigning a held policy with a next-cycle date reports already assigned, as bulk does")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_EXISTING_ASSIGNMENT })
-		void assign_HeldPolicyOutOfCycleDate_ReturnsAlreadyAssigned() throws Exception {
+		void assign_HeldPolicyNextCycleDate_ReturnsAlreadyAssigned() throws Exception {
 			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDate(currentYear() + 1, 1, 1)))
 				.andDo(print())
 				.andExpect(status().isBadRequest())
@@ -719,23 +706,20 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 	class BulkAssignPolicyTests {
 
 		@Test
-		@DisplayName("Rows with a date before the join date or outside the current cycle fail with the allowed dates; other rows succeed")
+		@DisplayName("A row with a date before the join date fails; rows in the current and next leave cycle succeed")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
-		void bulkAssign_OutOfRangeEffectiveDates_RowsRejected() throws Exception {
+		void bulkAssign_DateBeforeJoinDate_OnlyThatRowRejected() throws Exception {
 			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", "16/05/2022"),
 					bulkRow(EMPLOYEE_2_EMAIL, "Casual Basic", csvDate(currentYear() + 1, 1, 1)),
 					bulkRow(EMPLOYEE_1_EMAIL, "Casual Basic", csvDateInCurrentYear(6, 1)));
 
 			performBulk(leaveAdminToken(), body).andDo(print())
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(1))
-				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(2))
-				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(2)))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(2))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(1))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(1)))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error",
-						containsString("can't be before the employee's join date (17/05/2022)")))
-				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[1].error",
-						containsString("must be within the current leave cycle (" + csvDateInCurrentYear(1, 1) + " to "
-								+ csvDateInCurrentYear(12, 31) + ")")));
+						containsString("can't be before the employee's join date (17/05/2022)")));
 		}
 
 		@Test

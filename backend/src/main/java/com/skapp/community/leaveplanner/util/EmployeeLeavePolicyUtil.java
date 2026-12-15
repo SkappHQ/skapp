@@ -7,7 +7,6 @@ import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
 import com.skapp.community.leaveplanner.payload.EffectiveDateValidationErrorDto;
-import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.UnassignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.type.EffectiveDateType;
@@ -61,7 +60,7 @@ public class EmployeeLeavePolicyUtil {
 	}
 
 	public static Optional<EffectiveDateValidationErrorDto> validateSpecificEffectiveDate(LocalDate effectiveFrom,
-			Employee employee, PolicyLeaveDateWindowDto currentLeaveCycle) {
+			Employee employee) {
 		if (employee.getJoinDate() != null && effectiveFrom.isBefore(employee.getJoinDate())) {
 			EffectiveDateValidationErrorDto beforeJoinDateError = new EffectiveDateValidationErrorDto();
 			beforeJoinDateError
@@ -69,16 +68,6 @@ public class EmployeeLeavePolicyUtil {
 			beforeJoinDateError
 				.setMessageArgs(new String[] { DateTimeUtils.formatDayMonthYearDate(employee.getJoinDate()) });
 			return Optional.of(beforeJoinDateError);
-		}
-		if (effectiveFrom.isBefore(currentLeaveCycle.getStartDate())
-				|| effectiveFrom.isAfter(currentLeaveCycle.getEndDate())) {
-			EffectiveDateValidationErrorDto outsideLeaveCycleError = new EffectiveDateValidationErrorDto();
-			outsideLeaveCycleError
-				.setMessageKey(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_LEAVE_CYCLE);
-			outsideLeaveCycleError
-				.setMessageArgs(new String[] { DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getStartDate()),
-						DateTimeUtils.formatDayMonthYearDate(currentLeaveCycle.getEndDate()) });
-			return Optional.of(outsideLeaveCycleError);
 		}
 		return Optional.empty();
 	}
