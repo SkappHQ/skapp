@@ -92,7 +92,7 @@ public class Validations {
 			validateContactNo(employeeDetailsDto.getPhone());
 
 		if (employeeDetailsDto.getAddress() != null && !employeeDetailsDto.getAddress().isEmpty())
-			validateAddress(employeeDetailsDto.getAddress());
+			validateAddressLine1(employeeDetailsDto.getAddress());
 
 		if (employeeDetailsDto.getAddressLine2() != null && !employeeDetailsDto.getAddressLine2().isEmpty())
 			validateAddressLine2(employeeDetailsDto.getAddressLine2());

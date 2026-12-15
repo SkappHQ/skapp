@@ -157,10 +157,6 @@ export function matchesComma(): RegExp {
   return /,/g;
 }
 
-export function matchesCommaFollowedByNonWhitespace(): RegExp {
-  return /,(\S)/g;
-}
-
 export function isValidTimeIn12HourFormat(): RegExp {
   return /^(1[0-2]|0[1-9]):[0-5][0-9]\s(AM|PM)$/;
 }

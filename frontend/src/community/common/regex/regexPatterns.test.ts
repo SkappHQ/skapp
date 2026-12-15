@@ -23,7 +23,6 @@ import {
   isValidUrlPattern,
   isValidWebsiteUrl,
   matchWhitespace,
-  matchesCommaFollowedByNonWhitespace,
   matchesISO8601Timestamp,
   matchesNumberWithAtMostOneDecimalPlace,
   matchesOnlyLetters,
@@ -219,12 +218,6 @@ describe("Validation Functions", () => {
     expect(regex.test("123")).toBe(true);
     expect(regex.test("123.4")).toBe(true);
     expect(regex.test("123.45")).toBe(false);
-  });
-
-  test("matchesCommaFollowedByNonWhitespace()", () => {
-    const regex = matchesCommaFollowedByNonWhitespace();
-    expect(regex.test("apple,banana")).toBe(true);
-    expect(regex.test("apple, banana")).toBe(false);
   });
 
   test("isValidTimeIn12HourFormat()", () => {

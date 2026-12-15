@@ -19,10 +19,14 @@ const useContactDetailsFormHandlers = ({ formik }: Props) => {
 
     let isValid = false;
 
-    if (name === "personalEmail") {
-      isValid = true;
-    } else if (
-      ["addressLine1", "addressLine2", "state", "city"].includes(name)
+    if (
+      [
+        "personalEmail",
+        "addressLine1",
+        "addressLine2",
+        "state",
+        "city"
+      ].includes(name)
     ) {
       isValid = true;
     } else if (name === "postalCode") {

@@ -108,7 +108,7 @@ public class JobServiceImpl implements JobService {
 	public ResponseEntityDto addJobFamily(JobFamilyDto jobFamilyDto) {
 		log.info("addJobFamily: execution started");
 
-		if (jobFamilyDto.getTitles().isEmpty()) {
+		if (jobFamilyDto.getTitles().isEmpty() || jobFamilyDto.getName().isEmpty()) {
 			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_INSUFFICIENT_DATA);
 		}
 
@@ -142,6 +142,9 @@ public class JobServiceImpl implements JobService {
 		JobFamily jobFamily = jobFamilyById.get();
 
 		if (updateJobFamilyRequestDto.getName() != null) {
+			if (updateJobFamilyRequestDto.getName().isEmpty()) {
+				throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_INSUFFICIENT_DATA);
+			}
 			jobFamily.setName(updateJobFamilyRequestDto.getName());
 		}
 

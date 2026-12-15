@@ -25,7 +25,7 @@ jest.mock("./jobTitleUtils.ts", () => ({
 describe("handleJobTitleInputChange", () => {
   it("should format the job title input correctly", () => {
     const event = {
-      target: { value: "Director - Sales/Ops (Global) & Co." }
+      target: { value: "  Director  -  Sales/Ops (Global) & Co." }
     } as ChangeEvent<HTMLInputElement>;
     const setFieldValue = jest.fn();
 
@@ -61,7 +61,7 @@ describe("getJobTitleNameError", () => {
 describe("handleJobTitleNameChange", () => {
   it("should format the job title name correctly", () => {
     const event = {
-      target: { value: "Associate UI/UX Lead - QA (Global)" }
+      target: { value: "  Associate  UI/UX Lead - QA (Global)" }
     } as ChangeEvent<HTMLInputElement>;
     const setFieldValue = jest.fn();
     const setFieldError = jest.fn();

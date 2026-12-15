@@ -1,10 +1,7 @@
 import { FormikErrors } from "formik";
 import { ChangeEvent, KeyboardEvent } from "react";
 
-import {
-  matchesCommaFollowedByNonWhitespace,
-  matchesTwoOrMoreConsecutiveWhitespaceCharacters
-} from "~community/common/regex/regexPatterns";
+import { matchesTwoOrMoreConsecutiveWhitespaceCharacters } from "~community/common/regex/regexPatterns";
 import { JobFamilyActionModalEnums } from "~community/people/enums/JobFamilyEnums";
 import {
   AddJobFamilyFormType,
@@ -63,7 +60,6 @@ export const handleJobTitleNameChange = (
     event.target.value
       .replace(matchesTwoOrMoreConsecutiveWhitespaceCharacters(), " ")
       .trimStart()
-      .replace(matchesCommaFollowedByNonWhitespace(), ", $1")
   );
 };
 
