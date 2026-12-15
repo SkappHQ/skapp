@@ -1,6 +1,5 @@
 package com.skapp.community.peopleplanner.service.impl;
 
-import com.skapp.community.common.constant.ValidationConstant;
 import com.skapp.community.common.exception.EntityNotFoundException;
 import com.skapp.community.common.exception.ModuleException;
 import com.skapp.community.common.payload.response.ResponseEntityDto;
@@ -113,12 +112,6 @@ public class JobServiceImpl implements JobService {
 			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_INSUFFICIENT_DATA);
 		}
 
-		if (!isJobFamilyNameORTitleNameValid(jobFamilyDto.getName())) {
-			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_AND_JOB_TITLE_NAME_INVALID);
-		}
-
-		jobFamilyDto.getTitles().forEach(this::isJobFamilyNameORTitleNameValid);
-
 		JobFamily jobFamily = peopleMapper.jobFamilyDtoToJobFamily(jobFamilyDto);
 		Set<JobTitle> jobTitles = getJobTitle(jobFamilyDto.getTitles());
 
@@ -148,8 +141,7 @@ public class JobServiceImpl implements JobService {
 		}
 		JobFamily jobFamily = jobFamilyById.get();
 
-		if (updateJobFamilyRequestDto.getName() != null
-				&& isJobFamilyNameORTitleNameValid(updateJobFamilyRequestDto.getName())) {
+		if (updateJobFamilyRequestDto.getName() != null) {
 			jobFamily.setName(updateJobFamilyRequestDto.getName());
 		}
 
@@ -157,11 +149,6 @@ public class JobServiceImpl implements JobService {
 		HashMap<JobTitle, String> jobTitleNamePairs = new HashMap<>();
 
 		if (updateJobFamilyRequestDto.getTitles() != null && !updateJobFamilyRequestDto.getTitles().isEmpty()) {
-			updateJobFamilyRequestDto.getTitles()
-				.stream()
-				.map(JobTitleDto::getName)
-				.forEach(this::isJobFamilyNameORTitleNameValid);
-
 			updateJobFamilyRequestDto.getTitles().forEach(level -> {
 				if (level.getJobTitleId() == null && !level.getName().isEmpty()) {
 					JobTitle jobTitle = new JobTitle();
@@ -336,13 +323,6 @@ public class JobServiceImpl implements JobService {
 
 	protected void invalidateJobsCache() {
 		// This method is a placeholder for enterprise cache invalidation logic
-	}
-
-	private boolean isJobFamilyNameORTitleNameValid(String roleOrLevel) {
-		if (!roleOrLevel.matches(ValidationConstant.JOB_FAMILY_NAME_TITLE_REGEX)) {
-			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_AND_JOB_TITLE_NAME_INVALID);
-		}
-		return true;
 	}
 
 	private Set<JobTitle> getJobTitle(List<String> levels) {

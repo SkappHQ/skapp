@@ -12,7 +12,6 @@ import {
 } from "./jobFamilyUtils";
 
 jest.mock("~community/common/regex/regexPatterns", () => ({
-  hasSpecialCharactersAndNumbers: jest.fn(() => /[^a-zA-Z\s]/g),
   matchesTwoOrMoreConsecutiveWhitespaceCharacters: jest.fn(() => /\s{2,}/g)
 }));
 
@@ -26,7 +25,7 @@ describe("handleJobFamilyNameInputChange", () => {
     const mockSetFieldError = jest.fn();
     const mockEvent = {
       target: {
-        value: "Job@Family  Name123"
+        value: "Job-Family/ Name (1)  &  Co."
       }
     } as ChangeEvent<HTMLInputElement>;
 
@@ -36,7 +35,10 @@ describe("handleJobFamilyNameInputChange", () => {
       mockSetFieldError
     );
 
-    expect(mockSetFieldValue).toHaveBeenCalledWith("name", "JobFamily Name");
+    expect(mockSetFieldValue).toHaveBeenCalledWith(
+      "name",
+      "Job-Family/ Name (1) & Co."
+    );
   });
 
   it("should call setFieldError with an empty string", async () => {
@@ -44,7 +46,7 @@ describe("handleJobFamilyNameInputChange", () => {
     const mockSetFieldError = jest.fn();
     const mockEvent = {
       target: {
-        value: "Job@Family  Name123"
+        value: "Job-Family/ Name (1)  &  Co."
       }
     } as ChangeEvent<HTMLInputElement>;
 

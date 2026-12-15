@@ -2,8 +2,6 @@ import { FormikErrors } from "formik";
 import { ChangeEvent, KeyboardEvent } from "react";
 
 import {
-  allowsOnlyLettersAndSpaces,
-  hasSpecialCharactersAndNumbers,
   matchesCommaFollowedByNonWhitespace,
   matchesTwoOrMoreConsecutiveWhitespaceCharacters
 } from "~community/common/regex/regexPatterns";
@@ -29,7 +27,6 @@ export const handleJobTitleInputChange = (
   setFieldValue(
     "jobTitleInput",
     inputValue
-      .replace(allowsOnlyLettersAndSpaces(), "")
       .replace(matchesTwoOrMoreConsecutiveWhitespaceCharacters(), " ")
       .trimStart()
   );
@@ -64,7 +61,6 @@ export const handleJobTitleNameChange = (
   setFieldValue(
     `jobTitles.${index}.name`,
     event.target.value
-      .replace(hasSpecialCharactersAndNumbers(), " ")
       .replace(matchesTwoOrMoreConsecutiveWhitespaceCharacters(), " ")
       .trimStart()
       .replace(matchesCommaFollowedByNonWhitespace(), ", $1")

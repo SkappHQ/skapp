@@ -51,7 +51,6 @@ public enum PeopleMessageConstant implements MessageConstant {
 	PEOPLE_ERROR_JOB_FAMILY_NOT_FOUND("api.error.people.job.family.not.found"),
 	PEOPLE_ERROR_JOB_TITLE_NOT_FOUND("api.error.people.job.title.not.found"),
 	PEOPLE_ERROR_JOB_FAMILY_INSUFFICIENT_DATA("api.error.people.job.family.insufficient.data"),
-	PEOPLE_ERROR_JOB_FAMILY_AND_JOB_TITLE_NAME_INVALID("api.error.people.job.family.and.job.title.name.invalid"),
 	PEOPLE_ERROR_JOB_FAMILY_EMPLOYEE_MISMATCH("api.error.people.job.family.employee.mismatch"),
 	PEOPLE_ERROR_JOB_FAMILY_JOB_TITLE_EMPLOYEE_MISMATCH("api.error.people.job.family.job.title.employee.mismatch"),
 	PEOPLE_ERROR_JOB_FAMILY_CHANGED("api.error.people.job.family.family.changed"),
