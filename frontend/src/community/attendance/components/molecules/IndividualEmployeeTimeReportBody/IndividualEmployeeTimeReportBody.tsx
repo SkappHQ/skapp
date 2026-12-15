@@ -63,8 +63,8 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
 
   const { data: dailyLogData, isLoading: isDailyLogLoading } =
     useGetDailyLogsByEmployeeId(
-      getStartAndEndDateOfTheMonth().start,
-      getStartAndEndDateOfTheMonth().end,
+      getStartAndEndDateOfTheMonth(month).start,
+      getStartAndEndDateOfTheMonth(month).end,
       selectedUser,
       isAtLeastCoreTier
     );
@@ -96,7 +96,7 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
   }, [isAtLeastCoreTier, workHoursGraphData]);
 
   const handleDownloadDailyLogCsv = (): void => {
-    const { start, end } = getStartAndEndDateOfTheMonth();
+    const { start, end } = getStartAndEndDateOfTheMonth(month);
     const employeeName = [employeeFirstName, employeeLastName]
       .filter(Boolean)
       .join(" ");
