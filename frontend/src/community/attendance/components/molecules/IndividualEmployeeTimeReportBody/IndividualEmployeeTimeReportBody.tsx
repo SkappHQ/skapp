@@ -22,7 +22,7 @@ import { roundNumberToX } from "~community/common/utils/commonUtil";
 import {
   getCurrentMonth,
   getMonthName,
-  getStartAndEndDateOfTheMonth
+  getMonthStartAndEndDates
 } from "~community/common/utils/dateTimeUtils";
 import { useGetEmployeeById } from "~community/people/api/PeopleApi";
 import dailyLogMockData from "~enterprise/attendance/data/dailyLogMockData";
@@ -61,10 +61,12 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
 
   const [month, setMonth] = useState(isAtLeastCoreTier ? getCurrentMonth() : 1);
 
+  const { start: monthStart, end: monthEnd } = getMonthStartAndEndDates(month);
+
   const { data: dailyLogData, isLoading: isDailyLogLoading } =
     useGetDailyLogsByEmployeeId(
-      getStartAndEndDateOfTheMonth().start,
-      getStartAndEndDateOfTheMonth().end,
+      monthStart,
+      monthEnd,
       selectedUser,
       isAtLeastCoreTier
     );
@@ -96,21 +98,20 @@ const IndividualEmployeeTimeReportSection: FC<Props> = ({
   }, [isAtLeastCoreTier, workHoursGraphData]);
 
   const handleDownloadDailyLogCsv = (): void => {
-    const { start, end } = getStartAndEndDateOfTheMonth();
     const employeeName = [employeeFirstName, employeeLastName]
       .filter(Boolean)
       .join(" ");
     downloadEmployeeDailyLogCsv(
       dailyLogs || [],
       employeeName,
-      start,
-      end,
+      monthStart,
+      monthEnd,
       buildTimesheetCsvFileName(
         translateText(["employeeTimesheetCsvFilePrefix"], {
           employeeName
         }),
-        start,
-        end
+        monthStart,
+        monthEnd
       )
     );
   };

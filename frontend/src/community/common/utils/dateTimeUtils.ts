@@ -548,15 +548,6 @@ export function parseStringWithCurrentYearAndConvertToDateTime(
   });
 }
 
-export const getStartAndEndDateOfTheMonth = () => {
-  const startDate = DateTime.now().startOf("month").toFormat(DATE_FORMAT);
-  const endDate = DateTime.now().endOf("month").toFormat(DATE_FORMAT);
-  return {
-    start: startDate,
-    end: endDate
-  };
-};
-
 export const getDateForPeriod = (
   periodType: "day" | "week" | "month" | "year",
   type: "start" | "end"
