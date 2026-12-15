@@ -116,7 +116,7 @@ const ManagerDeclineLeaveModal = ({
           isLoading={isSubmitting}
           aria-busy={isSubmitting}
           aria-label={translateText(["declineAreaLabel"])}
-          icon={<CloseIcon fill="var(--color-primary-text)" />}
+          icon={<CloseIcon fill="var(--color-semantic-red-text)" />}
           iconPosition="end"
         >
           {translateText(["declineLeave"])}

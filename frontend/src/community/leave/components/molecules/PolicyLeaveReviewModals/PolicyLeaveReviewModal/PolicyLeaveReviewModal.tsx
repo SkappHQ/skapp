@@ -95,6 +95,10 @@ const PolicyLeaveReviewModal: FC<Props> = ({ request, setPopupType }) => {
     getFileNameOfAttachmentFromUrl(attachment.fileUrl) ||
     translateText(["uploadedAttachment"]);
 
+  const declineIconFill = isPending
+    ? "var(--color-disabled-text)"
+    : "var(--color-semantic-red-text)";
+
   return (
     <div>
       <div className="flex flex-row justify-between mb-3">
@@ -203,7 +207,7 @@ const PolicyLeaveReviewModal: FC<Props> = ({ request, setPopupType }) => {
             onClick={handleDeclineModel}
             disabled={isPending}
             aria-label={translateText(["cancelAreaLabel"])}
-            icon={<CloseIcon fill="var(--color-primary-text)" />}
+            icon={<CloseIcon fill={declineIconFill} />}
             iconPosition="end"
           >
             {translateText(["declineLeave"])}

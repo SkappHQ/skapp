@@ -295,7 +295,7 @@ const ManagerApproveLeaveModal = ({ setPopupType }: Props): JSX.Element => {
           variant={"error"}
           onClick={handleDeclineModel}
           aria-label={translateText(["cancelAreaLabel"])}
-          icon={<CloseIcon fill="var(--color-primary-text)" />}
+          icon={<CloseIcon fill="var(--color-semantic-red-text)" />}
           iconPosition="end"
         >
           {translateText(["declineLeave"])}
