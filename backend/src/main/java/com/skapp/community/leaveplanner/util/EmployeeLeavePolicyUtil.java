@@ -6,6 +6,7 @@ import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
+import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.UnassignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.type.EffectiveDateType;
@@ -63,6 +64,16 @@ public class EmployeeLeavePolicyUtil {
 
 	public static String[] getJoinDateMessageArgs(Employee employee) {
 		return new String[] { DateTimeUtils.formatDayMonthYearDate(employee.getJoinDate()) };
+	}
+
+	public static boolean isOutsideWindow(LocalDate effectiveFrom, PolicyLeaveDateWindowDto allowedWindow) {
+		return effectiveFrom.isBefore(allowedWindow.getStartDate())
+				|| effectiveFrom.isAfter(allowedWindow.getEndDate());
+	}
+
+	public static String[] getWindowMessageArgs(PolicyLeaveDateWindowDto allowedWindow) {
+		return new String[] { DateTimeUtils.formatDayMonthYearDate(allowedWindow.getStartDate()),
+				DateTimeUtils.formatDayMonthYearDate(allowedWindow.getEndDate()) };
 	}
 
 	public static EmailBodyTemplates getPolicyAssignedTemplate(PolicyType policyType) {

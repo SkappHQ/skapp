@@ -78,6 +78,10 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 	private static final String SEED_CARRYOVER_POLICY = "INSERT INTO lv_leave_policy (id, name, leave_type_id, policy_type, status, accrual_days, frequency, accrual_timing, first_accrual, is_carryover_enabled) "
 			+ "VALUES (503, 'Annual Carryover', 100, 'ACCRUAL', 'ACTIVE', 10, 'YEARLY', 'PERIOD_START', 'FULL', true)";
 
+	// Employee 1 has held the carryover policy since the start of the previous year.
+	private static final String SEED_PREVIOUS_CYCLE_CARRYOVER_ASSIGNMENT = "INSERT INTO lv_employee_leave_policy (id, employee_id, policy_id, effective_date_type, effective_from, status) "
+			+ "VALUES (902, 1, 503, 'SPECIFIC', DATEADD('YEAR', -1, DATE_TRUNC('YEAR', CURRENT_DATE)), 'ACTIVE')";
+
 	private static final String SEED_LEAVE_POLICY_ENABLED = "INSERT INTO organization_config (config_title, config_value) VALUES ('LEAVE_POLICY', '{\"isEnabled\":true}')";
 
 	// An open (ACTIVE) window for employee 1 on policy 500 (leave type 100).
@@ -290,15 +294,38 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("A specific date in the previous leave cycle is accepted")
+		@DisplayName("Specific dates just outside the current and next leave cycles are rejected with the allowed dates")
 		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
-		void assign_SpecificDateInPreviousCycle_IsAccepted() throws Exception {
-			String effectiveDate = isoDate(currentYear() - 1, 6, 1);
+		void assign_SpecificDateOutsideAllowedCycles_ReturnsBadRequest() throws Exception {
+			for (String effectiveDate : List.of(isoDate(currentYear() - 1, 12, 31), isoDate(currentYear() + 2, 1, 1))) {
+				performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", effectiveDate)).andDo(print())
+					.andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.results[0].messageKey")
+						.value("LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES"))
+					.andExpect(jsonPath("$.results[0].message", containsString(csvDateInCurrentYear(1, 1))))
+					.andExpect(jsonPath("$.results[0].message", containsString(csvDate(currentYear() + 1, 12, 31))));
+			}
+		}
 
-			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", effectiveDate)).andDo(print())
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.results[0].effectiveFrom").value(effectiveDate))
-				.andExpect(jsonPath("$.results[0].status").value("ACTIVE"));
+		@Test
+		@DisplayName("The first day of the current leave cycle and the last day of the next one are both accepted")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void assign_SpecificDateOnAllowedCycleEdges_IsAccepted() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 500, "SPECIFIC", isoDateInCurrentYear(1, 1))).andDo(print())
+				.andExpect(status().isOk());
+			performAssign(leaveAdminToken(), assignBody(1, 600, "SPECIFIC", isoDate(currentYear() + 1, 12, 31)))
+				.andDo(print())
+				.andExpect(status().isOk());
+		}
+
+		@Test
+		@DisplayName("A date long in the past is rejected for an employee without a join date")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, NULL_JOIN_DATE_EMPLOYEE_2 })
+		void assign_DistantPastDateWithoutJoinDate_ReturnsBadRequest() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(2, 500, "SPECIFIC", "0001-01-01")).andDo(print())
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.results[0].messageKey")
+					.value("LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES"));
 		}
 
 		@Test
@@ -314,12 +341,9 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("A carryover policy assigned from the previous cycle carries that cycle's unused days over")
-		@Sql(statements = { SEED_LEAVE_TYPES, SEED_CARRYOVER_POLICY })
-		void assign_CarryoverPolicyFromPreviousCycle_CarriesUnusedDaysOver() throws Exception {
-			performAssign(leaveAdminToken(), assignBody(1, 503, "SPECIFIC", isoDate(currentYear() - 1, 1, 1)))
-				.andExpect(status().isOk());
-
+		@DisplayName("A carryover policy held since the previous cycle carries that cycle's unused days over")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_CARRYOVER_POLICY, SEED_PREVIOUS_CYCLE_CARRYOVER_ASSIGNMENT })
+		void getPolicies_CarryoverPolicyFromPreviousCycle_CarriesUnusedDaysOver() throws Exception {
 			performGet(leaveAdminToken(), 1).andDo(print())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].items[0].totalDaysAllocated").value(20.0))
@@ -774,6 +798,23 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs", hasSize(1)))
 				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error",
 						containsString("can't be before the employee's join date (17/05/2022)")));
+		}
+
+		@Test
+		@DisplayName("Rows dated outside the current and next leave cycles fail with the allowed dates")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES })
+		void bulkAssign_DatesOutsideAllowedCycles_RowsRejected() throws Exception {
+			String body = bulkBody(bulkRow(EMPLOYEE_1_EMAIL, "Annual Standard", csvDate(currentYear() - 1, 12, 31)),
+					bulkRow(EMPLOYEE_2_EMAIL, "Casual Basic", csvDate(currentYear() + 2, 1, 1)));
+			String allowedDates = "must be within the current or next leave cycle (" + csvDateInCurrentYear(1, 1)
+					+ " to " + csvDate(currentYear() + 1, 12, 31) + ")";
+
+			performBulk(leaveAdminToken(), body).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.successCount").value(0))
+				.andExpect(jsonPath("$.results[0].bulkStatusSummary.failedCount").value(2))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[0].error", containsString(allowedDates)))
+				.andExpect(jsonPath("$.results[0].bulkRecordErrorLogs[1].error", containsString(allowedDates)));
 		}
 
 		@Test

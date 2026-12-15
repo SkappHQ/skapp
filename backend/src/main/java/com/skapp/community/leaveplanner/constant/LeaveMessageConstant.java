@@ -155,6 +155,8 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED("api.error.leave.leave-policy-already-assigned"),
 	LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE(
 			"api.error.leave.leave-policy-effective-date-before-join-date"),
+	LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES(
+			"api.error.leave.leave-policy-effective-date-outside-allowed-cycles"),
 	LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_REQUIRED("api.error.leave.bulk-employee-email-required"),
 	LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_INVALID("api.error.leave.bulk-employee-email-invalid");
 

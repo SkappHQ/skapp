@@ -1,4 +1,5 @@
 import { SmallModal } from "@skapp/skapp-ui";
+import { AxiosError } from "axios";
 import { DateTime } from "luxon";
 import { FC, useMemo, useState } from "react";
 
@@ -27,7 +28,8 @@ import {
 import { buildAccrualPreview } from "~community/leave/utils/accrualPreviewUtils";
 import {
   excludeAssignedPolicies,
-  findSupersededAssignment
+  findSupersededAssignment,
+  getEffectiveDateErrorMessage
 } from "~community/leave/utils/leavePolicy/leavePolicyAssignmentUtils";
 import { useGetEmployeeById } from "~community/people/api/PeopleApi";
 
@@ -213,8 +215,15 @@ const AssignLeavePolicyModal: FC<Props> = ({
     handleClose();
   };
 
-  const onAssignError = (): void => {
+  const onAssignError = (error: AxiosError): void => {
     setIsReplaceModalOpen(false);
+
+    const effectiveDateError = getEffectiveDateErrorMessage(error);
+    if (effectiveDateError) {
+      setSpecificDateError(effectiveDateError);
+      return;
+    }
+
     setToastMessage({
       open: true,
       toastType: ToastType.ERROR,

@@ -996,6 +996,20 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 			.orElseThrow(() -> new ModuleException(LeaveMessageConstant.LEAVE_ERROR_POLICY_LEAVE_POLICY_NOT_ASSIGNED));
 	}
 
+	@Override
+	public PolicyLeaveDateWindowDto getAllowedEffectiveDateWindow() {
+		log.info("getAllowedEffectiveDateWindow: execution started");
+
+		MonthDay cycleAnchor = resolveCycleAnchor();
+		PolicyLeaveDateWindowDto currentCycle = PolicyLeaveAccrualUtil
+			.resolveCycleContaining(timeZoneService.currentOrganizationDate(), cycleAnchor);
+		PolicyLeaveDateWindowDto nextCycle = PolicyLeaveAccrualUtil
+			.resolveCycleContaining(currentCycle.getEndDate().plusDays(1), cycleAnchor);
+
+		log.info("getAllowedEffectiveDateWindow: execution ended");
+		return new PolicyLeaveDateWindowDto(currentCycle.getStartDate(), nextCycle.getEndDate());
+	}
+
 	private PolicyLeaveBalanceDto calculateBalanceForDate(EmployeeLeavePolicy assignment, LocalDate date) {
 		MonthDay cycleAnchor = resolveCycleAnchor();
 		LocalDate today = timeZoneService.currentOrganizationDate();

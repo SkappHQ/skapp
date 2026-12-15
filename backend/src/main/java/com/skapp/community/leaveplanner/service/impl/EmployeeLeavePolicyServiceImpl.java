@@ -16,6 +16,7 @@ import com.skapp.community.leaveplanner.mapper.LeaveMapper;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveBalanceDto;
+import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.BulkAssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.BulkAssignPolicyRowDto;
@@ -113,10 +114,8 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED);
 		}
 
-		if (assignLeavePolicyRequestDto.getEffectiveDateType() == EffectiveDateType.SPECIFIC
-				&& EmployeeLeavePolicyUtil.isBeforeJoinDate(effectiveFrom, employee)) {
-			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
-					EmployeeLeavePolicyUtil.getJoinDateMessageArgs(employee));
+		if (assignLeavePolicyRequestDto.getEffectiveDateType() == EffectiveDateType.SPECIFIC) {
+			validateSpecificEffectiveDate(effectiveFrom, employee);
 		}
 
 		EmployeeLeavePolicy employeeLeavePolicy = assignPolicyToEmployee(employee, policy, effectiveFrom,
@@ -174,13 +173,14 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 		BulkStatusSummaryDto summary = new BulkStatusSummaryDto();
 		Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes = new HashSet<>();
 		TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+		PolicyLeaveDateWindowDto allowedWindow = policyLeaveService.getAllowedEffectiveDateWindow();
 
 		for (int rowIndex = 0; rowIndex < assignmentRows.size(); rowIndex++) {
 			BulkAssignPolicyRowDto row = assignmentRows.get(rowIndex);
 			String error;
 			try {
 				error = transactionTemplate.execute(status -> validateAndAssignRow(row, employeesByEmail,
-						policiesByName, activeAssignments, processedEmployeeLeaveTypes));
+						policiesByName, activeAssignments, processedEmployeeLeaveTypes, allowedWindow));
 			}
 			catch (Exception exception) {
 				log.error("bulkAssignLeavePolicies: unexpected failure for row {}", rowIndex, exception);
@@ -272,7 +272,7 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 	private String validateAndAssignRow(BulkAssignPolicyRowDto row, Map<String, Employee> employeesByEmail,
 			Map<String, List<LeavePolicy>> policiesByName,
 			Map<EmployeeLeaveTypeKey, EmployeeLeavePolicy> activeAssignments,
-			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes) {
+			Set<EmployeeLeaveTypeKey> processedEmployeeLeaveTypes, PolicyLeaveDateWindowDto allowedWindow) {
 		String employeeEmail = StringUtils.normalizeEmail(row.getEmployeeEmail());
 		if (employeeEmail.isEmpty()) {
 			return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_REQUIRED);
@@ -337,12 +337,31 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 						LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
 						EmployeeLeavePolicyUtil.getJoinDateMessageArgs(employee));
 			}
+			if (EmployeeLeavePolicyUtil.isOutsideWindow(effectiveFrom, allowedWindow)) {
+				return messageUtil.getMessage(
+						LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES,
+						EmployeeLeavePolicyUtil.getWindowMessageArgs(allowedWindow));
+			}
 			effectiveDateType = EffectiveDateType.SPECIFIC;
 		}
 
 		assignPolicyToEmployee(employee, policy, effectiveFrom, effectiveDateType, currentActiveAssignment);
 		processedEmployeeLeaveTypes.add(employeeLeaveTypeKey);
 		return null;
+	}
+
+	private void validateSpecificEffectiveDate(LocalDate effectiveFrom, Employee employee) {
+		if (EmployeeLeavePolicyUtil.isBeforeJoinDate(effectiveFrom, employee)) {
+			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
+					EmployeeLeavePolicyUtil.getJoinDateMessageArgs(employee));
+		}
+
+		PolicyLeaveDateWindowDto allowedWindow = policyLeaveService.getAllowedEffectiveDateWindow();
+		if (EmployeeLeavePolicyUtil.isOutsideWindow(effectiveFrom, allowedWindow)) {
+			throw new ModuleException(
+					LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES,
+					EmployeeLeavePolicyUtil.getWindowMessageArgs(allowedWindow));
+		}
 	}
 
 	private EmployeeLeavePolicy assignPolicyToEmployee(Employee employee, LeavePolicy policy, LocalDate effectiveFrom,
