@@ -17,8 +17,7 @@ const EFFECTIVE_DATE_ERROR_KEYS: string[] = [
 
 export const getEffectiveDateErrorMessage = (error: AxiosError): string => {
   const errorData = error.response?.data as
-    | ErrorResponse["response"]["data"]
-    | undefined;
+    ErrorResponse["response"]["data"] | undefined;
   const result = errorData?.results?.[0];
 
   return EFFECTIVE_DATE_ERROR_KEYS.includes(result?.messageKey ?? "")
