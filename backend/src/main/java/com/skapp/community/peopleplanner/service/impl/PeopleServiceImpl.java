@@ -2339,9 +2339,6 @@ public class PeopleServiceImpl implements PeopleService {
 	}
 
 	public void validateAddressInBulk(String addressLine, List<String> errors) {
-		if (!addressLine.trim().matches(Validation.ADDRESS_REGEX))
-			errors.add(messageUtil.getMessage(CommonMessageConstant.COMMON_ERROR_VALIDATION_ADDRESS));
-
 		if (addressLine.length() > PeopleConstants.MAX_ADDRESS_LENGTH)
 			errors.add(messageUtil.getMessage(CommonMessageConstant.COMMON_ERROR_VALIDATION_ADDRESS_LENGTH,
 					new Object[] { PeopleConstants.MAX_ADDRESS_LENGTH }));

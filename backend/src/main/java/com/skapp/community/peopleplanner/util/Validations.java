@@ -92,10 +92,10 @@ public class Validations {
 			validateContactNo(employeeDetailsDto.getPhone());
 
 		if (employeeDetailsDto.getAddress() != null && !employeeDetailsDto.getAddress().isEmpty())
-			validateAddress(employeeDetailsDto.getAddress());
+			validateAddressLine1(employeeDetailsDto.getAddress());
 
 		if (employeeDetailsDto.getAddressLine2() != null && !employeeDetailsDto.getAddressLine2().isEmpty())
-			validateAddress(employeeDetailsDto.getAddressLine2());
+			validateAddressLine2(employeeDetailsDto.getAddressLine2());
 
 		if (employeeDetailsDto.getIdentificationNo() != null && !employeeDetailsDto.getIdentificationNo().isEmpty())
 			validateEmployeeIdentificationNo(employeeDetailsDto.getIdentificationNo());
@@ -259,9 +259,6 @@ public class Validations {
 	}
 
 	public static void validateAddressLine1(String addressLine) {
-		if (!addressLine.trim().matches(ADDRESS_REGEX))
-			throw new ValidationException(PeopleMessageConstant.PEOPLE_ERROR_VALIDATION_ADDRESS_LINE1);
-
 		if (addressLine.length() > PeopleConstants.MAX_ADDRESS_LENGTH)
 			throw new ValidationException(PeopleMessageConstant.PEOPLE_ERROR_VALIDATION_ADDRESS_LINE1_LENGTH,
 					List.of(String.valueOf(PeopleConstants.MAX_ADDRESS_LENGTH)));
@@ -269,9 +266,6 @@ public class Validations {
 	}
 
 	public static void validateAddressLine2(String addressLine) {
-		if (!addressLine.trim().matches(ADDRESS_REGEX))
-			throw new ValidationException(PeopleMessageConstant.PEOPLE_ERROR_VALIDATION_ADDRESS_LINE12);
-
 		if (addressLine.length() > PeopleConstants.MAX_ADDRESS_LENGTH)
 			throw new ValidationException(PeopleMessageConstant.PEOPLE_ERROR_VALIDATION_ADDRESS_LINE2_LENGTH,
 					List.of(String.valueOf(PeopleConstants.MAX_ADDRESS_LENGTH)));

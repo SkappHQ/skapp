@@ -153,19 +153,6 @@ class JobControllerIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("Add job family with invalid role level - Returns Bad Request")
-		void addJobFamily_invalidJobRoleLevel_ReturnsBadRequest() throws Exception {
-			JobFamilyDto jobFamilyDto = new JobFamilyDto();
-			jobFamilyDto.setName("Engineer");
-			jobFamilyDto.setTitles(Stream.of("Lead#1", "Junior").toList());
-
-			performPostRequest(getFamilyPath(""), jobFamilyDto).andExpect(status().isBadRequest())
-				.andExpect(jsonPath(STATUS_PATH).value(STATUS_UNSUCCESSFUL))
-				.andExpect(jsonPath(RESULTS_0_PATH + MESSAGE_PATH).value(messageUtil
-					.getMessage(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_AND_JOB_TITLE_NAME_INVALID)));
-		}
-
-		@Test
 		@DisplayName("Update job family - Returns Created")
 		void updateJobFamily_ReturnsHttpStatusCreated() throws Exception {
 			UpdateJobFamilyRequestDto updateRequest = new UpdateJobFamilyRequestDto();

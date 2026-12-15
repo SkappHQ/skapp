@@ -94,24 +94,19 @@ const ContactDetailsSection = forwardRef<FormMethods, props>((props, ref) => {
   const handleInput = async (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
-    if (
-      name === "personalEmail" &&
-      (value === "" || isValidEmailPattern(value))
-    ) {
-      await setFieldValue(name, value);
-      setFieldError(name, "");
-      setEmployeeContactDetails(name, value);
-    } else if (
-      ["addressLine1", "addressLine2", "state", "city"].includes(name) &&
-      (value === "" || isValidAlphaNumericNamePattern(value))
-    ) {
-      await setFieldValue(name, value);
-      setFieldError(name, "");
-      setEmployeeContactDetails(name, value);
-    } else if (
-      name === "postalCode" &&
-      (value === "" || isValidAlphaNumericString().test(value))
-    ) {
+    let isValid = false;
+
+    if (name === "personalEmail") {
+      isValid = value === "" || isValidEmailPattern(value);
+    } else if (["addressLine1", "addressLine2"].includes(name)) {
+      isValid = true;
+    } else if (["state", "city"].includes(name)) {
+      isValid = value === "" || isValidAlphaNumericNamePattern(value);
+    } else if (name === "postalCode") {
+      isValid = value === "" || isValidAlphaNumericString().test(value);
+    }
+
+    if (isValid) {
       await setFieldValue(name, value);
       setFieldError(name, "");
       setEmployeeContactDetails(name, value);

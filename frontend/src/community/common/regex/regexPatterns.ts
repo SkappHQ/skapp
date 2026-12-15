@@ -31,10 +31,6 @@ export function specialCharacters(): RegExp {
   return /[^A-Za-zÀ-ÖØ-öø-ÿĀ-žČčĆćŠšŽžŃń'-\s`´^~çÇ¨˚Øøł¯]/g;
 }
 
-export function allowsOnlyLettersAndSpaces(): RegExp {
-  return /[^a-zA-Z\s]/g;
-}
-
 export function allowsLettersAndSpecialCharactersForNames(): RegExp {
   return /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žČčĆćŠšŽžŃń'-\s`´^~çÇ¨˚Øøł¯]*$/;
 }
@@ -161,10 +157,6 @@ export function matchesComma(): RegExp {
   return /,/g;
 }
 
-export function matchesCommaFollowedByNonWhitespace(): RegExp {
-  return /,(\S)/g;
-}
-
 export function isValidTimeIn12HourFormat(): RegExp {
   return /^(1[0-2]|0[1-9]):[0-5][0-9]\s(AM|PM)$/;
 }
@@ -191,10 +183,6 @@ export const hasTrailingSpace = (value: string | undefined): boolean => {
 
 export function allowsOnlyLettersSpacesAndCommas(): RegExp {
   return /^[a-zA-Z, ]*$/;
-}
-
-export function hasSpecialCharactersAndNumbers(): RegExp {
-  return /[0-9`~!@#$%^&*()-+{}[\]\\|=,.//?;<>':"_-]/;
 }
 
 export function hasSpecialCharactersAndNumbersExceptComma(): RegExp {

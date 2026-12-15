@@ -2,7 +2,6 @@ import {
   allowsAlphaNumericWithHyphenAndUnderscore,
   allowsAlphaNumericWithUnderscoreAndAmpersandButRejectsSlashesAndVerticalBar,
   allowsAlphaNumericWithUnderscoreAndCommaButRejectsSlashesAndVerticalBar,
-  allowsOnlyLettersAndSpaces,
   allowsOnlyNumbersAndOptionalDecimal,
   containsUnicode,
   hasAlphaNumericWithSpecialCharacterPattern,
@@ -24,7 +23,6 @@ import {
   isValidUrlPattern,
   isValidWebsiteUrl,
   matchWhitespace,
-  matchesCommaFollowedByNonWhitespace,
   matchesISO8601Timestamp,
   matchesNumberWithAtMostOneDecimalPlace,
   matchesOnlyLetters,
@@ -222,12 +220,6 @@ describe("Validation Functions", () => {
     expect(regex.test("123.45")).toBe(false);
   });
 
-  test("matchesCommaFollowedByNonWhitespace()", () => {
-    const regex = matchesCommaFollowedByNonWhitespace();
-    expect(regex.test("apple,banana")).toBe(true);
-    expect(regex.test("apple, banana")).toBe(false);
-  });
-
   test("isValidTimeIn12HourFormat()", () => {
     const regex = isValidTimeIn12HourFormat();
     expect(regex.test("10:30 AM")).toBe(true);
@@ -266,42 +258,5 @@ describe("Validation Functions", () => {
   test("hasTrailingSpace()", () => {
     expect(hasTrailingSpace("abc ")).toBe(true);
     expect(hasTrailingSpace("abc")).toBe(false);
-  });
-});
-
-describe("allowsOnlyLettersAndSpaces", () => {
-  it("should return a regular expression", () => {
-    const regex = allowsOnlyLettersAndSpaces();
-    expect(regex).toBeInstanceOf(RegExp);
-  });
-
-  it("should match non-letter and non-space characters", () => {
-    const regex = allowsOnlyLettersAndSpaces();
-    const testString = "Hello123!";
-    expect(testString.replace(regex, "")).toBe("Hello");
-  });
-
-  it("should allow only letters and spaces", () => {
-    const regex = allowsOnlyLettersAndSpaces();
-    const testString = "Hello World";
-    expect(testString.replace(regex, "")).toBe("Hello World");
-  });
-
-  it("should remove special characters", () => {
-    const regex = allowsOnlyLettersAndSpaces();
-    const testString = "Hello@World!";
-    expect(testString.replace(regex, "")).toBe("HelloWorld");
-  });
-
-  it("should handle empty strings correctly", () => {
-    const regex = allowsOnlyLettersAndSpaces();
-    const testString = "";
-    expect(testString.replace(regex, "")).toBe("");
-  });
-
-  it("should handle strings with only non-allowed characters", () => {
-    const regex = allowsOnlyLettersAndSpaces();
-    const testString = "123!@#";
-    expect(testString.replace(regex, "")).toBe("");
   });
 });

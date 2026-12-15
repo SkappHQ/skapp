@@ -23,14 +23,6 @@ public class ValidationConstant {
 
 	public static final String TIME_ZONE_VALIDATION_PATTERN = "^[a-zA-Z]+/[a-zA-Z]+$";
 
-	/**
-	 * this regex is designed to match a sequence of one or more characters that consists
-	 * of alphabets (both uppercase & lowercase), numbers (0-9), whitespaces and
-	 * below-mentioned special characters dash (-), underscore(_), Ampersand(&), Forward
-	 * slash (/), Pipe (|), Open & Close Bracket ( [ ] )
-	 */
-	public static final String JOB_FAMILY_NAME_TITLE_REGEX = "[a-zA-Z\\d\\s-_&/|\\[\\]]+";
-
 	public static final Pattern STORED_FILE_NAME_PATTERN = Pattern.compile("^[A-Za-z0-9_-][A-Za-z0-9._-]{0,254}$");
 
 	public static final Pattern STORED_FILE_EXTENSION_PATTERN = Pattern.compile("^[A-Za-z0-9]{1,10}$");

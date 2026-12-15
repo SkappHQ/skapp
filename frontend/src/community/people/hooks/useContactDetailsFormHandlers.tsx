@@ -3,7 +3,6 @@ import { ChangeEvent, SyntheticEvent } from "react";
 
 import { isValidAlphaNumericString } from "~community/common/regex/regexPatterns";
 import { DropdownListType } from "~community/common/types/CommonTypes";
-import { isValidAlphaNumericNamePattern } from "~community/common/utils/validation";
 import { usePeopleStore } from "~community/people/store/store";
 import { L3ContactDetailsType } from "~community/people/types/PeopleTypes";
 
@@ -20,11 +19,15 @@ const useContactDetailsFormHandlers = ({ formik }: Props) => {
 
     let isValid = false;
 
-    if (name === "personalEmail") {
-      isValid = true;
-    } else if (["addressLine1", "addressLine2"].includes(name)) {
-      isValid = value === "" || isValidAlphaNumericNamePattern(value);
-    } else if (["state", "city"].includes(name)) {
+    if (
+      [
+        "personalEmail",
+        "addressLine1",
+        "addressLine2",
+        "state",
+        "city"
+      ].includes(name)
+    ) {
       isValid = true;
     } else if (name === "postalCode") {
       isValid = value === "" || isValidAlphaNumericString().test(value);
