@@ -7,9 +7,11 @@ import com.skapp.community.common.model.WorkLocation;
 import com.skapp.community.common.type.Role;
 import com.skapp.community.common.type.RoleLevel;
 import com.skapp.community.common.util.AuthUtil;
+import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.peopleplanner.constant.PeopleMessageConstant;
 import com.skapp.community.peopleplanner.model.Employee;
 import com.skapp.community.peopleplanner.model.EmployeeManager;
+import com.skapp.community.peopleplanner.model.EmployeeProgression;
 import com.skapp.community.peopleplanner.model.EmployeeRole;
 import com.skapp.community.peopleplanner.model.EmployeeRole_;
 import com.skapp.community.peopleplanner.model.Holiday;
@@ -25,6 +27,7 @@ import jakarta.persistence.criteria.Predicate;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -71,6 +74,43 @@ public class PeopleUtil {
 				progression.setJobFamilyId(jobFamilyId);
 				progression.setJobTitleId(jobTitleId);
 			});
+	}
+
+	public static void closeCurrentProgressionAndAddNew(Employee employee, Long jobFamilyId, Long jobTitleId) {
+		if (employee.getEmployeeProgressions() == null) {
+			return;
+		}
+
+		LocalDate today = DateTimeUtils.currentDateAt(ZoneOffset.UTC);
+		List<EmployeeProgression> currentProgressions = employee.getEmployeeProgressions()
+			.stream()
+			.filter(progression -> Boolean.TRUE.equals(progression.getIsCurrent()))
+			.toList();
+
+		if (currentProgressions.isEmpty()) {
+			return;
+		}
+
+		boolean allStartedBeforeToday = currentProgressions.stream()
+			.allMatch(progression -> progression.getStartDate() != null && progression.getStartDate().isBefore(today));
+		if (!allStartedBeforeToday) {
+			updateCurrentProgression(employee, jobFamilyId, jobTitleId);
+			return;
+		}
+
+		EmployeeProgression newProgression = new EmployeeProgression();
+		newProgression.setEmployee(employee);
+		newProgression.setEmploymentType(currentProgressions.get(0).getEmploymentType());
+		newProgression.setStartDate(today);
+		newProgression.setIsCurrent(true);
+		newProgression.setJobFamilyId(jobFamilyId);
+		newProgression.setJobTitleId(jobTitleId);
+
+		currentProgressions.forEach(progression -> {
+			progression.setIsCurrent(false);
+			progression.setEndDate(today.minusDays(1));
+		});
+		employee.getEmployeeProgressions().add(newProgression);
 	}
 
 	public static void validateUserIsSupervisor(List<Team> teams, User user) {
