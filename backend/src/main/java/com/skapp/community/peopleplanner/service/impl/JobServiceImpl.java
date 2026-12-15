@@ -135,6 +135,18 @@ public class JobServiceImpl implements JobService {
 	public ResponseEntityDto updateJobFamily(Long id, UpdateJobFamilyRequestDto updateJobFamilyRequestDto) {
 		log.info("updateJobFamily: execution started");
 
+		if (updateJobFamilyRequestDto.getName() != null && updateJobFamilyRequestDto.getName().isEmpty()) {
+			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_INSUFFICIENT_DATA);
+		}
+
+		if (updateJobFamilyRequestDto.getTitles() != null) {
+			for (JobTitleDto jobTitleDto : updateJobFamilyRequestDto.getTitles()) {
+				if (jobTitleDto.getName().isEmpty()) {
+					throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_INSUFFICIENT_DATA);
+				}
+			}
+		}
+
 		Optional<JobFamily> jobFamilyById = jobFamilyDao.findById(id);
 		if (jobFamilyById.isEmpty() || !jobFamilyById.get().isActive()) {
 			throw new EntityNotFoundException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_NOT_FOUND);
@@ -142,9 +154,6 @@ public class JobServiceImpl implements JobService {
 		JobFamily jobFamily = jobFamilyById.get();
 
 		if (updateJobFamilyRequestDto.getName() != null) {
-			if (updateJobFamilyRequestDto.getName().isEmpty()) {
-				throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_JOB_FAMILY_INSUFFICIENT_DATA);
-			}
 			jobFamily.setName(updateJobFamilyRequestDto.getName());
 		}
 
