@@ -30,14 +30,16 @@ const OngoingTimeEntry = ({ isEdit }: Props) => {
       <Typography variant="body1" sx={{ pt: "1rem" }}>
         {translateText(["ongoingEntryModalDes"])}
       </Typography>
-      <ButtonV2
-        variant={"primary"}
-        onClick={handleClick}
-        icon={<Icon name={IconName.CHECK_ICON} />}
-        iconPosition="end"
-      >
-        {translateText(["okayBtnTxt"])}
-      </ButtonV2>
+      <div className="flex justify-end mt-4">
+        <ButtonV2
+          variant={"primary"}
+          onClick={handleClick}
+          icon={<Icon name={IconName.CHECK_ICON} />}
+          iconPosition="end"
+        >
+          {translateText(["okayBtnTxt"])}
+        </ButtonV2>
+      </div>
     </>
   );
 };
