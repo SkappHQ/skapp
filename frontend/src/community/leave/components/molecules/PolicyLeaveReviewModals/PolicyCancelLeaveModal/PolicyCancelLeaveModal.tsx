@@ -1,13 +1,9 @@
-import { Box, Typography } from "@mui/material";
-import { type Theme, useTheme } from "@mui/material/styles";
-import { ButtonV2 } from "@skapp/skapp-ui";
+import { CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { FC } from "react";
 
-import Icon from "~community/common/components/atoms/Icon/Icon";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
-import { IconName } from "~community/common/types/IconTypes";
 import { useReviewPolicyLeaveRequest } from "~community/leave/api/PolicyLeaveReviewApi";
 import { PolicyLeaveReviewModalEnums } from "~community/leave/enums/PolicyLeaveReviewEnums";
 import {
@@ -19,12 +15,18 @@ import useGoogleAnalyticsEvent from "~enterprise/common/hooks/useGoogleAnalytics
 import { GoogleAnalyticsTypes } from "~enterprise/common/types/GoogleAnalyticsTypes";
 
 interface Props {
+  isOpen: boolean;
+  onClose: () => void;
   request: PolicyLeaveRequestDetailType;
   setPopupType: (popupType: PolicyLeavePopupType) => void;
 }
 
-const PolicyCancelLeaveModal: FC<Props> = ({ request, setPopupType }) => {
-  const theme: Theme = useTheme();
+const PolicyCancelLeaveModal: FC<Props> = ({
+  isOpen,
+  onClose,
+  request,
+  setPopupType
+}) => {
   const { setToastMessage } = useToast();
   const translateText = useTranslator("leaveModule", "myRequests");
 
@@ -65,34 +67,29 @@ const PolicyCancelLeaveModal: FC<Props> = ({ request, setPopupType }) => {
   };
 
   return (
-    <>
-      <Typography
-        variant="body1"
-        sx={{
-          color: theme.palette.grey[400],
-          marginTop: "1rem"
-        }}
-        tabIndex={0}
-      >
-        {translateText(["myLeaveRequests", "confirmCancelDescription"])}
-      </Typography>
-
-      <Box
-        sx={{
-          marginTop: "1.25rem"
-        }}
-      >
-        <ButtonV2
-          variant={"error"}
-          onClick={handleCancelLeave}
-          isLoading={isPending}
-          icon={<Icon name={IconName.REQUEST_CANCEL_CROSS_ICON} />}
-          iconPosition="end"
-        >
-          {translateText(["myLeaveRequests", "confirmAndCancelRequestBtn"])}
-        </ButtonV2>
-      </Box>
-    </>
+    <SmallModal
+      isOpen={isOpen}
+      onClose={onClose}
+      modalHeader={translateText(["myLeaveRequests", "confirmCancellation"])}
+      content={
+        <p className="body1 text-black">
+          {translateText(["myLeaveRequests", "confirmCancelDescription"])}
+        </p>
+      }
+      buttons={{
+        buttonRight: {
+          variant: "error",
+          onClick: handleCancelLeave,
+          isLoading: isPending,
+          icon: <CloseIcon />,
+          iconPosition: "end",
+          children: translateText([
+            "myLeaveRequests",
+            "confirmAndCancelRequestBtn"
+          ])
+        }
+      }}
+    />
   );
 };
 
