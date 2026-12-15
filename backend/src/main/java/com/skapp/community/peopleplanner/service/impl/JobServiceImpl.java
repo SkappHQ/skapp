@@ -231,7 +231,7 @@ public class JobServiceImpl implements JobService {
 				if (jobFamily != transferJobFamily && transferJobFamily.getJobTitles().contains(transferJobTitle)) {
 					employee.setJobFamily(transferJobFamily);
 					employee.setJobTitle(transferJobTitle);
-					PeopleUtil.updateCurrentProgression(employee, transferJobFamily.getJobFamilyId(),
+					PeopleUtil.closeCurrentProgressionAndAddNew(employee, transferJobFamily.getJobFamilyId(),
 							transferJobTitle.getJobTitleId());
 					employeeDao.save(employee);
 

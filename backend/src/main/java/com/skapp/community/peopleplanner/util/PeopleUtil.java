@@ -10,6 +10,7 @@ import com.skapp.community.common.util.AuthUtil;
 import com.skapp.community.peopleplanner.constant.PeopleMessageConstant;
 import com.skapp.community.peopleplanner.model.Employee;
 import com.skapp.community.peopleplanner.model.EmployeeManager;
+import com.skapp.community.peopleplanner.model.EmployeeProgression;
 import com.skapp.community.peopleplanner.model.EmployeeRole;
 import com.skapp.community.peopleplanner.model.EmployeeRole_;
 import com.skapp.community.peopleplanner.model.Holiday;
@@ -71,6 +72,33 @@ public class PeopleUtil {
 				progression.setJobFamilyId(jobFamilyId);
 				progression.setJobTitleId(jobTitleId);
 			});
+	}
+
+	public static void closeCurrentProgressionAndAddNew(Employee employee, Long jobFamilyId, Long jobTitleId) {
+		if (employee.getEmployeeProgressions() == null) {
+			return;
+		}
+
+		LocalDate today = LocalDate.now();
+		List<EmployeeProgression> newProgressions = employee.getEmployeeProgressions()
+			.stream()
+			.filter(progression -> Boolean.TRUE.equals(progression.getIsCurrent()))
+			.map(progression -> {
+				EmployeeProgression newProgression = new EmployeeProgression();
+				newProgression.setEmployee(employee);
+				newProgression.setEmploymentType(progression.getEmploymentType());
+				newProgression.setStartDate(today);
+				newProgression.setIsCurrent(true);
+				newProgression.setJobFamilyId(jobFamilyId);
+				newProgression.setJobTitleId(jobTitleId);
+
+				progression.setIsCurrent(false);
+				progression.setEndDate(today);
+				return newProgression;
+			})
+			.toList();
+
+		employee.getEmployeeProgressions().addAll(newProgressions);
 	}
 
 	public static void validateUserIsSupervisor(List<Team> teams, User user) {
