@@ -132,6 +132,11 @@ export const getDisabledReasonToastKeys = (
         titleKey: ["policyInactiveError", "title"],
         descriptionKey: ["policyInactiveError", "description"]
       };
+    case PolicyBalanceDisabledReason.NOT_YET_EFFECTIVE:
+      return {
+        titleKey: ["notYetEffectiveError", "title"],
+        descriptionKey: ["notYetEffectiveError", "description"]
+      };
     case PolicyBalanceDisabledReason.FULLY_UTILIZED:
       return {
         titleKey: ["fullyUtilizedError", "title"],

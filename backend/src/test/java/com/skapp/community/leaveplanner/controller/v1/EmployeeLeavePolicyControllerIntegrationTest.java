@@ -74,6 +74,12 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			+ "(600, 'Casual Basic', 200, 'ACCRUAL', 'ACTIVE', false), "
 			+ "(700, 'Annual Flexible', 100, 'FLEXIBLE', 'ACTIVE', false)";
 
+	// Credits 10 days at the start of each year and carries unused days over without a cap.
+	private static final String SEED_CARRYOVER_POLICY = "INSERT INTO lv_leave_policy (id, name, leave_type_id, policy_type, status, accrual_days, frequency, accrual_timing, first_accrual, is_carryover_enabled) "
+			+ "VALUES (503, 'Annual Carryover', 100, 'ACCRUAL', 'ACTIVE', 10, 'YEARLY', 'PERIOD_START', 'FULL', true)";
+
+	private static final String SEED_LEAVE_POLICY_ENABLED = "INSERT INTO organization_config (config_title, config_value) VALUES ('LEAVE_POLICY', '{\"isEnabled\":true}')";
+
 	// An open (ACTIVE) window for employee 1 on policy 500 (leave type 100).
 	private static final String SEED_EXISTING_ASSIGNMENT = "INSERT INTO lv_employee_leave_policy (id, employee_id, policy_id, effective_date_type, effective_from, status) "
 			+ "VALUES (900, 1, 500, 'SPECIFIC', '2023-01-01', 'ACTIVE')";
@@ -195,6 +201,11 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 			.with(SecurityTestUtils.bearerToken(authToken)));
 	}
 
+	private ResultActions performGetMyBalances(String authToken) throws Exception {
+		return mvc.perform(get("/v1/leave/policy-leave/balances").accept(MediaType.APPLICATION_JSON)
+			.with(SecurityTestUtils.bearerToken(authToken)));
+	}
+
 	private ResultActions performGet(String authToken, long employeeId) throws Exception {
 		return mvc.perform(get(ENDPOINT + "/employee/" + employeeId).accept(MediaType.APPLICATION_JSON)
 			.with(SecurityTestUtils.bearerToken(authToken)));
@@ -300,6 +311,49 @@ class EmployeeLeavePolicyControllerIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.results[0].effectiveFrom").value(effectiveDate))
 				.andExpect(jsonPath("$.results[0].status").value("ACTIVE"));
+		}
+
+		@Test
+		@DisplayName("A carryover policy assigned from the previous cycle carries that cycle's unused days over")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_CARRYOVER_POLICY })
+		void assign_CarryoverPolicyFromPreviousCycle_CarriesUnusedDaysOver() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 503, "SPECIFIC", isoDate(currentYear() - 1, 1, 1)))
+				.andExpect(status().isOk());
+
+			performGet(leaveAdminToken(), 1).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items[0].totalDaysAllocated").value(20.0))
+				.andExpect(jsonPath("$.results[0].items[0].balanceInDays").value(20.0));
+		}
+
+		@Test
+		@DisplayName("A policy assigned from the next cycle has no balance in the current cycle")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_CARRYOVER_POLICY })
+		void assign_PolicyFromNextCycle_HasNoBalanceInCurrentCycle() throws Exception {
+			performAssign(leaveAdminToken(), assignBody(1, 503, "SPECIFIC", isoDate(currentYear() + 1, 1, 1)))
+				.andExpect(status().isOk());
+
+			performGet(leaveAdminToken(), 1).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results[0].items[0].totalDaysAllocated").value(0.0))
+				.andExpect(jsonPath("$.results[0].items[0].balanceInDays").value(0.0));
+		}
+
+		@Test
+		@DisplayName("Accrual and flexible policies starting in the next cycle are disabled as not yet effective")
+		@Sql(statements = { SEED_LEAVE_TYPES, SEED_POLICIES, SEED_LEAVE_POLICY_ENABLED })
+		void assign_PoliciesFromNextCycle_AreDisabledAsNotYetEffective() throws Exception {
+			String effectiveDate = isoDate(currentYear() + 1, 1, 1);
+			performAssign(leaveAdminToken(), assignBody(1, 600, "SPECIFIC", effectiveDate)).andExpect(status().isOk());
+			performAssign(leaveAdminToken(), assignBody(1, 700, "SPECIFIC", effectiveDate)).andExpect(status().isOk());
+
+			performGetMyBalances(leaveAdminToken()).andDo(print())
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.results", hasSize(2)))
+				.andExpect(jsonPath("$.results[*].disabledReason",
+						containsInAnyOrder("NOT_YET_EFFECTIVE", "NOT_YET_EFFECTIVE")))
+				.andExpect(jsonPath("$.results[0].validFrom").value(effectiveDate))
+				.andExpect(jsonPath("$.results[0].validTo").value(isoDate(currentYear() + 1, 12, 31)));
 		}
 
 		@Test

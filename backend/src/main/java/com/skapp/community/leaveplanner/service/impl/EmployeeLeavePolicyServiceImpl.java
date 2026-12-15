@@ -15,7 +15,6 @@ import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.mapper.LeaveMapper;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
-import com.skapp.community.leaveplanner.payload.EffectiveDateValidationErrorDto;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveBalanceDto;
 import com.skapp.community.leaveplanner.payload.request.AssignLeavePolicyRequestDto;
 import com.skapp.community.leaveplanner.payload.request.BulkAssignLeavePolicyRequestDto;
@@ -54,7 +53,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -115,10 +113,10 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ALREADY_ASSIGNED);
 		}
 
-		if (assignLeavePolicyRequestDto.getEffectiveDateType() == EffectiveDateType.SPECIFIC) {
-			EmployeeLeavePolicyUtil.validateSpecificEffectiveDate(effectiveFrom, employee).ifPresent(error -> {
-				throw new ModuleException(error.getMessageKey(), error.getMessageArgs());
-			});
+		if (assignLeavePolicyRequestDto.getEffectiveDateType() == EffectiveDateType.SPECIFIC
+				&& EmployeeLeavePolicyUtil.isBeforeJoinDate(effectiveFrom, employee)) {
+			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
+					EmployeeLeavePolicyUtil.getJoinDateMessageArgs(employee));
 		}
 
 		EmployeeLeavePolicy employeeLeavePolicy = assignPolicyToEmployee(employee, policy, effectiveFrom,
@@ -334,11 +332,10 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			if (effectiveFrom == null) {
 				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_INVALID_DATE);
 			}
-			Optional<EffectiveDateValidationErrorDto> effectiveDateError = EmployeeLeavePolicyUtil
-				.validateSpecificEffectiveDate(effectiveFrom, employee);
-			if (effectiveDateError.isPresent()) {
-				return messageUtil.getMessage(effectiveDateError.get().getMessageKey(),
-						effectiveDateError.get().getMessageArgs());
+			if (EmployeeLeavePolicyUtil.isBeforeJoinDate(effectiveFrom, employee)) {
+				return messageUtil.getMessage(
+						LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_BEFORE_JOIN_DATE,
+						EmployeeLeavePolicyUtil.getJoinDateMessageArgs(employee));
 			}
 			effectiveDateType = EffectiveDateType.SPECIFIC;
 		}
