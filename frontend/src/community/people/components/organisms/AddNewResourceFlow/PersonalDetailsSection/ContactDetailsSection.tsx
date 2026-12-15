@@ -101,8 +101,12 @@ const ContactDetailsSection = forwardRef<FormMethods, props>((props, ref) => {
       await setFieldValue(name, value);
       setFieldError(name, "");
       setEmployeeContactDetails(name, value);
+    } else if (["addressLine1", "addressLine2"].includes(name)) {
+      await setFieldValue(name, value);
+      setFieldError(name, "");
+      setEmployeeContactDetails(name, value);
     } else if (
-      ["addressLine1", "addressLine2", "state", "city"].includes(name) &&
+      ["state", "city"].includes(name) &&
       (value === "" || isValidAlphaNumericNamePattern(value))
     ) {
       await setFieldValue(name, value);
