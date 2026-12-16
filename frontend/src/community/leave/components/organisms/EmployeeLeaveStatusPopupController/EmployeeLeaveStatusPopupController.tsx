@@ -91,7 +91,7 @@ const LeaveStatusPopupController = (): JSX.Element => {
     );
   }
 
-  if (popupType === LeaveStatusTypes.PENDING) {
+  if (isEmployeeModalOpen && popupType === LeaveStatusTypes.PENDING) {
     return (
       <EmployeePendingLeaveStatusPopup
         isOpen={isEmployeeModalOpen}

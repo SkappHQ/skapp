@@ -44,6 +44,8 @@ const PolicyEmployeeRequestModal: FC<Props> = ({
   setPopupType
 }) => {
   const translateText = useTranslator("leaveModule", "myRequests");
+  const translateAria = useTranslator("commonAria", "components", "modal");
+  const modalTitle = translateText(["myLeaveRequests", "approvalPending"]);
   const displayZone = useDisplayZone();
   const { setToastMessage } = useToast();
 
@@ -88,7 +90,10 @@ const PolicyEmployeeRequestModal: FC<Props> = ({
     <SmallModal
       isOpen={isOpen}
       onClose={onClose}
-      modalHeader={translateText(["myLeaveRequests", "approvalPending"])}
+      modalHeader={modalTitle}
+      closeButtonAriaLabel={translateAria(["closeIconBtn"], {
+        title: modalTitle
+      })}
       content={
         <Box
           sx={{
