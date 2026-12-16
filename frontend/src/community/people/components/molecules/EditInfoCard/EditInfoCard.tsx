@@ -217,6 +217,9 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
     };
   }, [initialEmployee, teams]);
 
+  const { isTruncated: isEmailTruncated, setElement: setEmailElement } =
+    useIsTruncated(cardData?.email);
+
   const employmentStatus = cardData?.accountStatus as AccountStatusEnums;
 
   const statusStyle = getStatusStyle(employmentStatus);
@@ -234,9 +237,6 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
       ? "+".concat(cardData?.countryCode)
       : "+".concat(cardData?.countryCode).concat(" ", cardData?.phone);
   };
-
-  const { isTruncated: isEmailTruncated, setElement: setEmailElement } =
-    useIsTruncated(cardData?.email);
 
   const getTeams = (): string[] => {
     return cardData?.teams?.map((team) => team?.teamName).sort();

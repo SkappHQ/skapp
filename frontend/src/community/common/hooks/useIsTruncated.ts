@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 
-interface UseIsTruncatedResult {
-  isTruncated: boolean;
-  setElement: (element: Element | null) => void;
-}
+import { type UseIsTruncatedResult } from "~community/common/types/CommonTypes";
 
 const useIsTruncated = (content: string): UseIsTruncatedResult => {
   const [element, setElement] = useState<Element | null>(null);
-  const [isTruncated, setIsTruncated] = useState<boolean>(false);
+  const [isTruncated, setIsTruncated] = useState(false);
 
   useEffect(() => {
     const resizeObserver = new ResizeObserver((entries) => {

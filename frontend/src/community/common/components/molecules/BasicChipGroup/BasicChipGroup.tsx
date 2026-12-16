@@ -2,12 +2,10 @@ import { Popper, type PopperOwnProps } from "@mui/base";
 import { Box, Fade, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
 import { Stack, type SxProps, styled } from "@mui/system";
-import { Tooltip } from "@skapp/skapp-ui";
 import { type FC, useRef, useState } from "react";
 
-import useIsTruncated from "~community/common/hooks/useIsTruncated";
-
 import BasicChip from "../../atoms/Chips/BasicChip/BasicChip";
+import TruncatableChip from "../TruncatableChip/TruncatableChip";
 
 interface Props {
   values: string[];
@@ -22,32 +20,6 @@ interface Props {
 const StyledPopper = styled(Popper)`
   z-index: 1301;
 `;
-
-interface TruncatableChipProps {
-  label: string;
-  chipStyles?: SxProps;
-}
-
-const TruncatableChip: FC<TruncatableChipProps> = ({ label, chipStyles }) => {
-  const { isTruncated, setElement } = useIsTruncated(label);
-
-  const handleChipRef = (chip: HTMLDivElement | null): void => {
-    setElement(chip && chip.firstElementChild);
-  };
-
-  return (
-    <Tooltip content={label} position="bottom" disabled={!isTruncated}>
-      <BasicChip
-        ref={handleChipRef}
-        label={label}
-        chipStyles={chipStyles}
-        tabIndex={-1}
-        ariaHidden={true}
-        withTooltip={false}
-      />
-    </Tooltip>
-  );
-};
 
 const BasicChipGroup: FC<Props> = ({
   values,
