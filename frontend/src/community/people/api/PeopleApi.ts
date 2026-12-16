@@ -43,7 +43,10 @@ import {
 } from "~community/people/api/utils/QueryKeys";
 import { EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT } from "~community/people/constants/configs";
 import { PEOPLE_DIRECTORY_PAGE_SIZE } from "~community/people/constants/stringConstants";
-import { SkillTypes } from "~community/people/enums/PeopleEnums";
+import {
+  AccountStatusTypes,
+  SkillTypes
+} from "~community/people/enums/PeopleEnums";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   EmployeeType,
@@ -280,14 +283,16 @@ export const useGetSearchedEmployees = (
   searchTerm: string,
   permission: SystemPermissionTypes = SystemPermissionTypes.EMPLOYEES,
   selectedEmployeeId?: number | null,
-  allowEmptySearchTerm: boolean = false
+  allowEmptySearchTerm: boolean = false,
+  accountStatus?: AccountStatusTypes
 ) => {
   const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_DELAY);
   const queryKey = peopleQueryKeys.EMPLOYEE_SEARCH(
     debouncedSearchTerm,
     permission,
     selectedEmployeeId,
-    allowEmptySearchTerm
+    allowEmptySearchTerm,
+    accountStatus
   );
 
   const queryFn = async () => {
@@ -304,7 +309,8 @@ export const useGetSearchedEmployees = (
           sanitizedSearchTerm.length === 0 && {
             limit: EMPLOYEE_SEARCH_EMPTY_TERM_LIMIT
           }),
-        ...(selectedEmployeeId != null && { selectedEmployeeId })
+        ...(selectedEmployeeId != null && { selectedEmployeeId }),
+        ...(accountStatus && { accountStatus })
       }
     });
     const processedData = searchEmployeeDataPreProcessor(
