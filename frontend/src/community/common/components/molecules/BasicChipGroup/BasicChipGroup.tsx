@@ -49,13 +49,7 @@ const BasicChipGroup: FC<Props> = ({
           if (index >= max) return null;
 
           if (isTooltipEnabled) {
-            return (
-              <TruncatableChip
-                key={item}
-                label={item}
-                chipStyles={chipStyles}
-              />
-            );
+            return <TruncatableChip key={item} label={item} />;
           }
 
           return (
