@@ -66,8 +66,6 @@ const LeaveStatusPopupController = (): JSX.Element => {
     switch (popupType) {
       case LeaveStatusTypes.APPROVED:
         return translateText(["myLeaveRequests", "leaveApproved"]);
-      case LeaveStatusTypes.PENDING:
-        return translateText(["myLeaveRequests", "approvalPending"]);
       case LeaveStatusTypes.SUPERVISOR_NUDGED:
         return translateText(["myLeaveRequests", "supervisorNudged"]);
       case LeaveStatusTypes.CANCELLED:
@@ -93,6 +91,16 @@ const LeaveStatusPopupController = (): JSX.Element => {
     );
   }
 
+  if (isEmployeeModalOpen && popupType === LeaveStatusTypes.PENDING) {
+    return (
+      <EmployeePendingLeaveStatusPopup
+        isOpen={isEmployeeModalOpen}
+        onClose={handleCloseModal}
+        setPopupType={setPopupType}
+      />
+    );
+  }
+
   return (
     <>
       {isEmployeeModalOpen && popupType && (
@@ -102,10 +110,6 @@ const LeaveStatusPopupController = (): JSX.Element => {
           modalTitle={getModalTitle()}
         >
           <>
-            {popupType === LeaveStatusTypes.PENDING && (
-              <EmployeePendingLeaveStatusPopup setPopupType={setPopupType} />
-            )}
-
             {popupType === LeaveStatusTypes.SUPERVISOR_NUDGED && (
               <EmployeeNudgeSupervisorPopup
                 handleRequestStatusPopup={handleCloseModal}

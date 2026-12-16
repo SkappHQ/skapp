@@ -55,8 +55,6 @@ const PolicyEmployeeLeaveStatusPopupController: FC = () => {
     switch (popupType) {
       case PolicyLeaveRequestStatus.APPROVED:
         return translateText(["myLeaveRequests", "leaveApproved"]);
-      case PolicyLeaveRequestStatus.PENDING:
-        return translateText(["myLeaveRequests", "approvalPending"]);
       case PolicyLeaveReviewModalEnums.SUPERVISOR_NUDGED:
         return translateText(["myLeaveRequests", "supervisorNudged"]);
       case PolicyLeaveRequestStatus.CANCELLED:
@@ -86,6 +84,17 @@ const PolicyEmployeeLeaveStatusPopupController: FC = () => {
     );
   }
 
+  if (popupType === PolicyLeaveRequestStatus.PENDING && myLeaveRequest) {
+    return (
+      <PolicyEmployeeRequestModal
+        isOpen={isEmployeeModalOpen}
+        onClose={handleCloseModal}
+        request={myLeaveRequest}
+        setPopupType={setPopupType}
+      />
+    );
+  }
+
   return (
     <>
       {isEmployeeModalOpen && popupType && myLeaveRequest && (
@@ -95,13 +104,6 @@ const PolicyEmployeeLeaveStatusPopupController: FC = () => {
           modalTitle={getModalTitle()}
         >
           <>
-            {popupType === PolicyLeaveRequestStatus.PENDING && (
-              <PolicyEmployeeRequestModal
-                request={myLeaveRequest}
-                setPopupType={setPopupType}
-              />
-            )}
-
             {SUMMARY_POPUP_TYPES.includes(popupType) && (
               <PolicyLeaveRequestSummary
                 request={myLeaveRequest}

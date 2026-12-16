@@ -1,5 +1,4 @@
-import { Box } from "@mui/material";
-import { ButtonV2 } from "@skapp/skapp-ui";
+import { ButtonV2, CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { Dispatch, FC, SetStateAction, useEffect } from "react";
 
 import { DAY_MONTH_YEAR_FORMAT } from "~community/attendance/constants/constants";
@@ -29,14 +28,22 @@ import {
 import AttachmentRow from "../../AttachmentRow/AttachmentRow";
 
 interface Props {
+  isOpen: boolean;
+  onClose: () => void;
   setPopupType: Dispatch<SetStateAction<string>>;
 }
 
-const EmployeePendingLeaveStatusPopup: FC<Props> = ({ setPopupType }) => {
+const EmployeePendingLeaveStatusPopup: FC<Props> = ({
+  isOpen,
+  onClose,
+  setPopupType
+}) => {
   const { employeeLeaveRequestData } = useLeaveStore((state) => state);
   const { setToastMessage } = useToast();
   const { mutate: nudgeManager, isSuccess, isError } = useNudgeManager();
   const translateText = useTranslator("leaveModule", "myRequests");
+  const translateAria = useTranslator("commonAria", "components", "modal");
+  const modalTitle = translateText(["myLeaveRequests", "approvalPending"]);
   const displayZone = useDisplayZone();
 
   useEffect(() => {
@@ -81,90 +88,86 @@ const EmployeePendingLeaveStatusPopup: FC<Props> = ({ setPopupType }) => {
   };
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        marginBottom: "0.375rem",
-        marginTop: "1rem",
-        gap: "1.25rem"
-      }}
-    >
-      <>
-        <StatusPopupRow
-          label={translateText(["myLeaveRequests", "type"])}
-          iconName={employeeLeaveRequestData?.leaveType.name}
-          icon={employeeLeaveRequestData?.leaveType.emojiCode}
-        />
-        <StatusPopupRow
-          label={translateText(["myLeaveRequests", "status"])}
-          iconName={handleLeaveStatus(employeeLeaveRequestData.status)}
-          icon={leaveStatusIconSelector(employeeLeaveRequestData.status)}
-        />
-        <StatusPopupRow
-          label={translateText(["myLeaveRequests", "duration"])}
-          durationByDays={handleDurationDay(
-            employeeLeaveRequestData.durationDays,
-            employeeLeaveRequestData.leaveState,
-            translateText
-          )}
-          durationDate={getStartEndDate(
-            employeeLeaveRequestData.startDate,
-            employeeLeaveRequestData.endDate
-          )}
-        />
-        <StatusPopupRow
-          label={translateText(["myLeaveRequests", "dateApplied"])}
-          durationDate={formatInstant(
-            employeeLeaveRequestData.createdDate,
-            displayZone,
-            DAY_MONTH_YEAR_FORMAT
-          )}
-        />
-        <StatusPopupRow
-          label={translateText(["myLeaveRequests", "recipient"])}
-          isRecipient={true}
-          styles={{ alignItems: "flex-start" }}
-          textStyles={{ mt: "0.75rem" }}
-          reviewer={employeeLeaveRequestData.reviewer ?? undefined}
-        />
-      </>
+    <SmallModal
+      isOpen={isOpen}
+      onClose={onClose}
+      modalHeader={modalTitle}
+      closeButtonAriaLabel={translateAria(["closeIconBtn"], {
+        title: modalTitle
+      })}
+      content={
+        <div className="flex flex-col gap-5">
+          <>
+            <StatusPopupRow
+              label={translateText(["myLeaveRequests", "type"])}
+              iconName={employeeLeaveRequestData?.leaveType.name}
+              icon={employeeLeaveRequestData?.leaveType.emojiCode}
+            />
+            <StatusPopupRow
+              label={translateText(["myLeaveRequests", "status"])}
+              iconName={handleLeaveStatus(employeeLeaveRequestData.status)}
+              icon={leaveStatusIconSelector(employeeLeaveRequestData.status)}
+            />
+            <StatusPopupRow
+              label={translateText(["myLeaveRequests", "duration"])}
+              durationByDays={handleDurationDay(
+                employeeLeaveRequestData.durationDays,
+                employeeLeaveRequestData.leaveState,
+                translateText
+              )}
+              durationDate={getStartEndDate(
+                employeeLeaveRequestData.startDate,
+                employeeLeaveRequestData.endDate
+              )}
+            />
+            <StatusPopupRow
+              label={translateText(["myLeaveRequests", "dateApplied"])}
+              durationDate={formatInstant(
+                employeeLeaveRequestData.createdDate,
+                displayZone,
+                DAY_MONTH_YEAR_FORMAT
+              )}
+            />
+            <StatusPopupRow
+              label={translateText(["myLeaveRequests", "recipient"])}
+              isRecipient={true}
+              styles={{ alignItems: "flex-start" }}
+              textStyles={{ mt: "0.75rem" }}
+              reviewer={employeeLeaveRequestData.reviewer ?? undefined}
+            />
+          </>
 
-      <StatusPopupColumn
-        label={translateText(["myLeaveRequests", "reason"])}
-        text={employeeLeaveRequestData.requestDesc}
-        isDisabled={true}
-      />
-      <AttachmentRow attachments={employeeLeaveRequestData?.attachments} />
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "1rem"
-        }}
-      >
-        <ButtonV2
-          variant={"secondary"}
-          onClick={() =>
-            handleNudgeButton(employeeLeaveRequestData.leaveRequestId)
-          }
-          disabled={nudgeLog?.isNudge == false}
-          icon={<Icon name={IconName.NUDGE_BELL_ICON} />}
-          iconPosition="end"
-        >
-          {translateText(["myLeaveRequests", "nudgeSupervisorBtn"])}
-        </ButtonV2>
+          <StatusPopupColumn
+            label={translateText(["myLeaveRequests", "reason"])}
+            text={employeeLeaveRequestData.requestDesc}
+            isDisabled={true}
+          />
+          <AttachmentRow attachments={employeeLeaveRequestData?.attachments} />
+          <div className="flex flex-col gap-4">
+            <ButtonV2
+              variant={"secondary"}
+              onClick={() =>
+                handleNudgeButton(employeeLeaveRequestData.leaveRequestId)
+              }
+              disabled={nudgeLog?.isNudge == false}
+              icon={<Icon name={IconName.NUDGE_BELL_ICON} />}
+              iconPosition="end"
+            >
+              {translateText(["myLeaveRequests", "nudgeSupervisorBtn"])}
+            </ButtonV2>
 
-        <ButtonV2
-          variant={"error"}
-          onClick={handleCancelButton}
-          icon={<Icon name={IconName.REQUEST_CANCEL_CROSS_ICON} />}
-          iconPosition="end"
-        >
-          {translateText(["myLeaveRequests", "cancelLeaveRequestBtn"])}
-        </ButtonV2>
-      </Box>
-    </Box>
+            <ButtonV2
+              variant={"error"}
+              onClick={handleCancelButton}
+              icon={<CloseIcon />}
+              iconPosition="end"
+            >
+              {translateText(["myLeaveRequests", "cancelLeaveRequestBtn"])}
+            </ButtonV2>
+          </div>
+        </div>
+      }
+    />
   );
 };
 
