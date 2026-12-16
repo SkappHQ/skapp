@@ -15,6 +15,8 @@ public class PolicyLeaveUsageDto {
 
 	private LocalDate startDate;
 
+	private LocalDate endDate;
+
 	private Float durationDays;
 
 }
