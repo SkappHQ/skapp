@@ -3,7 +3,7 @@ import { Box, Fade, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
 import { Stack, type SxProps, styled } from "@mui/system";
 import { Tooltip } from "@skapp/skapp-ui";
-import { type FC, useRef, useState } from "react";
+import { type FC, useEffect, useRef, useState } from "react";
 
 import BasicChip from "../../atoms/Chips/BasicChip/BasicChip";
 
@@ -33,7 +33,27 @@ const BasicChipGroup: FC<Props> = ({
   const theme: Theme = useTheme();
   const anchorElement = useRef<HTMLDivElement>(null);
 
+  const chipRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [truncatedValues, setTruncatedValues] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (isTooltipEnabled) {
+      setTruncatedValues(
+        values.filter((value) => {
+          const chipLabel = chipRefs.current[value]?.firstElementChild;
+          return chipLabel && chipLabel.scrollWidth > chipLabel.clientWidth;
+        })
+      );
+    }
+  }, [values, isTooltipEnabled]);
+
+  const handleChipRef =
+    (value: string) =>
+    (chip: HTMLDivElement | null): void => {
+      chipRefs.current[value] = chip;
+    };
 
   const onMouseEnter = (): void => {
     setAnchorEl(anchorElement.current);
@@ -50,8 +70,14 @@ const BasicChipGroup: FC<Props> = ({
 
           if (isTooltipEnabled) {
             return (
-              <Tooltip key={item} content={item} position="bottom">
+              <Tooltip
+                key={item}
+                content={item}
+                position="bottom"
+                disabled={!truncatedValues.includes(item)}
+              >
                 <BasicChip
+                  ref={handleChipRef(item)}
                   label={item}
                   chipStyles={chipStyles}
                   tabIndex={-1}
