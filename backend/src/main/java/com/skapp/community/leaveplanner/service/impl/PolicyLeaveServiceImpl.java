@@ -564,7 +564,7 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		LocalDate asOf = clampToCycle(today, cycle);
 		LocalDate accrualAsOf = today.isAfter(cycle.getEndDate()) ? cycle.getEndDate().plusDays(1) : asOf;
 
-		Map<Long, PolicyLeaveUsageLookup> usageLookups = buildUsageLookups(employeeId, assignments, cycle, cycleAnchor);
+		Map<Long, PolicyLeaveUsageLookup> usageLookups = buildUsageLookups(employeeId, assignments, cycle);
 
 		Map<Long, PolicyLeaveBalanceDto> balancesByAssignment = new LinkedHashMap<>();
 		assignments.forEach(assignment -> balancesByAssignment.put(assignment.getId(), calculateBalance(assignment,
@@ -1029,7 +1029,7 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 	private PolicyLeaveBalanceDto calculateBalance(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle,
 			MonthDay cycleAnchor, LocalDate carryoverAsOf, LocalDate accrualAsOf) {
 		return calculateBalance(assignment, cycle, cycleAnchor, carryoverAsOf, accrualAsOf,
-				() -> buildUsageLookup(assignment, cycle, cycleAnchor));
+				() -> buildUsageLookup(assignment, cycle));
 	}
 
 	private PolicyLeaveBalanceDto calculateBalance(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle,
@@ -1082,18 +1082,15 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 	}
 
 	private Map<Long, PolicyLeaveUsageLookup> buildUsageLookups(Long employeeId, List<EmployeeLeavePolicy> assignments,
-			PolicyLeaveDateWindowDto cycle, MonthDay cycleAnchor) {
+			PolicyLeaveDateWindowDto cycle) {
 		if (assignments.isEmpty()) {
 			return Map.of();
 		}
 
 		LocalDate windowStart = cycle.getStartDate();
 		for (EmployeeLeavePolicy assignment : assignments) {
-			LocalDate firstCycleStart = PolicyLeaveAccrualUtil
-				.resolveCycleContaining(assignment.getEffectiveFrom(), cycleAnchor)
-				.getStartDate();
-			if (firstCycleStart.isBefore(windowStart)) {
-				windowStart = firstCycleStart;
+			if (assignment.getEffectiveFrom().isBefore(windowStart)) {
+				windowStart = assignment.getEffectiveFrom();
 			}
 		}
 
@@ -1104,21 +1101,19 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 
 		Map<Long, PolicyLeaveUsageLookup> usageLookups = new HashMap<>();
 		assignments.forEach(assignment -> {
-			List<PolicyLeaveUsageDto> usages = usagesByPolicyId.getOrDefault(assignment.getPolicy().getId(), List.of());
+			List<PolicyLeaveUsageDto> usages = usagesByPolicyId.getOrDefault(assignment.getPolicy().getId(), List.of())
+				.stream()
+				.filter(usage -> !usage.getStartDate().isBefore(assignment.getEffectiveFrom()))
+				.toList();
 			usageLookups.put(assignment.getId(), (from, to) -> sumUsage(usages, from, to));
 		});
 		return usageLookups;
 	}
 
-	private PolicyLeaveUsageLookup buildUsageLookup(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle,
-			MonthDay cycleAnchor) {
-		LocalDate firstCycleStart = PolicyLeaveAccrualUtil
-			.resolveCycleContaining(assignment.getEffectiveFrom(), cycleAnchor)
-			.getStartDate();
-		LocalDate windowStart = firstCycleStart.isBefore(cycle.getStartDate()) ? firstCycleStart : cycle.getStartDate();
+	private PolicyLeaveUsageLookup buildUsageLookup(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle) {
 		List<PolicyLeaveUsageDto> usages = policyLeaveRequestDao.findCommittedUsageForPolicyInWindow(
 				assignment.getEmployee().getEmployeeId(), assignment.getPolicy().getId(),
-				PolicyLeaveConstant.BALANCE_HOLDING_STATUSES, windowStart, cycle.getEndDate());
+				PolicyLeaveConstant.BALANCE_HOLDING_STATUSES, assignment.getEffectiveFrom(), cycle.getEndDate());
 		return (from, to) -> sumUsage(usages, from, to);
 	}
 
