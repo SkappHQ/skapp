@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { ButtonV2 } from "@skapp/skapp-ui";
+import { ButtonV2, CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { DAY_MONTH_YEAR_FORMAT } from "~community/attendance/constants/constants";
@@ -31,11 +31,18 @@ import {
 } from "~community/leave/utils/leaveRequest/LeaveRequestUtils";
 
 interface Props {
+  isOpen: boolean;
+  onClose: () => void;
   request: PolicyLeaveRequestDetailType;
   setPopupType: (popupType: PolicyLeavePopupType) => void;
 }
 
-const PolicyEmployeeRequestModal: FC<Props> = ({ request, setPopupType }) => {
+const PolicyEmployeeRequestModal: FC<Props> = ({
+  isOpen,
+  onClose,
+  request,
+  setPopupType
+}) => {
   const translateText = useTranslator("leaveModule", "myRequests");
   const displayZone = useDisplayZone();
   const { setToastMessage } = useToast();
@@ -78,81 +85,88 @@ const PolicyEmployeeRequestModal: FC<Props> = ({ request, setPopupType }) => {
   };
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        marginBottom: "0.375rem",
-        marginTop: "1rem",
-        gap: "1.25rem"
-      }}
-    >
-      <StatusPopupRow
-        label={translateText(["myLeaveRequests", "type"])}
-        iconName={request.leaveType.name}
-        icon={request.leaveType.emojiCode}
-      />
-      <StatusPopupRow
-        label={translateText(["myLeaveRequests", "status"])}
-        iconName={handleLeaveStatus(request.status)}
-        icon={leaveStatusIconSelector(request.status)}
-      />
-      <StatusPopupRow
-        label={translateText(["myLeaveRequests", "duration"])}
-        durationByDays={handleDurationDay(
-          request.durationDays,
-          request.leaveState,
-          translateText
-        )}
-        durationDate={getStartEndDate(request.startDate, request.endDate)}
-      />
-      <StatusPopupRow
-        label={translateText(["myLeaveRequests", "dateApplied"])}
-        durationDate={formatInstant(
-          request.createdDate,
-          displayZone,
-          DAY_MONTH_YEAR_FORMAT
-        )}
-      />
-      <PolicyLeaveRecipientRow
-        request={request}
-        showMultiLevel={true}
-        isTopAligned={true}
-      />
-
-      <StatusPopupColumn
-        label={translateText(["myLeaveRequests", "reason"])}
-        text={request.requestDesc ?? ""}
-        isDisabled={true}
-      />
-      <PolicyLeaveAttachmentRow attachments={request.attachments} />
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "1rem"
-        }}
-      >
-        <ButtonV2
-          variant={"secondary"}
-          onClick={() => handleNudgeButton(request.leaveRequestId)}
-          disabled={isNudgePending || nudgeLog?.isNudge === false}
-          icon={<Icon name={IconName.NUDGE_BELL_ICON} />}
-          iconPosition="end"
+    <SmallModal
+      isOpen={isOpen}
+      onClose={onClose}
+      modalHeader={translateText(["myLeaveRequests", "approvalPending"])}
+      content={
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "1.25rem"
+          }}
         >
-          {translateText(["myLeaveRequests", "nudgeSupervisorBtn"])}
-        </ButtonV2>
+          <StatusPopupRow
+            label={translateText(["myLeaveRequests", "type"])}
+            iconName={request.leaveType.name}
+            icon={request.leaveType.emojiCode}
+          />
+          <StatusPopupRow
+            label={translateText(["myLeaveRequests", "status"])}
+            iconName={handleLeaveStatus(request.status)}
+            icon={leaveStatusIconSelector(request.status)}
+          />
+          <StatusPopupRow
+            label={translateText(["myLeaveRequests", "duration"])}
+            durationByDays={handleDurationDay(
+              request.durationDays,
+              request.leaveState,
+              translateText
+            )}
+            durationDate={getStartEndDate(request.startDate, request.endDate)}
+          />
+          <StatusPopupRow
+            label={translateText(["myLeaveRequests", "dateApplied"])}
+            durationDate={formatInstant(
+              request.createdDate,
+              displayZone,
+              DAY_MONTH_YEAR_FORMAT
+            )}
+          />
+          <PolicyLeaveRecipientRow
+            request={request}
+            showMultiLevel={true}
+            isTopAligned={true}
+          />
 
-        <ButtonV2
-          variant={"error"}
-          onClick={handleCancelButton}
-          icon={<Icon name={IconName.REQUEST_CANCEL_CROSS_ICON} />}
-          iconPosition="end"
-        >
-          {translateText(["myLeaveRequests", "cancelLeaveRequestBtn"])}
-        </ButtonV2>
-      </Box>
-    </Box>
+          <StatusPopupColumn
+            label={translateText(["myLeaveRequests", "reason"])}
+            text={request.requestDesc ?? ""}
+            isDisabled={true}
+          />
+          <PolicyLeaveAttachmentRow attachments={request.attachments} />
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "1rem"
+            }}
+          >
+            <ButtonV2
+              variant={"secondary"}
+              onClick={() => handleNudgeButton(request.leaveRequestId)}
+              disabled={isNudgePending || nudgeLog?.isNudge === false}
+              icon={
+                <Icon name={IconName.NUDGE_BELL_ICON} fill="currentColor" />
+              }
+              iconPosition="end"
+            >
+              {translateText(["myLeaveRequests", "nudgeSupervisorBtn"])}
+            </ButtonV2>
+
+            <ButtonV2
+              variant={"error"}
+              onClick={handleCancelButton}
+              icon={<CloseIcon />}
+              iconPosition="end"
+            >
+              {translateText(["myLeaveRequests", "cancelLeaveRequestBtn"])}
+            </ButtonV2>
+          </Box>
+        </Box>
+      }
+    />
   );
 };
 
