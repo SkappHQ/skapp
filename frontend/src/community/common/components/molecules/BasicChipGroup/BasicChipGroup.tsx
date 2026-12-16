@@ -3,7 +3,9 @@ import { Box, Fade, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
 import { Stack, type SxProps, styled } from "@mui/system";
 import { Tooltip } from "@skapp/skapp-ui";
-import { type FC, useEffect, useRef, useState } from "react";
+import { type FC, useRef, useState } from "react";
+
+import useIsTruncated from "~community/common/hooks/useIsTruncated";
 
 import BasicChip from "../../atoms/Chips/BasicChip/BasicChip";
 
@@ -21,6 +23,32 @@ const StyledPopper = styled(Popper)`
   z-index: 1301;
 `;
 
+interface TruncatableChipProps {
+  label: string;
+  chipStyles?: SxProps;
+}
+
+const TruncatableChip: FC<TruncatableChipProps> = ({ label, chipStyles }) => {
+  const { isTruncated, setElement } = useIsTruncated(label);
+
+  const handleChipRef = (chip: HTMLDivElement | null): void => {
+    setElement(chip && chip.firstElementChild);
+  };
+
+  return (
+    <Tooltip content={label} position="bottom" disabled={!isTruncated}>
+      <BasicChip
+        ref={handleChipRef}
+        label={label}
+        chipStyles={chipStyles}
+        tabIndex={-1}
+        ariaHidden={true}
+        withTooltip={false}
+      />
+    </Tooltip>
+  );
+};
+
 const BasicChipGroup: FC<Props> = ({
   values,
   max,
@@ -33,27 +61,7 @@ const BasicChipGroup: FC<Props> = ({
   const theme: Theme = useTheme();
   const anchorElement = useRef<HTMLDivElement>(null);
 
-  const chipRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const [truncatedValues, setTruncatedValues] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (isTooltipEnabled) {
-      setTruncatedValues(
-        values.filter((value) => {
-          const chipLabel = chipRefs.current[value]?.firstElementChild;
-          return chipLabel && chipLabel.scrollWidth > chipLabel.clientWidth;
-        })
-      );
-    }
-  }, [values, isTooltipEnabled]);
-
-  const handleChipRef =
-    (value: string) =>
-    (chip: HTMLDivElement | null): void => {
-      chipRefs.current[value] = chip;
-    };
 
   const onMouseEnter = (): void => {
     setAnchorEl(anchorElement.current);
@@ -70,21 +78,11 @@ const BasicChipGroup: FC<Props> = ({
 
           if (isTooltipEnabled) {
             return (
-              <Tooltip
+              <TruncatableChip
                 key={item}
-                content={item}
-                position="bottom"
-                disabled={!truncatedValues.includes(item)}
-              >
-                <BasicChip
-                  ref={handleChipRef(item)}
-                  label={item}
-                  chipStyles={chipStyles}
-                  tabIndex={-1}
-                  ariaHidden={true}
-                  withTooltip={false}
-                />
-              </Tooltip>
+                label={item}
+                chipStyles={chipStyles}
+              />
             );
           }
 
