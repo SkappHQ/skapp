@@ -14,6 +14,7 @@ export interface WorkLocationSliceType {
   tempGeofence: GeofenceTempState | null;
   isFormDirty: boolean;
   isUnsavedModalOpen: boolean;
+  shouldScrollToWorkLocations: boolean;
   setIsDeleteModalOpen: (open: boolean) => void;
   setSelectedLocationId: (id: number | null) => void;
   setIsGeofenceModalOpen: (open: boolean) => void;
@@ -21,6 +22,7 @@ export interface WorkLocationSliceType {
   updateTempGeofence: (partial: Partial<GeofenceTempState>) => void;
   setIsFormDirty: (dirty: boolean) => void;
   setIsUnsavedModalOpen: (open: boolean) => void;
+  setShouldScrollToWorkLocations: (shouldScroll: boolean) => void;
 }
 
 export const workLocationSlice = (
@@ -32,6 +34,7 @@ export const workLocationSlice = (
   tempGeofence: null,
   isFormDirty: false,
   isUnsavedModalOpen: false,
+  shouldScrollToWorkLocations: false,
   setIsDeleteModalOpen: (open) =>
     set((state) => ({ ...state, isDeleteModalOpen: open })),
   setSelectedLocationId: (id) =>
@@ -48,5 +51,7 @@ export const workLocationSlice = (
     ),
   setIsFormDirty: (dirty) => set((state) => ({ ...state, isFormDirty: dirty })),
   setIsUnsavedModalOpen: (open) =>
-    set((state) => ({ ...state, isUnsavedModalOpen: open }))
+    set((state) => ({ ...state, isUnsavedModalOpen: open })),
+  setShouldScrollToWorkLocations: (shouldScroll) =>
+    set((state) => ({ ...state, shouldScrollToWorkLocations: shouldScroll }))
 });
