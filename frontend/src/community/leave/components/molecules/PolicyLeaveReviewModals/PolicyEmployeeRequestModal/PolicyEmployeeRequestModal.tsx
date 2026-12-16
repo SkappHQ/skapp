@@ -1,4 +1,3 @@
-import { Box } from "@mui/material";
 import { ButtonV2, CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { FC } from "react";
 
@@ -95,13 +94,7 @@ const PolicyEmployeeRequestModal: FC<Props> = ({
         title: modalTitle
       })}
       content={
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.25rem"
-          }}
-        >
+        <div className="flex flex-col gap-5">
           <StatusPopupRow
             label={translateText(["myLeaveRequests", "type"])}
             iconName={request.leaveType.name}
@@ -141,20 +134,12 @@ const PolicyEmployeeRequestModal: FC<Props> = ({
             isDisabled={true}
           />
           <PolicyLeaveAttachmentRow attachments={request.attachments} />
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "1rem"
-            }}
-          >
+          <div className="flex flex-col gap-4">
             <ButtonV2
               variant={"secondary"}
               onClick={() => handleNudgeButton(request.leaveRequestId)}
               disabled={isNudgePending || nudgeLog?.isNudge === false}
-              icon={
-                <Icon name={IconName.NUDGE_BELL_ICON} fill="currentColor" />
-              }
+              icon={<Icon name={IconName.NUDGE_BELL_ICON} />}
               iconPosition="end"
             >
               {translateText(["myLeaveRequests", "nudgeSupervisorBtn"])}
@@ -168,8 +153,8 @@ const PolicyEmployeeRequestModal: FC<Props> = ({
             >
               {translateText(["myLeaveRequests", "cancelLeaveRequestBtn"])}
             </ButtonV2>
-          </Box>
-        </Box>
+          </div>
+        </div>
       }
     />
   );

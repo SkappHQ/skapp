@@ -3,7 +3,7 @@ import { JSX } from "react";
 import { IconProps } from "~community/common/types/IconTypes";
 
 const NudgeBellIcon = ({
-  fill = "#78350F",
+  fill = "currentColor",
   width = "21",
   height = "20",
   id,
