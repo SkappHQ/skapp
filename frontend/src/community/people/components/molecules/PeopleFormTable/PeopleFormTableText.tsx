@@ -1,10 +1,11 @@
 import { Typography } from "@mui/material";
 import { type Theme } from "@mui/material/styles";
 import { type SxProps } from "@mui/system";
-import { FC, MouseEvent, ReactNode, useState } from "react";
+import { FC, ReactNode } from "react";
 
 import StyledTooltip from "~community/common/components/atoms/Tooltip/StyledTooltip";
 import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
+import useIsTruncated from "~community/common/hooks/useIsTruncated";
 
 interface Props {
   children: ReactNode;
@@ -12,16 +13,7 @@ interface Props {
 }
 
 const PeopleFormTableText: FC<Props> = ({ children, sx }) => {
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
-
-  const handleMouseEnter = (event: MouseEvent<HTMLElement>) => {
-    const { scrollWidth, clientWidth } = event.currentTarget;
-    setIsTooltipOpen(scrollWidth > clientWidth);
-  };
-
-  const handleMouseLeave = () => {
-    setIsTooltipOpen(false);
-  };
+  const { isTruncated, setElement } = useIsTruncated(String(children));
 
   if (typeof children !== "string" && typeof children !== "number") {
     return <Typography sx={sx}>{children}</Typography>;
@@ -30,18 +22,13 @@ const PeopleFormTableText: FC<Props> = ({ children, sx }) => {
   return (
     <StyledTooltip
       arrow
-      open={isTooltipOpen}
       title={children}
       placement={TooltipPlacement.TOP}
       disableFocusListener
-      disableHoverListener
+      disableHoverListener={!isTruncated}
       disableTouchListener
     >
-      <Typography
-        sx={sx}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
+      <Typography sx={sx} ref={setElement}>
         {children}
       </Typography>
     </StyledTooltip>

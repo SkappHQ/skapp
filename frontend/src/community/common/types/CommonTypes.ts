@@ -323,3 +323,8 @@ export interface TimeOfDayType {
   minute: number;
   second: number;
 }
+
+export interface UseIsTruncatedResult {
+  isTruncated: boolean;
+  setElement: (element: Element | null) => void;
+}

@@ -17,6 +17,7 @@ import AvatarChip from "~community/common/components/molecules/AvatarChip/Avatar
 import BasicChipGroup from "~community/common/components/molecules/BasicChipGroup/BasicChipGroup";
 import KebabMenu from "~community/common/components/molecules/KebabMenu/KebabMenu";
 import { appModes } from "~community/common/constants/configs";
+import useIsTruncated from "~community/common/hooks/useIsTruncated";
 import { useScreenSizeRange } from "~community/common/hooks/useScreenSizeRange";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
@@ -215,6 +216,9 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
       accountStatus: initialEmployee?.common?.accountStatus || ""
     };
   }, [initialEmployee, teams]);
+
+  const { isTruncated: isEmailTruncated, setElement: setEmailElement } =
+    useIsTruncated(cardData?.email);
 
   const employmentStatus = cardData?.accountStatus as AccountStatusEnums;
 
@@ -437,8 +441,14 @@ const EditInfoCard = ({ onClick, styles }: Props): JSX.Element => {
               >
                 <MailIcon />
                 <Box sx={{ minWidth: 0 }}>
-                  <Tooltip content={cardData.email} position="bottom" fullWidth>
+                  <Tooltip
+                    content={cardData.email}
+                    position="bottom"
+                    fullWidth
+                    disabled={!isEmailTruncated}
+                  >
                     <Typography
+                      ref={setEmailElement}
                       variant="caption"
                       noWrap
                       sx={{ display: "block" }}

@@ -2,10 +2,10 @@ import { Popper, type PopperOwnProps } from "@mui/base";
 import { Box, Fade, Typography } from "@mui/material";
 import { type Theme, useTheme } from "@mui/material/styles";
 import { Stack, type SxProps, styled } from "@mui/system";
-import { Tooltip } from "@skapp/skapp-ui";
 import { type FC, useRef, useState } from "react";
 
 import BasicChip from "../../atoms/Chips/BasicChip/BasicChip";
+import TruncatableChip from "../TruncatableChip/TruncatableChip";
 
 interface Props {
   values: string[];
@@ -49,17 +49,7 @@ const BasicChipGroup: FC<Props> = ({
           if (index >= max) return null;
 
           if (isTooltipEnabled) {
-            return (
-              <Tooltip key={item} content={item} position="bottom">
-                <BasicChip
-                  label={item}
-                  chipStyles={chipStyles}
-                  tabIndex={-1}
-                  ariaHidden={true}
-                  withTooltip={false}
-                />
-              </Tooltip>
-            );
+            return <TruncatableChip key={item} label={item} />;
           }
 
           return (
