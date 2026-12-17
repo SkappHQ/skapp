@@ -51,7 +51,11 @@ const TeamAvailabilityModal = () => {
                   {translateText(["fullTeamAway"])}
                 </span>
               ) : (
-                <AvatarGroup avatars={data.employees} isHoverModal={true} />
+                <AvatarGroup
+                  avatars={data.employees}
+                  isHoverModal={true}
+                  hasAllSidesShadow={true}
+                />
               )}
             </div>
           </div>

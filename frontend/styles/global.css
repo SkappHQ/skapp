@@ -97,6 +97,9 @@
   --color-ai-text: var(--color-blue-text);
   --color-ai-accent: var(--color-blue-mid);
   --color-ai-background: var(--color-blue-light);
+
+  --shadow-lg-all-sides:
+    0 0 15px 0 rgb(0 0 0 / 0.1), 0 0 6px 0 rgb(0 0 0 / 0.1);
 }
 
 .h1 {

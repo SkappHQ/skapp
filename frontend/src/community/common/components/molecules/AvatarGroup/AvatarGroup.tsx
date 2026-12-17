@@ -29,6 +29,7 @@ interface Props {
   onClick?: () => void;
   isHover?: boolean;
   isHoverModal?: boolean;
+  hasAllSidesShadow?: boolean;
 }
 
 const StyledPopper = styled(Popper)`
@@ -45,7 +46,8 @@ const AvatarGroup: FC<Props> = ({
   hasStyledBadge = false,
   onClick,
   isHover = false,
-  isHoverModal = false
+  isHoverModal = false,
+  hasAllSidesShadow = false
 }) => {
   const theme: Theme = useTheme();
 
@@ -109,7 +111,7 @@ const AvatarGroup: FC<Props> = ({
       >
         {({ TransitionProps }) => (
           <Fade {...TransitionProps} timeout={0}>
-            <Box className="shadow-lg" sx={classes.hoverAvatarModalWrapper}>
+            <Box sx={classes.hoverAvatarModalWrapper(hasAllSidesShadow)}>
               <HoverAvatarModal
                 hoverModalTitle={hoverModalTitle}
                 avatars={avatars}

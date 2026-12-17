@@ -31,14 +31,17 @@ const styles = (theme: Theme) => ({
     fontSize: "0.875rem",
     fontWeight: 500
   },
-  hoverAvatarModalWrapper: {
+  hoverAvatarModalWrapper: (hasAllSidesShadow: boolean) => ({
     backgroundColor: "common.white",
     width: "15.75rem",
     borderRadius: "0.75rem",
     overflow: "hidden",
+    boxShadow: hasAllSidesShadow
+      ? "var(--shadow-lg-all-sides)"
+      : `0rem 0.25rem 1.25rem ${theme.palette.grey.A200}`,
     px: "1.25rem",
     py: "1rem"
-  },
+  }),
   morningHalfDay: {
     overflow: "initial",
     "&.MuiAvatar-root": {

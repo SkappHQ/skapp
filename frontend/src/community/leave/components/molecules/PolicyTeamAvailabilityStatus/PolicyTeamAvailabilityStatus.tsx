@@ -47,7 +47,13 @@ const PolicyTeamAvailabilityStatus: FC<Props> = ({ data }) => {
     );
   }
 
-  return <AvatarGroup avatars={data.employees} isHoverModal={true} />;
+  return (
+    <AvatarGroup
+      avatars={data.employees}
+      isHoverModal={true}
+      hasAllSidesShadow={true}
+    />
+  );
 };
 
 export default PolicyTeamAvailabilityStatus;
