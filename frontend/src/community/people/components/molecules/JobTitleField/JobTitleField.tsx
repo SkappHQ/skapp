@@ -105,7 +105,7 @@ const JobTitleField = ({ formik }: Props): JSX.Element => {
               handleJobTitleInputChange(event, setFieldValue)
             }
             componentStyle={classes.jobTitleInputField}
-            maxLength={characterLengths.JOB_TITLE_LENGTH}
+            maxLength={characterLengths.JOB_FAMILY_JOB_TITLE_LENGTH}
           />
           <IconButton
             id="add-job-title-btn"
@@ -169,7 +169,7 @@ const JobTitleField = ({ formik }: Props): JSX.Element => {
                     }
                     onKeyDown={preventEnterKey}
                     inputStyle={classes.inputFieldComponent}
-                    maxLength={characterLengths.JOB_TITLE_LENGTH}
+                    maxLength={characterLengths.JOB_FAMILY_JOB_TITLE_LENGTH}
                     onMouseEnter={() => setHoveredInputField(index)}
                     onMouseLeave={() => {
                       setHoveredInputField(null);

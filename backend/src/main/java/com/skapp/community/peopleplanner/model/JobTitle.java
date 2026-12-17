@@ -28,7 +28,7 @@ public class JobTitle {
 	@Column(name = "job_title_id")
 	private Long jobTitleId;
 
-	@Column(name = "title_name", nullable = false, length = 50)
+	@Column(name = "title_name", nullable = false, length = 100)
 	private String name;
 
 	@Column(name = "is_active", nullable = false)
