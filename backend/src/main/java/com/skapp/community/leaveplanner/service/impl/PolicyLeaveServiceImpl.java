@@ -28,6 +28,7 @@ import com.skapp.community.leaveplanner.model.PolicyLeaveType;
 import com.skapp.community.leaveplanner.payload.LeaveCycleDetailsDto;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveBalanceDto;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
+import com.skapp.community.leaveplanner.payload.PolicyLeaveSpanDto;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveUsageDto;
 import com.skapp.community.leaveplanner.payload.email.LeaveEmailDynamicFields;
 import com.skapp.community.leaveplanner.payload.request.PolicyEmployeesOnLeaveFilterDto;
@@ -66,6 +67,7 @@ import com.skapp.community.leaveplanner.type.PolicyLeaveValidationFailure;
 import com.skapp.community.leaveplanner.type.PolicyType;
 import com.skapp.community.leaveplanner.util.LeaveModuleUtil;
 import com.skapp.community.leaveplanner.util.PolicyLeaveAccrualUtil;
+import com.skapp.community.leaveplanner.util.PolicyLeaveAnalyticsUtil;
 import com.skapp.community.leaveplanner.util.PolicyLeaveUsageLookup;
 import com.skapp.community.peopleplanner.model.Employee;
 import com.skapp.community.peopleplanner.model.EmployeeManager;
@@ -564,7 +566,7 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		LocalDate asOf = clampToCycle(today, cycle);
 		LocalDate accrualAsOf = today.isAfter(cycle.getEndDate()) ? cycle.getEndDate().plusDays(1) : asOf;
 
-		Map<Long, PolicyLeaveUsageLookup> usageLookups = buildUsageLookups(employeeId, assignments, cycle, cycleAnchor);
+		Map<Long, PolicyLeaveUsageLookup> usageLookups = buildUsageLookups(employeeId, assignments, cycle);
 
 		Map<Long, PolicyLeaveBalanceDto> balancesByAssignment = new LinkedHashMap<>();
 		assignments.forEach(assignment -> balancesByAssignment.put(assignment.getId(), calculateBalance(assignment,
@@ -1029,7 +1031,7 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 	private PolicyLeaveBalanceDto calculateBalance(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle,
 			MonthDay cycleAnchor, LocalDate carryoverAsOf, LocalDate accrualAsOf) {
 		return calculateBalance(assignment, cycle, cycleAnchor, carryoverAsOf, accrualAsOf,
-				() -> buildUsageLookup(assignment, cycle, cycleAnchor));
+				() -> buildUsageLookup(assignment, cycle));
 	}
 
 	private PolicyLeaveBalanceDto calculateBalance(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle,
@@ -1082,18 +1084,15 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 	}
 
 	private Map<Long, PolicyLeaveUsageLookup> buildUsageLookups(Long employeeId, List<EmployeeLeavePolicy> assignments,
-			PolicyLeaveDateWindowDto cycle, MonthDay cycleAnchor) {
+			PolicyLeaveDateWindowDto cycle) {
 		if (assignments.isEmpty()) {
 			return Map.of();
 		}
 
 		LocalDate windowStart = cycle.getStartDate();
 		for (EmployeeLeavePolicy assignment : assignments) {
-			LocalDate firstCycleStart = PolicyLeaveAccrualUtil
-				.resolveCycleContaining(assignment.getEffectiveFrom(), cycleAnchor)
-				.getStartDate();
-			if (firstCycleStart.isBefore(windowStart)) {
-				windowStart = firstCycleStart;
+			if (assignment.getEffectiveFrom().isBefore(windowStart)) {
+				windowStart = assignment.getEffectiveFrom();
 			}
 		}
 
@@ -1103,23 +1102,42 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 					PolicyLeaveConstant.BALANCE_HOLDING_STATUSES, windowStart, cycle.getEndDate());
 
 		Map<Long, PolicyLeaveUsageLookup> usageLookups = new HashMap<>();
-		assignments.forEach(assignment -> {
-			List<PolicyLeaveUsageDto> usages = usagesByPolicyId.getOrDefault(assignment.getPolicy().getId(), List.of());
-			usageLookups.put(assignment.getId(), (from, to) -> sumUsage(usages, from, to));
-		});
+		assignments.forEach(assignment -> usageLookups.put(assignment.getId(),
+				toUsageLookup(assignment, usagesByPolicyId.getOrDefault(assignment.getPolicy().getId(), List.of()))));
 		return usageLookups;
 	}
 
-	private PolicyLeaveUsageLookup buildUsageLookup(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle,
-			MonthDay cycleAnchor) {
-		LocalDate firstCycleStart = PolicyLeaveAccrualUtil
-			.resolveCycleContaining(assignment.getEffectiveFrom(), cycleAnchor)
-			.getStartDate();
-		LocalDate windowStart = firstCycleStart.isBefore(cycle.getStartDate()) ? firstCycleStart : cycle.getStartDate();
+	private PolicyLeaveUsageLookup buildUsageLookup(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle) {
 		List<PolicyLeaveUsageDto> usages = policyLeaveRequestDao.findCommittedUsageForPolicyInWindow(
 				assignment.getEmployee().getEmployeeId(), assignment.getPolicy().getId(),
-				PolicyLeaveConstant.BALANCE_HOLDING_STATUSES, windowStart, cycle.getEndDate());
-		return (from, to) -> sumUsage(usages, from, to);
+				PolicyLeaveConstant.BALANCE_HOLDING_STATUSES, assignment.getEffectiveFrom(), cycle.getEndDate());
+		return toUsageLookup(assignment, usages);
+	}
+
+	private PolicyLeaveUsageLookup toUsageLookup(EmployeeLeavePolicy assignment, List<PolicyLeaveUsageDto> usages) {
+		List<PolicyLeaveUsageDto> countedUsages = usages.stream()
+			.filter(usage -> !usage.getEndDate().isBefore(assignment.getEffectiveFrom()))
+			.map(usage -> clipToEffectiveDate(assignment, usage))
+			.toList();
+		return (from, to) -> sumUsage(countedUsages, from, to);
+	}
+
+	private PolicyLeaveUsageDto clipToEffectiveDate(EmployeeLeavePolicy assignment, PolicyLeaveUsageDto usage) {
+		LocalDate effectiveFrom = assignment.getEffectiveFrom();
+		if (!usage.getStartDate().isBefore(effectiveFrom)) {
+			return usage;
+		}
+
+		PolicyLeaveSpanDto span = new PolicyLeaveSpanDto();
+		span.setStartDate(usage.getStartDate());
+		span.setEndDate(usage.getEndDate());
+		span.setDurationDays(usage.getDurationDays());
+		PolicyLeaveDateWindowDto window = new PolicyLeaveDateWindowDto(effectiveFrom, usage.getEndDate());
+
+		double durationDays = PolicyLeaveAnalyticsUtil.durationWithinWindow(span, window, timeConfigDao.findAll(),
+				holidayService.getActiveHolidaysForEmployee(assignment.getEmployee()));
+		return new PolicyLeaveUsageDto(effectiveFrom, usage.getEndDate(),
+				PolicyLeaveAccrualUtil.roundToHalfDay((float) durationDays));
 	}
 
 	private float sumUsage(List<PolicyLeaveUsageDto> usages, LocalDate from, LocalDate to) {
