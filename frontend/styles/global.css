@@ -10,6 +10,14 @@
   --color-blue-light: #dbeafe;
 }
 
+div.app-base-font {
+  --font-family-sans:
+    var(--app-font), var(--font-noto-color-emoji), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-sans: var(--font-family-sans);
+  font-family: var(--font-inter), var(--font-noto-color-emoji), sans-serif;
+}
+
 @theme {
   --color-primary: #93c5fd;
   --color-primary-accent: var(--color-blue-mid);
