@@ -11,6 +11,7 @@ import {
 import { FC, useRef, useState } from "react";
 
 import HoverAvatarModal from "~community/common/components/molecules/HoverAvatarModal/HoverAvatarModal";
+import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { AvatarPropTypes } from "~community/common/types/MoleculeTypes";
 import { mergeSx } from "~community/common/utils/commonUtil";
 
@@ -31,7 +32,7 @@ interface Props {
 }
 
 const StyledPopper = styled(Popper)`
-  z-index: 1301;
+  z-index: ${ZIndexEnums.MAX};
 `;
 
 const AvatarGroup: FC<Props> = ({
