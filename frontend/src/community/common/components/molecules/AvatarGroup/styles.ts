@@ -37,7 +37,7 @@ const styles = (theme: Theme) => ({
     borderRadius: "0.75rem",
     overflow: "hidden",
     boxShadow: hasAllSidesShadow
-      ? "var(--shadow-lg-all-sides)"
+      ? "0rem 0rem 0.9375rem 0rem rgb(0 0 0 / 0.1), 0rem 0rem 0.375rem 0rem rgb(0 0 0 / 0.1)"
       : `0rem 0.25rem 1.25rem ${theme.palette.grey.A200}`,
     px: "1.25rem",
     py: "1rem"

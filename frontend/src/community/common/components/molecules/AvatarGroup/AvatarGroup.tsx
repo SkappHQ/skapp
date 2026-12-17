@@ -33,7 +33,7 @@ interface Props {
 }
 
 const StyledPopper = styled(Popper)`
-  z-index: ${ZIndexEnums.MAX};
+  z-index: ${ZIndexEnums.TOAST};
 `;
 
 const AvatarGroup: FC<Props> = ({
