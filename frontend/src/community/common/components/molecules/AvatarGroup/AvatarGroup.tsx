@@ -109,7 +109,7 @@ const AvatarGroup: FC<Props> = ({
       >
         {({ TransitionProps }) => (
           <Fade {...TransitionProps} timeout={0}>
-            <Box sx={classes.hoverAvatarModalWrapper}>
+            <Box className="shadow-lg" sx={classes.hoverAvatarModalWrapper}>
               <HoverAvatarModal
                 hoverModalTitle={hoverModalTitle}
                 avatars={avatars}
