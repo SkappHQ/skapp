@@ -11,6 +11,7 @@ import {
 import { FC, useRef, useState } from "react";
 
 import HoverAvatarModal from "~community/common/components/molecules/HoverAvatarModal/HoverAvatarModal";
+import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { AvatarPropTypes } from "~community/common/types/MoleculeTypes";
 import { mergeSx } from "~community/common/utils/commonUtil";
 
@@ -28,10 +29,11 @@ interface Props {
   onClick?: () => void;
   isHover?: boolean;
   isHoverModal?: boolean;
+  hasAllSidesShadow?: boolean;
 }
 
 const StyledPopper = styled(Popper)`
-  z-index: 1301;
+  z-index: ${ZIndexEnums.TOAST};
 `;
 
 const AvatarGroup: FC<Props> = ({
@@ -44,7 +46,8 @@ const AvatarGroup: FC<Props> = ({
   hasStyledBadge = false,
   onClick,
   isHover = false,
-  isHoverModal = false
+  isHoverModal = false,
+  hasAllSidesShadow = false
 }) => {
   const theme: Theme = useTheme();
 
@@ -108,7 +111,7 @@ const AvatarGroup: FC<Props> = ({
       >
         {({ TransitionProps }) => (
           <Fade {...TransitionProps} timeout={0}>
-            <Box sx={classes.hoverAvatarModalWrapper}>
+            <Box sx={classes.hoverAvatarModalWrapper(hasAllSidesShadow)}>
               <HoverAvatarModal
                 hoverModalTitle={hoverModalTitle}
                 avatars={avatars}
