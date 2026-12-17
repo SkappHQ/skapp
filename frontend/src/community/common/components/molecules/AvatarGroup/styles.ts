@@ -36,7 +36,6 @@ const styles = (theme: Theme) => ({
     width: "15.75rem",
     borderRadius: "0.75rem",
     overflow: "hidden",
-    boxShadow: `0rem 0.25rem 1.25rem ${theme.palette.grey.A200}`,
     px: "1.25rem",
     py: "1rem"
   },
