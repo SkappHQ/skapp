@@ -523,10 +523,6 @@ const nextConfig = {
         destination: "/community/crm/activities"
       },
       {
-        source: "/performance",
-        destination: "/enterprise/performance/appraisals"
-      },
-      {
         source: "/performance/appraisals",
         destination: "/enterprise/performance/appraisals"
       },
@@ -537,6 +533,15 @@ const nextConfig = {
       {
         source: "/performance/templates",
         destination: "/enterprise/performance/templates"
+      }
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/performance",
+        destination: "/performance/appraisals",
+        permanent: false
       }
     ];
   },
