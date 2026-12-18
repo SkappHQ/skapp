@@ -243,7 +243,7 @@ const getDrawerRoutes = ({
         };
       }
 
-      if (route?.name === "Reports") {
+      if (route?.name === "Reports" || route?.name === "Performance") {
         if (!isCoreOrProTier(tiers)) {
           return null;
         }

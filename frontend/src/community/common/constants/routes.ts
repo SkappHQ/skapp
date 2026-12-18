@@ -195,6 +195,12 @@ const ROUTES = {
       BASE: "/invoice/time-approvals",
       ID: (id: number) => `/invoice/time-approvals/${id}`
     }
+  },
+  PERFORMANCE: {
+    BASE: "/performance",
+    APPRAISALS: "/performance/appraisals",
+    CYCLES: "/performance/cycles",
+    TEMPLATES: "/performance/templates"
   }
 };
 
