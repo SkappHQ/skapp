@@ -1,3 +1,4 @@
+import { AccountStatusTypes } from "~community/people/enums/PeopleEnums";
 import { SystemPermissionTypes } from "~community/people/types/AddNewResourceTypes";
 import { EmployeeDataParamsTypes } from "~community/people/types/EmployeeTypes";
 
@@ -21,13 +22,15 @@ export const peopleQueryKeys = {
     searchTerm: string,
     permission: SystemPermissionTypes,
     selectedEmployeeId?: number | null,
-    allowEmptySearchTerm?: boolean
+    allowEmptySearchTerm?: boolean,
+    accountStatus?: AccountStatusTypes
   ) => [
     "employees-search",
     searchTerm,
     permission,
     selectedEmployeeId,
-    allowEmptySearchTerm
+    allowEmptySearchTerm,
+    accountStatus
   ],
   EMPLOYEE_DATA_EXIST_KEYS: function (
     workEmail?: string,

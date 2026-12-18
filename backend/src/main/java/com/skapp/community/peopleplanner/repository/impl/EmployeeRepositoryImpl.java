@@ -502,6 +502,11 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 			predicates.add(findByEmailName(keyword, criteriaBuilder, root, userJoin));
 		}
 
+		if (permissionFilterDto != null && permissionFilterDto.getAccountStatus() != null) {
+			predicates
+				.add(criteriaBuilder.equal(root.get(Employee_.accountStatus), permissionFilterDto.getAccountStatus()));
+		}
+
 		if (permissionFilterDto != null && permissionFilterDto.getUserRole() != null) {
 			int minAttendancePrivilege = 0;
 			int minLeavePrivilege = 0;
