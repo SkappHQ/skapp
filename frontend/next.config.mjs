@@ -521,6 +521,18 @@ const nextConfig = {
       {
         source: "/crm/activities",
         destination: "/community/crm/activities"
+      },
+      {
+        source: "/performance/appraisals",
+        destination: "/enterprise/performance/appraisals"
+      },
+      {
+        source: "/performance/cycles",
+        destination: "/enterprise/performance/cycles"
+      },
+      {
+        source: "/performance/templates",
+        destination: "/enterprise/performance/templates"
       }
     ];
   },

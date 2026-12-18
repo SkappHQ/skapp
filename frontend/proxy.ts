@@ -97,7 +97,8 @@ const superAdminRoutes = {
     ROUTES.PEOPLE.IMPORT.MICROSOFT_ENTRA.SYNCING,
     ROUTES.PEOPLE.IMPORT.MICROSOFT_ENTRA.REVIEW,
     ROUTES.PEOPLE.SYNC_CHANGES,
-    ROUTES.REPORT.BASE
+    ROUTES.REPORT.BASE,
+    ROUTES.PERFORMANCE.BASE
   ]
 };
 
@@ -106,7 +107,8 @@ const adminRoutes = {
     ROUTES.PEOPLE.BASE,
     ROUTES.CONFIGURATIONS.BASE,
     ROUTES.LEAVE.LEAVE_POLICIES,
-    ROUTES.REPORT.BASE
+    ROUTES.REPORT.BASE,
+    ROUTES.PERFORMANCE.BASE
   ],
   [AdminTypes.LEAVE_ADMIN]: [
     ROUTES.LEAVE.BASE,
@@ -185,6 +187,7 @@ const employeeRoutes = {
     ROUTES.PEOPLE.DIRECTORY,
     ROUTES.PEOPLE.INDIVIDUAL,
     ROUTES.PEOPLE.BASE,
+    ROUTES.PERFORMANCE.APPRAISALS,
     ...commonRoutes
   ],
   [EmployeeTypes.LEAVE_EMPLOYEE]: [ROUTES.LEAVE.MY_REQUESTS, ...commonRoutes],
@@ -475,6 +478,16 @@ const resolveReportAccess: AccessGuard = ({ request, currentPath, claims }) =>
     ? redirectToUnauthorized(request)
     : null;
 
+const resolvePerformanceAccess: AccessGuard = ({
+  request,
+  currentPath,
+  claims
+}) =>
+  currentPath.startsWith(ROUTES.PERFORMANCE.BASE) &&
+  !isCoreOrProTier(getClaimTiers(claims))
+    ? redirectToUnauthorized(request)
+    : null;
+
 const resolveCrmAccess: AccessGuard = ({ request, currentPath, roles }) =>
   currentPath.startsWith(ROUTES.CRM.BASE) &&
   !roles.includes(RepresentativeTypes.CRM_SALES_REPRESENTATIVE)
@@ -516,7 +529,8 @@ const ALLOWED_ROUTE_GUARDS: AccessGuard[] = [
   resolveCrmAccess,
   resolveRestrictedRouteAccess,
   resolveInvoiceIntegrationsAccess,
-  resolveTimeApprovalsAccess
+  resolveTimeApprovalsAccess,
+  resolvePerformanceAccess
 ];
 
 const runAccessGuards = (
@@ -695,6 +709,7 @@ export const config = {
     // CRM module routes
     "/crm",
     "/crm/:path*",
+    "/performance/:path*",
     "/((?!api/|_next/static|_next/image|auth/_next|favicon/|.*[.](?:png|jpg|jpeg|gif|svg|webp|ico|js|css|map|txt|csv|json|woff2?)$).*)"
   ]
 };
