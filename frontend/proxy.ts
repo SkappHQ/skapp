@@ -149,7 +149,10 @@ const adminRoutes = {
 };
 
 const managerRoutes = {
-  [ManagerTypes.PEOPLE_MANAGER]: [ROUTES.PEOPLE.BASE],
+  [ManagerTypes.PEOPLE_MANAGER]: [
+    ROUTES.PEOPLE.BASE,
+    ROUTES.PERFORMANCE.APPRAISALS
+  ],
   [ManagerTypes.LEAVE_MANAGER]: [
     ROUTES.LEAVE.LEAVE_REQUESTS,
     ROUTES.LEAVE.TEAM_TIME_SHEET_ANALYTICS,
@@ -709,6 +712,8 @@ export const config = {
     // CRM module routes
     "/crm",
     "/crm/:path*",
+    // Performance module routes
+    "/performance",
     "/performance/:path*",
     "/((?!api/|_next/static|_next/image|auth/_next|favicon/|.*[.](?:png|jpg|jpeg|gif|svg|webp|ico|js|css|map|txt|csv|json|woff2?)$).*)"
   ]
