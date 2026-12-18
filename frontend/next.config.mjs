@@ -523,6 +523,10 @@ const nextConfig = {
         destination: "/community/crm/activities"
       },
       {
+        source: "/performance",
+        destination: "/enterprise/performance/appraisals"
+      },
+      {
         source: "/performance/appraisals",
         destination: "/enterprise/performance/appraisals"
       },
