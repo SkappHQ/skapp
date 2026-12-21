@@ -7,7 +7,8 @@ const styles = () => ({
     flexDirection: "column",
     justifyContent: "stretch",
     alignItems: "start",
-    overflowY: "auto"
+    overflowY: "auto",
+    overflowX: "hidden"
   },
   columnOne: {
     display: "flex",
