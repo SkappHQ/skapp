@@ -16,7 +16,6 @@ import {
 } from "~community/people/types/PeopleTypes";
 
 interface HandleSaveEntitlementsProps {
-  isSuccess: boolean;
   employeeGeneralDetails: L3GeneralDetailsType;
   employeeEmploymentDetails: L3EmploymentDetailsType;
   entitlementDetails: EntitlementDetailType[];
@@ -39,7 +38,6 @@ interface HandleSaveEntitlementsProps {
 }
 
 export const handleSaveEntitlements = ({
-  isSuccess,
   employeeGeneralDetails,
   employeeEmploymentDetails,
   entitlementDetails,
@@ -50,10 +48,6 @@ export const handleSaveEntitlements = ({
   nextYearSuccessFlag,
   setNextYearSuccessFlag
 }: HandleSaveEntitlementsProps) => {
-  if (!isSuccess) {
-    return;
-  }
-
   const currentYearPayload = processEntitlementPayload({
     requiredYear: EntitlementYears.CURRENT,
     employeeName: employeeGeneralDetails?.firstName ?? "",

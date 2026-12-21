@@ -79,7 +79,6 @@ const EntitlementsDetailsForm = (): JSX.Element => {
 
   const handleSaveSuccess = (): void => {
     handleSaveEntitlements({
-      isSuccess: true,
       employeeGeneralDetails,
       employeeEmploymentDetails,
       entitlementDetails,

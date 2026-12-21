@@ -55,7 +55,7 @@ const AddSectionButtonWrapper = ({
       title: translateText(["employeeAddSuccessToastTitle"]),
       description: translateText(["employeeAddSuccessToastDescription"])
     });
-    onSaveSuccess && onSaveSuccess();
+    onSaveSuccess?.();
     resetPeopleSlice();
     router.push(ROUTES.PEOPLE.DIRECTORY);
   };

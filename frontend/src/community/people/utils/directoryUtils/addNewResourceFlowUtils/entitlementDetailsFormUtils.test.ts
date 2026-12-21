@@ -12,7 +12,6 @@ describe("handleSaveEntitlements", () => {
   const mockNextYearMutation = jest.fn();
 
   const props = {
-    isSuccess: true,
     employeeGeneralDetails: { firstName: "John" },
     employeeEmploymentDetails: { email: "john.doe@example.com" },
     entitlementDetails: [{ id: 1, entitlement: 10 }],
