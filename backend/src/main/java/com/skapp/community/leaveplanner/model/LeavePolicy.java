@@ -4,6 +4,7 @@ import com.skapp.community.common.model.Auditable;
 import com.skapp.community.leaveplanner.type.AccrualFrequency;
 import com.skapp.community.leaveplanner.type.AccrualTiming;
 import com.skapp.community.leaveplanner.type.FirstAccrualType;
+import com.skapp.community.leaveplanner.type.LeaveLawType;
 import com.skapp.community.leaveplanner.type.LeavePolicyStatus;
 import com.skapp.community.leaveplanner.type.PolicyType;
 import jakarta.persistence.Column;
@@ -77,5 +78,9 @@ public class LeavePolicy extends Auditable<String> {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "accrual_timing")
 	private AccrualTiming accrualTiming;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "law_type")
+	private LeaveLawType lawType;
 
 }

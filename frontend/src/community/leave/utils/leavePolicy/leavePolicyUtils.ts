@@ -112,7 +112,8 @@ export const mapLeavePolicyFormToPayload = (
           ? Number(formData.maxCarryOverDays)
           : undefined,
       firstAccrual: formData.firstAccrual,
-      accrualTiming: formData.receiveAccruedTime
+      accrualTiming: formData.receiveAccruedTime,
+      lawType: formData.lawType
     };
   }
 

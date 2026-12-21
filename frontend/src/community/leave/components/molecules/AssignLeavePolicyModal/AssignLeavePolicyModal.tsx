@@ -22,6 +22,7 @@ import { UNPAGINATED_SIZE } from "~community/leave/constants/policyLeaveTypeCons
 import useCanSetJoinDate from "~community/leave/hooks/useCanSetJoinDate";
 import {
   EffectiveDateType,
+  LeaveLawType,
   LeavePolicyStatus,
   LeavePolicyType,
   PolicyType
@@ -138,6 +139,24 @@ const AssignLeavePolicyModal: FC<Props> = ({
       ),
     [assignablePolicies, selectedPolicyId]
   );
+
+  const isJoinDateOnly =
+    selectedPolicy?.lawType ===
+    LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
+
+  const handlePolicyChange = (policyId: string): void => {
+    setSelectedPolicyId(policyId);
+    const policy = assignablePolicies.find(
+      (assignablePolicy) => String(assignablePolicy.id) === policyId
+    );
+    if (
+      policy?.lawType === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT
+    ) {
+      setSelectedEffectiveDateType(EffectiveDateType.JOIN_DATE);
+      setSpecificDate("");
+      setSpecificDateError("");
+    }
+  };
 
   const effectiveSelectedPolicyId = selectedPolicy ? selectedPolicyId : "";
 
@@ -289,7 +308,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
           <AssignLeavePolicyForm
             selectedPolicyId={effectiveSelectedPolicyId}
             policyOptions={policyOptions}
-            onPolicyChange={setSelectedPolicyId}
+            onPolicyChange={handlePolicyChange}
             effectiveDateType={effectiveDateType}
             onEffectiveDateTypeChange={handleEffectiveDateTypeChange}
             joinDateLabel={joinDateLabel}
@@ -300,6 +319,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
             isFlexiblePolicy={isFlexiblePolicy}
             joinDateWarning={joinDateWarning}
             isJoinDateErrorVisible={isJoinDateErrorVisible}
+            isJoinDateOnly={isJoinDateOnly}
           />
         }
         buttons={{

@@ -16,12 +16,15 @@ import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { getEmoji } from "~community/common/utils/commonUtil";
 import { useUpdateLeavePolicy } from "~community/leave/api/LeavePolicyApi";
+import SriLankaEntitlementSchedule from "~community/leave/components/molecules/SriLankaEntitlementSchedule/SriLankaEntitlementSchedule";
 import RadioGroup from "~community/leave/components/organisms/LeavePolicyWizard/RadioGroup";
 import WizardSection from "~community/leave/components/organisms/LeavePolicyWizard/WizardSection";
+import { ANNUAL_LEAVE_TYPE_NAME } from "~community/leave/constants/leavePolicyConstants";
 import {
   AccrualFrequency,
   AccrualTiming,
   FirstAccrualType,
+  LeaveLawType,
   LeavePolicyType,
   PolicyType
 } from "~community/leave/types/LeavePolicyTypes";
@@ -182,6 +185,19 @@ const EditLeavePolicyView: FC<Props> = ({ policy, onClose }) => {
     }
   ];
 
+  const lawOptions = [
+    {
+      id: "none",
+      label: translateOptions(["law", "none"]),
+      value: LeaveLawType.NONE
+    },
+    {
+      id: "sri-lanka-shop-and-office-employees-act",
+      label: translateOptions(["law", "sriLankaShopAndOfficeEmployeesAct"]),
+      value: LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT
+    }
+  ];
+
   const firstAccrualOptions = [
     {
       id: "prorated",
@@ -209,6 +225,8 @@ const EditLeavePolicyView: FC<Props> = ({ policy, onClose }) => {
   ];
 
   const hasWaitingPeriod = Number(policy.waitingPeriodDays ?? 0) > 0;
+  const isSriLankaLaw =
+    policy.lawType === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
   const hasAccrualCap = Number(policy.accrualCapDays ?? 0) > 0;
   const canCarryOver = Boolean(policy.isCarryoverEnabled);
 
@@ -282,6 +300,23 @@ const EditLeavePolicyView: FC<Props> = ({ policy, onClose }) => {
               ])}
             >
               <div className="flex max-w-3xl flex-col gap-4 md:flex-row">
+                {policy.leaveTypeName === ANNUAL_LEAVE_TYPE_NAME && (
+                  <div className="flex min-w-0 flex-col gap-1.5 md:shrink-0 md:basis-1/2">
+                    <Dropdown
+                      id="edit-leave-policy-law"
+                      label={translateText([
+                        "createPolicy",
+                        "entitlementSetup",
+                        "lawLabel"
+                      ])}
+                      value={policy.lawType ?? LeaveLawType.NONE}
+                      options={lawOptions}
+                      variant="primary-disabled"
+                      width="100%"
+                      className="rounded-lg"
+                    />
+                  </div>
+                )}
                 <div className="flex flex-1 flex-col gap-1.5">
                   <InputField
                     label={translateText([
@@ -324,150 +359,162 @@ const EditLeavePolicyView: FC<Props> = ({ policy, onClose }) => {
               </div>
             </WizardSection>
 
-            <WizardSection
-              title={translateText([
-                "createPolicy",
-                "entitlementSetup",
-                "accrualOptionsTitle"
-              ])}
-            >
-              <div className="flex max-w-3xl flex-col gap-4">
-                <RadioGroup
-                  label={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "waitingPeriodLabel"
-                  ])}
-                  name="editWaitingPeriod"
-                  noLabel={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "waitingPeriodNo"
-                  ])}
-                  yesLabel={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "waitingPeriodYes"
-                  ])}
-                  value={hasWaitingPeriod}
-                  isDisabled
-                />
-                {hasWaitingPeriod && (
-                  <div className="w-full md:w-64">
-                    <InputField
-                      label={translateText([
-                        "createPolicy",
-                        "entitlementSetup",
-                        "waitingPeriodDaysLabel"
-                      ])}
-                      name="waitingPeriodDays"
-                      value={policy.waitingPeriodDays ?? ""}
-                      disabled
-                      readOnly
-                      fullWidth
-                    />
-                  </div>
-                )}
-                <RadioGroup
-                  label={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "accrualCapLabel"
-                  ])}
-                  name="editAccrualCap"
-                  noLabel={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "accrualCapNo"
-                  ])}
-                  yesLabel={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "accrualCapYes"
-                  ])}
-                  value={hasAccrualCap}
-                  isDisabled
-                />
-                {hasAccrualCap && (
-                  <div className="w-full md:w-64">
-                    <InputField
-                      label={translateText([
-                        "createPolicy",
-                        "entitlementSetup",
-                        "accrualCapDaysLabel"
-                      ])}
-                      name="accrualCapDays"
-                      value={policy.accrualCapDays ?? ""}
-                      disabled
-                      readOnly
-                      fullWidth
-                    />
-                  </div>
-                )}
-                <RadioGroup
-                  label={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "carryOverLabel"
-                  ])}
-                  name="editCarryOver"
-                  noLabel={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "carryOverNo"
-                  ])}
-                  yesLabel={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "carryOverYes"
-                  ])}
-                  value={canCarryOver}
-                  isDisabled
-                />
-                {canCarryOver && (
-                  <div className="flex flex-col gap-4 md:flex-row">
-                    <div className="flex flex-1 flex-col gap-1.5">
+            {isSriLankaLaw ? (
+              <WizardSection
+                title={translateText([
+                  "createPolicy",
+                  "entitlementSetup",
+                  "entitlementScheduleTitle"
+                ])}
+              >
+                <SriLankaEntitlementSchedule />
+              </WizardSection>
+            ) : (
+              <WizardSection
+                title={translateText([
+                  "createPolicy",
+                  "entitlementSetup",
+                  "accrualOptionsTitle"
+                ])}
+              >
+                <div className="flex max-w-3xl flex-col gap-4">
+                  <RadioGroup
+                    label={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "waitingPeriodLabel"
+                    ])}
+                    name="editWaitingPeriod"
+                    noLabel={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "waitingPeriodNo"
+                    ])}
+                    yesLabel={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "waitingPeriodYes"
+                    ])}
+                    value={hasWaitingPeriod}
+                    isDisabled
+                  />
+                  {hasWaitingPeriod && (
+                    <div className="w-full md:w-64">
                       <InputField
                         label={translateText([
                           "createPolicy",
                           "entitlementSetup",
-                          "carryoverExpiryDateLabel"
+                          "waitingPeriodDaysLabel"
                         ])}
-                        name="carryoverExpiryDate"
-                        value={carryoverExpiryDate}
-                        placeholder={translateText([
-                          "createPolicy",
-                          "entitlementSetup",
-                          "carryoverExpiryDatePlaceholder"
-                        ])}
+                        name="waitingPeriodDays"
+                        value={policy.waitingPeriodDays ?? ""}
                         disabled
                         readOnly
                         fullWidth
                       />
                     </div>
-                    <div className="flex flex-1 flex-col gap-1.5">
+                  )}
+                  <RadioGroup
+                    label={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "accrualCapLabel"
+                    ])}
+                    name="editAccrualCap"
+                    noLabel={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "accrualCapNo"
+                    ])}
+                    yesLabel={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "accrualCapYes"
+                    ])}
+                    value={hasAccrualCap}
+                    isDisabled
+                  />
+                  {hasAccrualCap && (
+                    <div className="w-full md:w-64">
                       <InputField
                         label={translateText([
                           "createPolicy",
                           "entitlementSetup",
-                          "maxCarryOverDaysLabel"
+                          "accrualCapDaysLabel"
                         ])}
-                        name="maxCarryOverDays"
-                        value={policy.maxCarryoverDays ?? ""}
-                        placeholder={translateText([
-                          "createPolicy",
-                          "entitlementSetup",
-                          "maxCarryOverDaysPlaceholder"
-                        ])}
+                        name="accrualCapDays"
+                        value={policy.accrualCapDays ?? ""}
                         disabled
                         readOnly
                         fullWidth
                       />
                     </div>
-                  </div>
-                )}
-              </div>
-            </WizardSection>
+                  )}
+                  <RadioGroup
+                    label={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "carryOverLabel"
+                    ])}
+                    name="editCarryOver"
+                    noLabel={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "carryOverNo"
+                    ])}
+                    yesLabel={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "carryOverYes"
+                    ])}
+                    value={canCarryOver}
+                    isDisabled
+                  />
+                  {canCarryOver && (
+                    <div className="flex flex-col gap-4 md:flex-row">
+                      <div className="flex flex-1 flex-col gap-1.5">
+                        <InputField
+                          label={translateText([
+                            "createPolicy",
+                            "entitlementSetup",
+                            "carryoverExpiryDateLabel"
+                          ])}
+                          name="carryoverExpiryDate"
+                          value={carryoverExpiryDate}
+                          placeholder={translateText([
+                            "createPolicy",
+                            "entitlementSetup",
+                            "carryoverExpiryDatePlaceholder"
+                          ])}
+                          disabled
+                          readOnly
+                          fullWidth
+                        />
+                      </div>
+                      <div className="flex flex-1 flex-col gap-1.5">
+                        <InputField
+                          label={translateText([
+                            "createPolicy",
+                            "entitlementSetup",
+                            "maxCarryOverDaysLabel"
+                          ])}
+                          name="maxCarryOverDays"
+                          value={policy.maxCarryoverDays ?? ""}
+                          placeholder={translateText([
+                            "createPolicy",
+                            "entitlementSetup",
+                            "maxCarryOverDaysPlaceholder"
+                          ])}
+                          disabled
+                          readOnly
+                          fullWidth
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </WizardSection>
+            )}
 
             <WizardSection
               title={translateText(["editPolicy", "fineTuningTitle"])}

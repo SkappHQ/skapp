@@ -1,12 +1,17 @@
 import { DateTime } from "luxon";
 
 import { MEDIUM_DATE_FORMAT } from "~community/common/constants/timeConstants";
-import { ACCRUAL_PREVIEW_ROW_LIMIT } from "~community/leave/constants/leavePolicyConstants";
+import {
+  ACCRUAL_PREVIEW_ROW_LIMIT,
+  MONTHS_PER_QUARTER,
+  SRI_LANKA_JOIN_QUARTER_DAYS
+} from "~community/leave/constants/leavePolicyConstants";
 import {
   AccrualFrequency,
   AccrualPreviewRow,
   AccrualTiming,
   FirstAccrualType,
+  LeaveLawType,
   LeavePolicyType
 } from "~community/leave/types/LeavePolicyTypes";
 
@@ -25,7 +30,9 @@ interface ScheduleConfig {
   perPeriod: number;
   isFirstPeriodProrated: boolean;
   isAtPeriodStart: boolean;
+  firstYear: number;
   lastYear: number | null;
+  joinQuarterDays: number | null;
 }
 
 const roundToHalfDay = (value: number): number => Math.round(value * 2) / 2;
@@ -104,14 +111,16 @@ const accrualEventsFor = (
     perPeriod,
     isFirstPeriodProrated,
     isAtPeriodStart,
-    lastYear
+    firstYear,
+    lastYear,
+    joinQuarterDays
   } = config;
   const accrualEvents: AccrualEvent[] = [];
   let period = periodContaining(frequency, accrualStartDate, accrualStartDate);
 
   for (
     let periodIndex = 0;
-    periodIndex < ACCRUAL_PREVIEW_ROW_LIMIT;
+    accrualEvents.length < ACCRUAL_PREVIEW_ROW_LIMIT;
     periodIndex++
   ) {
     const isFirstPeriod = periodIndex === 0;
@@ -121,11 +130,15 @@ const accrualEventsFor = (
         ? accrualStartDate
         : creditDate;
     if (lastYear != null && eventDate.year > lastYear) break;
-    const eventDays =
-      isFirstPeriod && isFirstPeriodProrated
-        ? perPeriod * proration(period, accrualStartDate)
-        : perPeriod;
-    accrualEvents.push({ date: eventDate, days: eventDays });
+    let eventDays = perPeriod;
+    if (isFirstPeriod && joinQuarterDays !== null) {
+      eventDays = joinQuarterDays;
+    } else if (isFirstPeriod && isFirstPeriodProrated) {
+      eventDays = perPeriod * proration(period, accrualStartDate);
+    }
+    if (eventDate.year >= firstYear) {
+      accrualEvents.push({ date: eventDate, days: eventDays });
+    }
 
     const nextPeriod = periodContaining(
       frequency,
@@ -180,17 +193,33 @@ export const buildAccrualPreview = (
   ).startOf("day");
   if (!startDate.isValid) return [];
 
-  const accrualStartDate =
-    policy.waitingPeriodDays && policy.waitingPeriodDays > 0
-      ? startDate.plus({ days: policy.waitingPeriodDays })
-      : startDate;
+  const isSriLankaLaw =
+    policy.lawType === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
+
+  let accrualStartDate = startDate;
+  if (isSriLankaLaw) {
+    accrualStartDate = startDate.plus({ years: 1 }).startOf("year");
+  } else if (policy.waitingPeriodDays && policy.waitingPeriodDays > 0) {
+    accrualStartDate = startDate.plus({ days: policy.waitingPeriodDays });
+  }
+
+  const firstYear = isSriLankaLaw
+    ? Math.max(accrualStartDate.year, DateTime.now().year)
+    : accrualStartDate.year;
 
   const config: ScheduleConfig = {
     accrualStartDate,
     perPeriod,
     isFirstPeriodProrated: policy.firstAccrual === FirstAccrualType.PRORATED,
-    isAtPeriodStart: policy.accrualTiming === AccrualTiming.PERIOD_START,
-    lastYear: policy.isCarryoverEnabled ? null : accrualStartDate.year
+    isAtPeriodStart:
+      isSriLankaLaw || policy.accrualTiming === AccrualTiming.PERIOD_START,
+    firstYear,
+    lastYear: policy.isCarryoverEnabled ? null : firstYear,
+    joinQuarterDays: isSriLankaLaw
+      ? SRI_LANKA_JOIN_QUARTER_DAYS[
+          Math.floor((startDate.month - 1) / MONTHS_PER_QUARTER)
+        ]
+      : null
   };
 
   const capDays =

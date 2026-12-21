@@ -158,7 +158,11 @@ public enum LeaveMessageConstant implements MessageConstant {
 	LEAVE_ERROR_LEAVE_POLICY_EFFECTIVE_DATE_OUTSIDE_ALLOWED_CYCLES(
 			"api.error.leave.leave-policy-effective-date-outside-allowed-cycles"),
 	LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_REQUIRED("api.error.leave.bulk-employee-email-required"),
-	LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_INVALID("api.error.leave.bulk-employee-email-invalid");
+	LEAVE_ERROR_BULK_EMPLOYEE_EMAIL_INVALID("api.error.leave.bulk-employee-email-invalid"),
+	LEAVE_ERROR_LEAVE_POLICY_JOIN_DATE_REQUIRED_FOR_LAW("api.error.leave.leave-policy-join-date-required-for-law"),
+	LEAVE_ERROR_LEAVE_POLICY_LAW_REQUIRES_ANNUAL_LEAVE_TYPE(
+			"api.error.leave.leave-policy-law-requires-annual-leave-type"),
+	LEAVE_ERROR_ANNUAL_LEAVE_TYPE_NAME_NOT_EDITABLE("api.error.leave.annual-leave-type-name-not-editable");
 
 	private final String messageKey;
 

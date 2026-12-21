@@ -6,6 +6,7 @@ import {
   AccrualFrequency,
   AccrualTiming,
   FirstAccrualType,
+  LeaveLawType,
   LeavePolicyFormData,
   LeavePolicyWizardSteps
 } from "~community/leave/types/LeavePolicyTypes";
@@ -40,6 +41,19 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
     "createPolicy",
     "options"
   );
+
+  const lawOptions = [
+    {
+      id: "none",
+      label: translateOptions(["law", "none"]),
+      value: LeaveLawType.NONE
+    },
+    {
+      id: "sri-lanka-shop-and-office-employees-act",
+      label: translateOptions(["law", "sriLankaShopAndOfficeEmployeesAct"]),
+      value: LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT
+    }
+  ];
 
   const accrualFrequencyOptions = [
     {
@@ -139,6 +153,12 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
         title={translateText(["summary", "entitlementSetupTitle"])}
         onEdit={() => onEdit(LeavePolicyWizardSteps.ENTITLEMENT_SETUP)}
       >
+        {formData.isAnnualLeaveType && (
+          <SummaryItem
+            label={translateText(["summary", "lawLabel"])}
+            value={getOptionLabel(lawOptions, formData.lawType)}
+          />
+        )}
         <SummaryItem
           label={translateText(["summary", "accrualRateLabel"])}
           value={
@@ -156,16 +176,19 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
             formData.accrualFrequency
           )}
         />
-        <SummaryItem
-          label={translateText(["summary", "waitingPeriodLabel"])}
-          value={
-            formData.hasWaitingPeriod && formData.waitingPeriodDays
-              ? translateText(["summary", "waitingPeriodDaysValue"], {
-                  days: formData.waitingPeriodDays
-                })
-              : translateText(["summary", "waitingPeriodNo"])
-          }
-        />
+        {formData.lawType !==
+          LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT && (
+          <SummaryItem
+            label={translateText(["summary", "waitingPeriodLabel"])}
+            value={
+              formData.hasWaitingPeriod && formData.waitingPeriodDays
+                ? translateText(["summary", "waitingPeriodDaysValue"], {
+                    days: formData.waitingPeriodDays
+                  })
+                : translateText(["summary", "waitingPeriodNo"])
+            }
+          />
+        )}
         <SummaryItem
           label={translateText(["summary", "accrualCapLabel"])}
           value={
