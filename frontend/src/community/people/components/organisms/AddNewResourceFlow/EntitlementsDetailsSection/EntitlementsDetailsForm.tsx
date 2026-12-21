@@ -1,5 +1,4 @@
 import { Box } from "@mui/material";
-import { useRouter } from "next/router";
 import { JSX, useState } from "react";
 
 import PeopleLayout from "~community/common/components/templates/PeopleLayout/PeopleLayout";
@@ -24,8 +23,6 @@ import styles from "./styles";
 
 const EntitlementsDetailsForm = (): JSX.Element => {
   const classes = styles();
-
-  const router = useRouter();
 
   const { setToastMessage } = useToast();
 
@@ -65,13 +62,15 @@ const EntitlementsDetailsForm = (): JSX.Element => {
       open: true
     });
 
-  const {
-    mutate: currentYearMutation,
-    isPending: currentYearEntitlementsLoading
-  } = useAddUserBulkEntitlementsWithoutCSV(onCurrentYearSuccess, onError);
+  const { mutate: currentYearMutation } = useAddUserBulkEntitlementsWithoutCSV(
+    onCurrentYearSuccess,
+    onError
+  );
 
-  const { mutate: nextYearMutation, isPending: nextYearEntitlementsLoading } =
-    useAddUserBulkEntitlementsWithoutCSV(onNextYearSuccess, onError);
+  const { mutate: nextYearMutation } = useAddUserBulkEntitlementsWithoutCSV(
+    onNextYearSuccess,
+    onError
+  );
 
   const employeeGeneralDetails = employee.personal
     ?.general as L3GeneralDetailsType;
