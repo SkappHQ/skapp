@@ -5,6 +5,7 @@ import {
   InvoiceIcon,
   LeaveIcon,
   PeopleIcon,
+  PerformanceIcon,
   ProjectsIcon,
   ReportsIcon,
   SettingsIcon,
@@ -219,6 +220,47 @@ const routes = [
           AdminTypes.PEOPLE_ADMIN,
           ManagerTypes.PEOPLE_MANAGER
         ]
+      }
+    ]
+  },
+  {
+    id: "11",
+    name: "Performance",
+    url: ROUTES.PERFORMANCE.BASE,
+    icon: PerformanceIcon,
+    hasSubTree: true,
+    requiredAuthLevel: [
+      AdminTypes.SUPER_ADMIN,
+      AdminTypes.PEOPLE_ADMIN,
+      ManagerTypes.PEOPLE_MANAGER,
+      EmployeeTypes.PEOPLE_EMPLOYEE
+    ],
+    subTree: [
+      {
+        id: "11A",
+        name: "Appraisals",
+        url: ROUTES.PERFORMANCE.APPRAISALS,
+        hasSubTree: false,
+        requiredAuthLevel: [
+          AdminTypes.SUPER_ADMIN,
+          AdminTypes.PEOPLE_ADMIN,
+          ManagerTypes.PEOPLE_MANAGER,
+          EmployeeTypes.PEOPLE_EMPLOYEE
+        ]
+      },
+      {
+        id: "11B",
+        name: "Cycles",
+        url: ROUTES.PERFORMANCE.CYCLES,
+        hasSubTree: false,
+        requiredAuthLevel: [AdminTypes.SUPER_ADMIN, AdminTypes.PEOPLE_ADMIN]
+      },
+      {
+        id: "11C",
+        name: "Templates",
+        url: ROUTES.PERFORMANCE.TEMPLATES,
+        hasSubTree: false,
+        requiredAuthLevel: [AdminTypes.SUPER_ADMIN, AdminTypes.PEOPLE_ADMIN]
       }
     ]
   },
