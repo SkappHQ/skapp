@@ -59,3 +59,5 @@ export const monthAbbreviations = [
 export type DateFormatType = "YYYY/MM/DD" | "MM/DD/YYYY" | "DD/MM/YYYY";
 
 export const HALF_YEAR_IN_MONTHS = 6;
+
+export const SHORT_DAY_NAME_FORMAT = "ccc";

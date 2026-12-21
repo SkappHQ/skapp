@@ -149,7 +149,8 @@ const ROUTES = {
     ATTENDANCE_OVERVIEW: "/report/attendance-overview",
     CLOCK_IN_OVERVIEW: "/report/clock-in-overview",
     LEAVE_BALANCE_UTILIZATION: "/report/leave-balance-utilization",
-    TENURE: "/report/tenure"
+    TENURE: "/report/tenure",
+    INDIVIDUAL_CLOCK_IN: "/report/individual-clock-in"
   },
   CRM: {
     BASE: "/crm",
@@ -253,7 +254,8 @@ export const leaveReportRestrictedRoutes = [
 
 export const attendanceReportRestrictedRoutes = [
   ROUTES.REPORT.ATTENDANCE_OVERVIEW,
-  ROUTES.REPORT.CLOCK_IN_OVERVIEW
+  ROUTES.REPORT.CLOCK_IN_OVERVIEW,
+  ROUTES.REPORT.INDIVIDUAL_CLOCK_IN
 ];
 
 export const tenureReportRestrictedRoutes = [ROUTES.REPORT.TENURE];
