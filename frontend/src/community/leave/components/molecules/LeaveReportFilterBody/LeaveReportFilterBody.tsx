@@ -11,10 +11,10 @@ interface FilterOption {
 interface Props {
   leaveTypeButtons: FilterOption[];
   selectedLeaveTypes: string[];
-  onLeaveTypeChipClick: (leaveTypeText: string) => void;
+  onLeaveTypeClick: (leaveType: FilterOption) => void;
   leaveStatusButtons?: FilterOption[];
   selectedStatuses?: string[];
-  onStatusChipClick?: (statusText: string) => void;
+  onStatusClick?: (status: FilterOption) => void;
   onApply: () => void;
   onReset: () => void;
   onClose: () => void;
@@ -23,10 +23,10 @@ interface Props {
 const LeaveReportFilterBody: FC<Props> = ({
   leaveTypeButtons,
   selectedLeaveTypes,
-  onLeaveTypeChipClick,
+  onLeaveTypeClick,
   leaveStatusButtons,
   selectedStatuses,
-  onStatusChipClick,
+  onStatusClick,
   onApply,
   onReset,
   onClose
@@ -35,7 +35,25 @@ const LeaveReportFilterBody: FC<Props> = ({
   const translateFilterText = useTranslator("commonComponents", "filterButton");
 
   const hasStatusFilter =
-    leaveStatusButtons && selectedStatuses && onStatusChipClick;
+    leaveStatusButtons && selectedStatuses && onStatusClick;
+
+  const handleLeaveTypeChipClick = (leaveTypeText: string): void => {
+    const leaveType = leaveTypeButtons.find(
+      (button) => button.text === leaveTypeText
+    );
+    if (leaveType) {
+      onLeaveTypeClick(leaveType);
+    }
+  };
+
+  const handleStatusChipClick = (statusText: string): void => {
+    const status = leaveStatusButtons?.find(
+      (button) => button.text === statusText
+    );
+    if (status && onStatusClick) {
+      onStatusClick(status);
+    }
+  };
 
   const handleApplyClick = (): void => {
     onApply();
@@ -70,7 +88,7 @@ const LeaveReportFilterBody: FC<Props> = ({
             value: status.text
           }))}
           selectedValues={selectedStatuses}
-          onChipClick={onStatusChipClick}
+          onChipClick={handleStatusChipClick}
           className="max-h-full"
         />
       )}
@@ -81,7 +99,7 @@ const LeaveReportFilterBody: FC<Props> = ({
           value: leaveType.text
         }))}
         selectedValues={selectedLeaveTypes}
-        onChipClick={onLeaveTypeChipClick}
+        onChipClick={handleLeaveTypeChipClick}
         className="max-h-full"
       />
     </BasicFilterStructure>

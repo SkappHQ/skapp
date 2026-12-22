@@ -279,32 +279,14 @@ const LeaveRequestsReportTable: FC = () => {
     resetReportsFilterOrderIds();
   };
 
-  const handleStatusChipClick = (statusText: string): void => {
-    const status = leaveStatusButtons.find(
-      (button) => button.text === statusText
-    );
-    if (status) {
-      handleStatusFilter(status);
-    }
-  };
-
-  const handleLeaveTypeChipClick = (leaveTypeText: string): void => {
-    const leaveType = leaveTypeButtons.find(
-      (button) => button.text === leaveTypeText
-    );
-    if (leaveType) {
-      handleLeaveTypeFilter(leaveType);
-    }
-  };
-
   const renderFilterContent = ({ onClose }: TableViewFilterContentArgs) => (
     <LeaveReportFilterBody
       leaveTypeButtons={leaveTypeButtons}
       selectedLeaveTypes={selectedLeaveTypes}
-      onLeaveTypeChipClick={handleLeaveTypeChipClick}
+      onLeaveTypeClick={handleLeaveTypeFilter}
       leaveStatusButtons={leaveStatusButtons}
       selectedStatuses={selectedStatuses}
-      onStatusChipClick={handleStatusChipClick}
+      onStatusClick={handleStatusFilter}
       onApply={handleApplyFilters}
       onReset={handleResetFilters}
       onClose={onClose}

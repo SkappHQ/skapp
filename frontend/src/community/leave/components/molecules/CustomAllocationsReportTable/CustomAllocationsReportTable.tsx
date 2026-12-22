@@ -215,20 +215,11 @@ const CustomAllocationsReportTable: FC = () => {
     );
   }, [customAllocations?.data.results]);
 
-  const handleLeaveTypeChipClick = (leaveTypeText: string): void => {
-    const leaveType = leaveTypeButtons.find(
-      (btn) => btn.text === leaveTypeText
-    );
-    if (leaveType) {
-      handleLeaveTypeFilter(leaveType);
-    }
-  };
-
   const renderFilterContent = ({ onClose }: TableViewFilterContentArgs) => (
     <LeaveReportFilterBody
       leaveTypeButtons={leaveTypeButtons}
       selectedLeaveTypes={selectedLeaveTypes}
-      onLeaveTypeChipClick={handleLeaveTypeChipClick}
+      onLeaveTypeClick={handleLeaveTypeFilter}
       onApply={handleApplyFilters}
       onReset={handleResetFilters}
       onClose={onClose}
