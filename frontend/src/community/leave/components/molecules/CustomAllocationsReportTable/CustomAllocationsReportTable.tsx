@@ -147,27 +147,18 @@ const CustomAllocationsReportTable: FC = () => {
     resetReportsParams
   ]);
 
-  const columns = useMemo(
-    () => [
-      { field: "member", headerName: translateText(["memberColumn"]) },
-      { field: "team", headerName: translateText(["teamColumn"]) },
-      { field: "leaveType", headerName: translateText(["leaveTypeColumn"]) },
-      { field: "days", headerName: translateText(["daysColumn"]) },
-      { field: "startDate", headerName: translateText(["fromColumn"]) },
-      { field: "endDate", headerName: translateText(["toColumn"]) }
-    ],
-    [translateText]
-  );
-
-  const tableHeaders: GridHeader[] = useMemo(
-    () =>
-      columns.map((col) => ({
-        id: col.field,
-        label: col.headerName,
-        align: "left"
-      })),
-    [columns]
-  );
+  const tableHeaders: GridHeader[] = [
+    { id: "member", label: translateText(["memberColumn"]), align: "left" },
+    { id: "team", label: translateText(["teamColumn"]), align: "left" },
+    {
+      id: "leaveType",
+      label: translateText(["leaveTypeColumn"]),
+      align: "left"
+    },
+    { id: "days", label: translateText(["daysColumn"]), align: "left" },
+    { id: "startDate", label: translateText(["fromColumn"]), align: "left" },
+    { id: "endDate", label: translateText(["toColumn"]), align: "left" }
+  ];
 
   const handleYearChange = (year: string): void => {
     setReportsParams("year", year);

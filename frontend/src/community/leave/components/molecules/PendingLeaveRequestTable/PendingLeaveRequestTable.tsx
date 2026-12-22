@@ -1,6 +1,5 @@
 import { Box, Stack } from "@mui/material";
-import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
-import { useRouter } from "next/router";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import React from "react";
 
 import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicChip";
@@ -22,7 +21,6 @@ import {
   useUpdateLeaveRequest
 } from "~community/leave/api/LeaveApi";
 import {
-  LEAVE_REQUESTS_URL,
   LeaveRequest,
   PendingLeaveEnum
 } from "~community/leave/types/PendingLeaves";
@@ -40,13 +38,7 @@ const PendingLeaveRequestTable: React.FC<Props> = ({ searchTerm }) => {
     "pendingRequests",
     "pendingLeaveRequestTable"
   );
-  const router = useRouter();
-
-  const navigateToLeaveRequests = () => {
-    router.push(LEAVE_REQUESTS_URL);
-  };
-
-  const { toastMessage, setToastMessage } = useToast();
+  const { setToastMessage } = useToast();
 
   const tableHeaders: GridHeader[] = [
     {
@@ -189,26 +181,13 @@ const PendingLeaveRequestTable: React.FC<Props> = ({ searchTerm }) => {
   }));
 
   return (
-    <Box>
-      <TableView
-        tableName={TableNames.PENDING_LEAVE_REQUESTS}
-        ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
-        headers={tableHeaders}
-        rows={tableRows}
-        emptyState={{ icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} /> }}
-      />
-      <Stack direction="row" justifyContent="flex-end" sx={{ py: 2 }}>
-        <ButtonV2
-          variant={"tertiary"}
-          onClick={navigateToLeaveRequests}
-          size={"md"}
-          icon={<ArrowRightIcon />}
-          iconPosition="end"
-        >
-          {translateText(["viewRequestBtn"])}
-        </ButtonV2>
-      </Stack>
-    </Box>
+    <TableView
+      tableName={TableNames.PENDING_LEAVE_REQUESTS}
+      ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
+      headers={tableHeaders}
+      rows={tableRows}
+      emptyState={{ icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} /> }}
+    />
   );
 };
 

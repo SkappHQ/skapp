@@ -110,28 +110,20 @@ const LeaveRequestsReportTable: FC = () => {
     resetReportsParams
   ]);
 
-  const columns = useMemo(
-    () => [
-      { field: "member", headerName: translateText(["memberColumn"]) },
-      {
-        field: "leavePeriod",
-        headerName: translateText(["leavePeriodColumn"])
-      },
-      { field: "leaveType", headerName: translateText(["leaveTypeColumn"]) },
-      { field: "status", headerName: translateText(["statusColumn"]) }
-    ],
-    [translateText]
-  );
-
-  const tableHeaders: GridHeader[] = useMemo(
-    () =>
-      columns.map((col) => ({
-        id: col.field,
-        label: col.headerName,
-        align: "left"
-      })),
-    [columns]
-  );
+  const tableHeaders: GridHeader[] = [
+    { id: "member", label: translateText(["memberColumn"]), align: "left" },
+    {
+      id: "leavePeriod",
+      label: translateText(["leavePeriodColumn"]),
+      align: "left"
+    },
+    {
+      id: "leaveType",
+      label: translateText(["leaveTypeColumn"]),
+      align: "left"
+    },
+    { id: "status", label: translateText(["statusColumn"]), align: "left" }
+  ];
 
   const handleYearChange = (year: string): void => {
     setReportsParams("year", year);

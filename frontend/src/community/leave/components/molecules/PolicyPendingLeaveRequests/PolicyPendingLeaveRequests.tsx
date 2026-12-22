@@ -1,6 +1,5 @@
 import { Box, Stack } from "@mui/material";
-import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
-import { useRouter } from "next/router";
+import { ButtonV2 } from "@skapp/skapp-ui";
 import React, { useMemo } from "react";
 
 import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicChip";
@@ -30,7 +29,6 @@ import {
   UNPAGINATED_PAGE,
   UNPAGINATED_SIZE
 } from "~community/leave/constants/policyLeaveTypeConstants";
-import { LEAVE_REQUESTS_URL } from "~community/leave/types/PendingLeaves";
 import {
   PolicyManagerLeaveRequestQueryParams,
   PolicyManagerLeaveRequestType
@@ -50,12 +48,6 @@ const PolicyPendingLeaveRequests: React.FC<Props> = ({ searchTerm }) => {
     "pendingRequests",
     "pendingLeaveRequestTable"
   );
-  const router = useRouter();
-
-  const navigateToLeaveRequests = () => {
-    router.push(LEAVE_REQUESTS_URL);
-  };
-
   const { setToastMessage } = useToast();
 
   const tableHeaders: GridHeader[] = [
@@ -223,26 +215,13 @@ const PolicyPendingLeaveRequests: React.FC<Props> = ({ searchTerm }) => {
   );
 
   return (
-    <Box>
-      <TableView
-        tableName={TableNames.PENDING_LEAVE_REQUESTS}
-        ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
-        headers={tableHeaders}
-        rows={tableRows}
-        emptyState={{ icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} /> }}
-      />
-      <Stack direction="row" justifyContent="flex-end" sx={{ py: 2 }}>
-        <ButtonV2
-          variant={"tertiary"}
-          onClick={navigateToLeaveRequests}
-          size={"md"}
-          icon={<ArrowRightIcon />}
-          iconPosition="end"
-        >
-          {translateText(["viewRequestBtn"])}
-        </ButtonV2>
-      </Stack>
-    </Box>
+    <TableView
+      tableName={TableNames.PENDING_LEAVE_REQUESTS}
+      ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
+      headers={tableHeaders}
+      rows={tableRows}
+      emptyState={{ icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} /> }}
+    />
   );
 };
 
