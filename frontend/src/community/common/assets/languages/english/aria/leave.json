@@ -2,7 +2,10 @@
   "dashboard": {
     "resourceAvailabilityTrendMonthlyNext": "next month",
     "resourceAvailabilityTrendMonthlyPrevious": "previous month",
-    "leaveUtilizationChart": "Leave utilization chart - use arrow keys to navigate"
+    "leaveUtilizationChart": "Leave utilization chart - use arrow keys to navigate",
+    "onLeaveTable": {
+      "tableRegion": "On leave today table"
+    }
   },
   "myRequests": {
     "myLeaveAllocation": {
