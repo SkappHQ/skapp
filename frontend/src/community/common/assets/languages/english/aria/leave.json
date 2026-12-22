@@ -83,10 +83,6 @@
       "filterOption": "{{filterName}} option",
       "tableRegion": "Custom leave allocations table",
       "pagination": "Custom leave allocations pagination"
-    },
-    "carryForwardTable": {
-      "tableRegion": "Carry forward balances table",
-      "pagination": "Carry forward balances pagination"
     }
   },
   "leaveTypeCard": {
