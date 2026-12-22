@@ -228,8 +228,7 @@ public class LeaveRequestRepositoryImpl implements LeaveRequestRepository {
 				cb.coalesce(leaveType.get(LeaveType_.name), ""),
 				cb.coalesce(leaveRequest.get(LeaveRequest_.status).as(String.class), ""), startDateFormatted,
 				endDateFormatted, cb.coalesce(leaveType.get(LeaveType_.emojiCode), ""),
-				cb.coalesce(leaveRequest.get(LeaveRequest_.durationDays), 0.0f),
-				leaveRequest.get(LeaveRequest_.leaveRequestId)));
+				cb.coalesce(leaveRequest.get(LeaveRequest_.durationDays), 0.0f)));
 
 		List<Predicate> predicates = createPredicatesForLeaverRequest(cb, leaveRequest, employee, user, leaveType,
 				jobFamily, team, leaveTypeIds, startDate, endDate, jobFamilyId, teamId, statuses);
@@ -239,7 +238,7 @@ public class LeaveRequestRepositoryImpl implements LeaveRequestRepository {
 				employee.get(Employee_.firstName), employee.get(Employee_.lastName), leaveType.get(LeaveType_.name),
 				leaveType.get(LeaveType_.emojiCode), leaveRequest.get(LeaveRequest_.status),
 				leaveRequest.get(LeaveRequest_.startDate), leaveRequest.get(LeaveRequest_.endDate),
-				leaveRequest.get(LeaveRequest_.durationDays), leaveRequest.get(LeaveRequest_.leaveRequestId));
+				leaveRequest.get(LeaveRequest_.durationDays));
 
 		query.orderBy(cb.asc(employee.get(Employee_.firstName)));
 

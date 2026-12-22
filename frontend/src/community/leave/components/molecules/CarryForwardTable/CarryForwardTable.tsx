@@ -1,11 +1,6 @@
-import { SearchIcon } from "@skapp/skapp-ui";
-import { FC } from "react";
+import React, { ChangeEvent, useMemo } from "react";
 
-import TableView from "~community/common/components/organisms/TableView/TableView";
-import type {
-  GridHeader,
-  GridRow
-} from "~community/common/components/organisms/TableView/types";
+import Table from "~community/common/components/molecules/Table/Table";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useLeaveStore } from "~community/leave/store/store";
@@ -20,7 +15,7 @@ interface Props {
   totalPage: number;
 }
 
-const CarryForwardTable: FC<Props> = ({
+const CarryForwardTable: React.FC<Props> = ({
   isRecordLoading,
   rows,
   exportRows,
@@ -28,68 +23,49 @@ const CarryForwardTable: FC<Props> = ({
   totalPage
 }) => {
   const translateTexts = useTranslator("leaveModule", "leaveCarryForward");
-  const translateAria = useTranslator("leaveAria");
 
   const { carryForwardPagination, setCarryForwardPagination } = useLeaveStore(
     (state) => state
   );
 
-  const tableHeaders: GridHeader[] = [
-    { id: "name", label: translateTexts(["name"]), align: "left" },
-    ...headers.map((header) => ({
-      id: header.id,
-      label: header.label.toLocaleUpperCase()
-    }))
-  ];
+  const formattedHeaders = useMemo(() => {
+    const baseColumns = [{ id: "name", label: translateTexts(["name"]) }];
 
-  const tableRows: GridRow[] = rows.map((row) => ({
-    ...row,
-    id: row.employeeId
-  }));
+    return [...baseColumns, ...headers];
+  }, [headers, translateTexts]);
 
-  const getPageAriaLabel = (page: number): string =>
-    translateAria(["pagination", "page"], { page });
+  const fromattedRows = useMemo(() => {
+    if (rows?.length === 0) return [];
 
-  const handleExport = (): void => {
-    downloadCarryForwardDataCSV(exportRows, headers);
-  };
+    return rows;
+  }, [rows]);
 
   return (
-    <TableView
-      className="body2"
+    <Table
       tableName={TableNames.CARRY_FORWARD_BALANCES}
-      ariaLabel={{
-        regionAriaLabel: translateAria([
-          "entitlement",
-          "carryForwardTable",
-          "tableRegion"
-        ]),
-        paginationAriaLabel: translateAria([
-          "entitlement",
-          "carryForwardTable",
-          "pagination"
-        ]),
-        previousPageLabel: translateAria(["pagination", "previousPage"]),
-        nextPageLabel: translateAria(["pagination", "nextPage"]),
-        getPageAriaLabel
-      }}
-      headers={tableHeaders}
-      rows={tableRows}
       isLoading={isRecordLoading}
-      emptyState={{
-        icon: <SearchIcon />,
-        title: translateTexts(["noTimeEntryTitle"]),
-        description: translateTexts(["noTimeEntryDes"])
+      headers={formattedHeaders}
+      rows={fromattedRows}
+      tableBody={{
+        emptyState: {
+          noData: {
+            title: translateTexts(["noTimeEntryTitle"]),
+            description: translateTexts(["noTimeEntryDes"])
+          }
+        }
       }}
-      pagination={{
-        totalPages: totalPage,
-        currentPage: carryForwardPagination.page,
-        onPageChange: setCarryForwardPagination
-      }}
-      toolbar={{
-        exportButton: {
-          children: translateTexts(["exportBtnTxt"]),
-          onClick: handleExport
+      tableFoot={{
+        pagination: {
+          isEnabled: totalPage > 1,
+          totalPages: totalPage,
+          currentPage: carryForwardPagination.page,
+          onChange: (_event: ChangeEvent<unknown>, value: number) =>
+            setCarryForwardPagination(value - 1)
+        },
+        exportBtn: {
+          isVisible: true,
+          label: translateTexts(["exportBtnTxt"]),
+          onClick: () => downloadCarryForwardDataCSV(exportRows, headers)
         }
       }}
     />

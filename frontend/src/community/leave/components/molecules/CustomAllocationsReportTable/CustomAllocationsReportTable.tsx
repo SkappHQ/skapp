@@ -1,35 +1,39 @@
-import { Box, Typography } from "@mui/material";
-import { SearchIcon } from "@skapp/skapp-ui";
+import {
+  Box,
+  SelectChangeEvent,
+  Theme,
+  Typography,
+  useTheme
+} from "@mui/material";
+import { SelectableItemList } from "@skapp/skapp-ui";
 import { FC, useCallback, useEffect, useMemo, useState } from "react";
 
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
-import TableView from "~community/common/components/organisms/TableView/TableView";
-import type {
-  GridHeader,
-  GridRow,
-  TableViewFilterContentArgs
-} from "~community/common/components/organisms/TableView/types";
+import FilterButton from "~community/common/components/molecules/FilterButton/FilterButton";
+import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
+import Table from "~community/common/components/molecules/Table/Table";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import {
-  getRecentYearsInStrings,
-  getYearDropdownOptions
-} from "~community/common/utils/dateTimeUtils";
+import { getRecentYearsInStrings } from "~community/common/utils/dateTimeUtils";
 import {
   useGetEmployeeCustomAllocationReport,
   useGetEmployeeLeaveReportCSV
 } from "~community/leave/api/LeaveReportApi";
 import { useGetLeaveTypes } from "~community/leave/api/LeaveTypesApi";
-import LeaveReportFilterBody from "~community/leave/components/molecules/LeaveReportFilterBody/LeaveReportFilterBody";
 import { SheetType } from "~community/leave/enums/LeaveReportEnums";
 import { useLeaveStore } from "~community/leave/store/store";
-import { FilterOption } from "~community/leave/types/LeaveReportTypes";
 import { downloadDataAsCSV } from "~community/leave/utils/leaveReport/exportReportUtils";
+
+import {
+  tableContainerStyles,
+  tableHeaderCellStyles,
+  tableHeaderRowStyles
+} from "../CustomLeaveAllocationsTable/styles";
 
 const CustomAllocationsReportTable: FC = () => {
   const translateText = useTranslator("leaveModule", "leaveReports");
-  const translateAria = useTranslator("leaveAria");
+  const theme: Theme = useTheme();
 
   const [selectedLeaveTypes, setSelectedLeaveTypes] = useState<string[]>([]);
 
@@ -91,7 +95,7 @@ const CustomAllocationsReportTable: FC = () => {
       : [];
   }, [leaveTypes]);
 
-  const handleLeaveTypeFilter = (leaveType: FilterOption) => {
+  const handleLeaveTypeFilter = (leaveType: { id: string; text: string }) => {
     const updatedTypes = selectedLeaveTypes.includes(leaveType.text)
       ? selectedLeaveTypes.filter((type) => type !== leaveType.text)
       : [...selectedLeaveTypes, leaveType.text];
@@ -147,29 +151,42 @@ const CustomAllocationsReportTable: FC = () => {
     resetReportsParams
   ]);
 
-  const tableHeaders: GridHeader[] = [
-    { id: "member", label: translateText(["memberColumn"]), align: "left" },
-    { id: "team", label: translateText(["teamColumn"]), align: "left" },
-    {
-      id: "leaveType",
-      label: translateText(["leaveTypeColumn"]),
-      align: "left"
-    },
-    { id: "days", label: translateText(["daysColumn"]), align: "left" },
-    { id: "startDate", label: translateText(["fromColumn"]), align: "left" },
-    { id: "endDate", label: translateText(["toColumn"]), align: "left" }
-  ];
+  const columns = useMemo(
+    () => [
+      { field: "member", headerName: translateText(["memberColumn"]) },
+      { field: "team", headerName: translateText(["teamColumn"]) },
+      { field: "leaveType", headerName: translateText(["leaveTypeColumn"]) },
+      { field: "days", headerName: translateText(["daysColumn"]) },
+      { field: "startDate", headerName: translateText(["fromColumn"]) },
+      { field: "endDate", headerName: translateText(["toColumn"]) }
+    ],
+    [translateText]
+  );
 
-  const handleYearChange = (year: string): void => {
-    setReportsParams("year", year);
+  const tableHeaders = useMemo(
+    () => columns.map((col) => ({ id: col.field, label: col.headerName })),
+    [columns]
+  );
+
+  const handleYearClick = (event: SelectChangeEvent): void => {
+    setReportsParams("year", event.target.value);
   };
 
-  const transformToTableRows = useCallback((): GridRow[] => {
+  const yearFilter = (
+    <RoundedSelect
+      id="custom-allocations-report-table-year-filter"
+      onChange={handleYearClick}
+      value={reportsParams.year}
+      options={years}
+    />
+  );
+
+  const transformToTableRows = useCallback(() => {
     return (
       customAllocations?.data?.results[0]?.items?.map(
         (leaveAllocation: any) => {
           return {
-            id: `${leaveAllocation.employeeId}-${leaveAllocation.leaveType}-${leaveAllocation.startDate}`,
+            id: leaveAllocation?.employeeName,
             member: (
               <Box width="100%">
                 <AvatarChip
@@ -210,87 +227,92 @@ const CustomAllocationsReportTable: FC = () => {
     );
   }, [customAllocations?.data.results]);
 
-  const renderFilterContent = ({ onClose }: TableViewFilterContentArgs) => (
-    <LeaveReportFilterBody
-      leaveTypeButtons={leaveTypeButtons}
-      selectedLeaveTypes={selectedLeaveTypes}
-      onLeaveTypeClick={handleLeaveTypeFilter}
-      onApply={handleApplyFilters}
-      onReset={handleResetFilters}
-      onClose={onClose}
-    />
+  const filterButton = (
+    <FilterButton
+      handleApplyBtnClick={handleApplyFilters}
+      handleResetBtnClick={handleResetFilters}
+      selectedFilters={selectedLeaveTypes.map((type) => ({
+        filter: [type]
+      }))}
+      position={"bottom-end"}
+      id={"filter-types"}
+      isResetBtnDisabled={selectedLeaveTypes.length === 0}
+    >
+      <SelectableItemList
+        title={translateText(["filterPopperLeaveTypeTitle"])}
+        items={leaveTypeButtons.map((leaveType) => ({
+          label: leaveType.text,
+          value: leaveType.text
+        }))}
+        selectedValues={selectedLeaveTypes}
+        onChipClick={(leaveTypeText) => {
+          const leaveType = leaveTypeButtons.find(
+            (btn) => btn.text === leaveTypeText
+          );
+          if (leaveType) {
+            handleLeaveTypeFilter(leaveType);
+          }
+        }}
+      />
+    </FilterButton>
   );
 
-  const handleExport = (): void => {
+  const downloadCSV = (reportType: SheetType) => {
     if (reportData) {
-      downloadDataAsCSV(reportData, headerLabels, SheetType.CustomAllocation);
+      downloadDataAsCSV(reportData, headerLabels, reportType);
     }
   };
 
-  const getPageAriaLabel = (page: number): string =>
-    translateAria(["pagination", "page"], { page });
-
   return (
-    <TableView
-      className="body2"
-      tableName={TableNames.CUSTOM_ALLOCATIONS_REPORT}
-      ariaLabel={{
-        regionAriaLabel: translateAria([
-          "reports",
-          "customAllocationsReportTable",
-          "tableRegion"
-        ]),
-        paginationAriaLabel: translateAria([
-          "reports",
-          "customAllocationsReportTable",
-          "pagination"
-        ]),
-        previousPageLabel: translateAria(["pagination", "previousPage"]),
-        nextPageLabel: translateAria(["pagination", "nextPage"]),
-        getPageAriaLabel
-      }}
-      headers={tableHeaders}
-      rows={transformToTableRows()}
-      isLoading={isLoading}
-      skeletonRows={5}
-      emptyState={{
-        icon: <SearchIcon />,
-        title: translateText(["emptyScreenTitle"]),
-        description: translateText(["emptyScreenDescription"])
-      }}
-      pagination={{
-        totalPages: customAllocations?.data?.results[0]?.totalPages,
-        currentPage: reportsParams.page,
-        onPageChange: setReportsPagination
-      }}
-      toolbar={{
-        dropdown: {
-          id: "custom-allocations-report-table-year-filter",
-          options: getYearDropdownOptions(years),
-          value: reportsParams.year,
-          onChange: handleYearChange,
-          ariaLabel: translateAria([
-            "reports",
-            "customAllocationsReportTable",
-            "selectYear"
-          ])
-        },
-        exportButton: {
-          children: translateText(["exportBtnTxt"]),
-          onClick: handleExport
-        }
-      }}
-      filter={{
-        filterCount: selectedLeaveTypes.length,
-        filterButtonAriaLabel: translateAria([
-          "reports",
-          "customAllocationsReportTable",
-          "filterButton"
-        ]),
-        popoverId: "custom-allocations-report-filter",
-        filterContent: renderFilterContent
-      }}
-    />
+    <Box>
+      <Table
+        tableName={TableNames.CUSTOM_ALLOCATIONS_REPORT}
+        headers={tableHeaders}
+        rows={transformToTableRows()}
+        tableHead={{
+          customStyles: {
+            row: tableHeaderRowStyles(theme),
+            cell: tableHeaderCellStyles(theme)
+          }
+        }}
+        tableBody={{
+          emptyState: {
+            noData: {
+              title: translateText(["emptyScreenTitle"]),
+              description: translateText(["emptyScreenDescription"])
+            }
+          },
+          loadingState: {
+            skeleton: {
+              rows: 5
+            }
+          }
+        }}
+        tableFoot={{
+          pagination: {
+            isEnabled: true,
+            totalPages: customAllocations?.data?.results[0]?.totalPages || 1,
+            currentPage: reportsParams.page,
+            onChange: (_, value) => setReportsPagination(value - 1)
+          },
+          exportBtn: {
+            label: translateText(["exportBtnTxt"]),
+            onClick: () => downloadCSV(SheetType.CustomAllocation),
+            isVisible: true
+          }
+        }}
+        customStyles={{
+          container: tableContainerStyles(theme)
+        }}
+        actionToolbar={{
+          firstRow: {
+            leftButton: yearFilter,
+            rightButton: filterButton
+          }
+        }}
+        isLoading={isLoading}
+      />
+    </Box>
   );
 };
 

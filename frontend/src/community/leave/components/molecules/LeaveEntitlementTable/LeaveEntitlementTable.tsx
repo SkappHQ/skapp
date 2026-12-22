@@ -1,18 +1,13 @@
-import { SearchIcon } from "@skapp/skapp-ui";
-import { type JSX, useMemo } from "react";
+import { ChangeEvent, type JSX, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
-import TableView from "~community/common/components/organisms/TableView/TableView";
-import type {
-  GridHeader,
-  TableViewProps
-} from "~community/common/components/organisms/TableView/types";
+import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
+import Table from "~community/common/components/molecules/Table/Table";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import {
   getAdjacentYearsWithCurrent,
-  getYearDropdownOptions,
   isPastYear
 } from "~community/common/utils/dateTimeUtils";
 import { useGetAllLeaveEntitlements } from "~community/leave/api/LeaveEntitlementApi";
@@ -34,7 +29,11 @@ const LeaveEntitlementTable = ({
   searchTerm
 }: Props) => {
   const translateText = useTranslator("leaveModule", "leaveEntitlements");
-  const translateAria = useTranslator("leaveAria");
+  const translateAria = useTranslator(
+    "leaveAria",
+    "entitlement",
+    "leaveEntitlementTable"
+  );
 
   const {
     leaveEntitlementTableSelectedYear,
@@ -67,9 +66,7 @@ const LeaveEntitlementTable = ({
   }, [leaveTypes]);
 
   const headers = useMemo(() => {
-    const baseColumns: GridHeader[] = [
-      { id: "name", label: translateText(["name"]), align: "left" }
-    ];
+    const baseColumns = [{ id: "name", label: translateText(["name"]) }];
 
     if (activeLeaveTypes === undefined || activeLeaveTypes.length === 0) {
       return baseColumns;
@@ -135,102 +132,81 @@ const LeaveEntitlementTable = ({
     });
   }, [tableData, activeLeaveTypes]);
 
-  const isSearching = searchTerm.length !== 0;
-  const hasRows = rows.length !== 0;
-  const isAddEntitlementsVisible = !isPastYear(
-    Number(leaveEntitlementTableSelectedYear)
-  );
-
-  const handleAddEntitlements = (): void => {
-    setLeaveEntitlementModalType(LeaveEntitlementModelTypes.DOWNLOAD_CSV);
-  };
-
-  const handleExport = (): void => {
-    exportLeaveBulkList(
-      allLeaveEntitlements ?? [],
-      leaveEntitlementTableSelectedYear
-    );
-  };
-
-  const handlePageChange = (newPage: number): void => {
-    setPage(newPage + 1);
-  };
-
-  const getPageAriaLabel = (pageNumber: number): string =>
-    translateAria(["pagination", "page"], { page: pageNumber });
-
-  const noDataEmptyState: TableViewProps["emptyState"] = {
-    icon: <SearchIcon />,
-    title: translateText(["emptyScreen", "title"], {
-      selectedYear: leaveEntitlementTableSelectedYear
-    }),
-    description: translateText(["emptyScreen", "description"]),
-    ...(isAddEntitlementsVisible && {
-      actions: [
-        {
-          label: translateText(["emptyScreen", "buttonText"]),
-          onClick: handleAddEntitlements,
-          variant: "primary"
-        }
-      ]
-    })
-  };
-
-  const noSearchResultsEmptyState: TableViewProps["emptyState"] = {
-    icon: <SearchIcon />,
-    title: translateText(["emptySearchResult", "title"]),
-    description: translateText(["emptySearchResult", "description"])
-  };
-
   return (
-    <TableView
-      className="body2"
+    <Table
       tableName={`${TableNames.LEAVE_ENTITLEMENTS} ${leaveEntitlementTableSelectedYear}`}
-      ariaLabel={{
-        regionAriaLabel: translateAria([
-          "entitlement",
-          "leaveEntitlementTable",
-          "tableRegion"
-        ]),
-        paginationAriaLabel: translateAria([
-          "entitlement",
-          "leaveEntitlementTable",
-          "pagination"
-        ]),
-        previousPageLabel: translateAria(["pagination", "previousPage"]),
-        nextPageLabel: translateAria(["pagination", "nextPage"]),
-        getPageAriaLabel
-      }}
       headers={headers}
       rows={rows}
-      isLoading={isFetching}
-      skeletonRows={5}
-      emptyState={isSearching ? noSearchResultsEmptyState : noDataEmptyState}
-      pagination={{
-        totalPages: tableData?.totalPages,
-        currentPage: page,
-        onPageChange: handlePageChange
+      actionToolbar={{
+        firstRow: {
+          leftButton: (
+            <RoundedSelect
+              id="leave-entitlement-table-year-dropdown"
+              value={leaveEntitlementTableSelectedYear}
+              options={getAdjacentYearsWithCurrent()}
+              onChange={(event) =>
+                setLeaveEntitlementTableSelectedYear(event?.target.value)
+              }
+              accessibility={{
+                label: translateAria(["select"])
+              }}
+            />
+          )
+        }
       }}
-      toolbar={{
-        dropdown: {
-          id: "leave-entitlement-table-year-dropdown",
-          options: getYearDropdownOptions(getAdjacentYearsWithCurrent()),
-          value: leaveEntitlementTableSelectedYear,
-          onChange: setLeaveEntitlementTableSelectedYear,
-          ariaLabel: translateAria([
-            "entitlement",
-            "leaveEntitlementTable",
-            "select"
-          ])
-        },
-        ...(hasRows && {
-          exportButton: {
-            children: translateText(["exportBtnTxt"]),
-            isLoading: isAllLeaveEntitlementsPending,
-            onClick: handleExport
+      tableBody={{
+        emptyState: {
+          isSearching: searchTerm.length !== 0,
+          noData: {
+            title: translateText(["emptyScreen", "title"], {
+              selectedYear: leaveEntitlementTableSelectedYear
+            }),
+            description: translateText(["emptyScreen", "description"]),
+            button: {
+              label: !isPastYear(Number(leaveEntitlementTableSelectedYear))
+                ? translateText(["emptyScreen", "buttonText"])
+                : undefined,
+              onClick: () => {
+                setLeaveEntitlementModalType(
+                  LeaveEntitlementModelTypes.DOWNLOAD_CSV
+                );
+              }
+            }
+          },
+          noSearchResults: {
+            title: translateText(["emptySearchResult", "title"]),
+            description: translateText(["emptySearchResult", "description"])
           }
-        })
+        },
+        loadingState: {
+          skeleton: {
+            rows: 5
+          }
+        }
       }}
+      tableFoot={{
+        pagination: {
+          isEnabled: tableData ? tableData.totalPages > 1 : false,
+          currentPage: page,
+          onChange: (_event: ChangeEvent<unknown>, value: number) => {
+            setPage(value);
+          },
+          totalPages: tableData ? tableData.totalPages : 0
+        },
+        exportBtn: {
+          isVisible: tableData ? tableData?.items?.length !== 0 : false,
+          isLoading: isAllLeaveEntitlementsPending,
+          label: translateText(["exportBtnTxt"]),
+          disabled: tableData?.items?.length === 0,
+          onClick: () => {
+            exportLeaveBulkList(
+              allLeaveEntitlements ?? [],
+              leaveEntitlementTableSelectedYear
+            );
+          }
+        }
+      }}
+      isLoading={isFetching}
     />
   );
 };

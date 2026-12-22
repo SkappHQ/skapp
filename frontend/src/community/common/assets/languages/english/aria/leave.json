@@ -73,9 +73,7 @@
   },
   "entitlement": {
     "leaveEntitlementTable": {
-      "select": "Leave entitlements by year",
-      "tableRegion": "Leave entitlements table",
-      "pagination": "Leave entitlements pagination"
+      "select": "Leave entitlements by year"
     },
     "customLeaveAllocationTable": {
       "selectYear": "Custom leave allocations by year",
@@ -83,10 +81,6 @@
       "filterOption": "{{filterName}} option",
       "tableRegion": "Custom leave allocations table",
       "pagination": "Custom leave allocations pagination"
-    },
-    "carryForwardTable": {
-      "tableRegion": "Carry forward balances table",
-      "pagination": "Carry forward balances pagination"
     }
   },
   "leaveTypeCard": {
@@ -96,20 +90,6 @@
   "multiLevelRecipients": {
     "approved": "{{name}} approved",
     "pending": "Waiting for {{name}}"
-  },
-  "reports": {
-    "customAllocationsReportTable": {
-      "selectYear": "Custom allocations report year",
-      "filterButton": "Filter options",
-      "tableRegion": "Custom allocations report table",
-      "pagination": "Custom allocations report pagination"
-    },
-    "leaveRequestsReportTable": {
-      "selectYear": "Leave requests report year",
-      "filterButton": "Filter options",
-      "tableRegion": "Leave requests report table",
-      "pagination": "Leave requests report pagination"
-    }
   },
   "pagination": {
     "previousPage": "Previous page",

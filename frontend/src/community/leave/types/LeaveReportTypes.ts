@@ -125,14 +125,3 @@ export type FullReportCSVType = {
   employeeLeaveEntitlementTeamJobRoles: processedLeaveEntitlements[];
   employeeLeaveRequestTeamJobRoleReports: processedLeaveRequests[];
 };
-
-export interface FilterOption {
-  id: string;
-  text: string;
-}
-
-export interface LeaveReportStatusFilter {
-  buttons: FilterOption[];
-  selectedValues: string[];
-  onClick: (status: FilterOption) => void;
-}
