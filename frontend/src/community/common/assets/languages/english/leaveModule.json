@@ -991,7 +991,9 @@
     "leaveTypeHeader": "Leave Type",
     "leaveDurationHeader": "Leave Duration",
     "day": "Day",
-    "days": "Days"
+    "days": "Days",
+    "noSearchResultsTitle": "No results found",
+    "noSearchResultsDescription": "We couldn't find any matches for your search. Please try using a different term."
   },
   "analytics": {
     "viewFullReport": "View full report",

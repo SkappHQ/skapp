@@ -186,7 +186,13 @@ const PendingLeaveRequestTable: React.FC<Props> = ({ searchTerm }) => {
       ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
       headers={tableHeaders}
       rows={tableRows}
-      emptyState={{ icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} /> }}
+      emptyState={{
+        icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
+        ...(searchTerm && {
+          title: translateText(["noSearchResultsTitle"]),
+          description: translateText(["noSearchResultsDescription"])
+        })
+      }}
     />
   );
 };
