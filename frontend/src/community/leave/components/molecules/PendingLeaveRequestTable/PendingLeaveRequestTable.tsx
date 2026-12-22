@@ -6,12 +6,7 @@ import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicC
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
-import TableView from "~community/common/components/organisms/TableView/TableView";
-import type {
-  GridHeader,
-  GridRow
-} from "~community/common/components/organisms/TableView/types";
-import { TableNames } from "~community/common/enums/Table";
+import type { GridRow } from "~community/common/components/organisms/TableView/types";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { IconName } from "~community/common/types/IconTypes";
@@ -20,6 +15,7 @@ import {
   useGetPendingLeaveRequests,
   useUpdateLeaveRequest
 } from "~community/leave/api/LeaveApi";
+import PendingLeaveRequestsTableView from "~community/leave/components/molecules/PendingLeaveRequestsTableView/PendingLeaveRequestsTableView";
 import {
   LeaveRequest,
   PendingLeaveEnum
@@ -33,31 +29,7 @@ interface Props {
 
 const PendingLeaveRequestTable: React.FC<Props> = ({ searchTerm }) => {
   const translateText = useTranslator("leaveModule", "pendingRequests");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "pendingRequests",
-    "pendingLeaveRequestTable"
-  );
   const { setToastMessage } = useToast();
-
-  const tableHeaders: GridHeader[] = [
-    {
-      id: "employee",
-      label: translateText(["employeeHeader"]),
-      align: "left"
-    },
-    {
-      id: "leaveDuration",
-      label: translateText(["leaveDurationHeader"]),
-      align: "left"
-    },
-    {
-      id: "leaveType",
-      label: translateText(["leaveTypeHeader"]),
-      align: "left"
-    },
-    { id: "actions", label: "", align: "left" }
-  ];
 
   const { data, refetch } = useGetPendingLeaveRequests(searchTerm || "");
 
@@ -181,19 +153,7 @@ const PendingLeaveRequestTable: React.FC<Props> = ({ searchTerm }) => {
   }));
 
   return (
-    <TableView
-      tableName={TableNames.PENDING_LEAVE_REQUESTS}
-      ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
-      headers={tableHeaders}
-      rows={tableRows}
-      emptyState={{
-        icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
-        ...(searchTerm && {
-          title: translateText(["noSearchResultsTitle"]),
-          description: translateText(["noSearchResultsDescription"])
-        })
-      }}
-    />
+    <PendingLeaveRequestsTableView rows={tableRows} searchTerm={searchTerm} />
   );
 };
 

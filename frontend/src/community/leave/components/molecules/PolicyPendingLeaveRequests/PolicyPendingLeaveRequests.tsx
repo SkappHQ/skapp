@@ -6,13 +6,8 @@ import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicC
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
-import TableView from "~community/common/components/organisms/TableView/TableView";
-import type {
-  GridHeader,
-  GridRow
-} from "~community/common/components/organisms/TableView/types";
+import type { GridRow } from "~community/common/components/organisms/TableView/types";
 import { ToastType } from "~community/common/enums/ComponentEnums";
-import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import {
@@ -25,6 +20,7 @@ import {
   useGetPolicyManagerLeaveRequests,
   useReviewPolicyLeaveRequest
 } from "~community/leave/api/PolicyLeaveReviewApi";
+import PendingLeaveRequestsTableView from "~community/leave/components/molecules/PendingLeaveRequestsTableView/PendingLeaveRequestsTableView";
 import {
   UNPAGINATED_PAGE,
   UNPAGINATED_SIZE
@@ -43,31 +39,7 @@ interface Props {
 
 const PolicyPendingLeaveRequests: React.FC<Props> = ({ searchTerm }) => {
   const translateText = useTranslator("leaveModule", "pendingRequests");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "pendingRequests",
-    "pendingLeaveRequestTable"
-  );
   const { setToastMessage } = useToast();
-
-  const tableHeaders: GridHeader[] = [
-    {
-      id: "employee",
-      label: translateText(["employeeHeader"]),
-      align: "left"
-    },
-    {
-      id: "leaveDuration",
-      label: translateText(["leaveDurationHeader"]),
-      align: "left"
-    },
-    {
-      id: "leaveType",
-      label: translateText(["leaveTypeHeader"]),
-      align: "left"
-    },
-    { id: "actions", label: "", align: "left" }
-  ];
 
   const pendingRequestParams = useMemo<PolicyManagerLeaveRequestQueryParams>(
     () => ({
@@ -215,19 +187,7 @@ const PolicyPendingLeaveRequests: React.FC<Props> = ({ searchTerm }) => {
   );
 
   return (
-    <TableView
-      tableName={TableNames.PENDING_LEAVE_REQUESTS}
-      ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
-      headers={tableHeaders}
-      rows={tableRows}
-      emptyState={{
-        icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
-        ...(searchTerm && {
-          title: translateText(["noSearchResultsTitle"]),
-          description: translateText(["noSearchResultsDescription"])
-        })
-      }}
-    />
+    <PendingLeaveRequestsTableView rows={tableRows} searchTerm={searchTerm} />
   );
 };
 
