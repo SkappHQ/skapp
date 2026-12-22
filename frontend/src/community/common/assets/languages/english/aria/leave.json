@@ -93,5 +93,10 @@
   "multiLevelRecipients": {
     "approved": "{{name}} approved",
     "pending": "Waiting for {{name}}"
+  },
+  "pendingRequests": {
+    "pendingLeaveRequestTable": {
+      "tableRegion": "Pending leave requests table"
+    }
   }
 }
