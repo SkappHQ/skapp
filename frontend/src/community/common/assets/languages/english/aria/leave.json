@@ -108,5 +108,16 @@
   "multiLevelRecipients": {
     "approved": "{{name}} approved",
     "pending": "Waiting for {{name}}"
+  },
+  "reports": {
+    "customAllocationsReportTable": {
+      "selectYear": "Custom allocations report year",
+      "filterButton": "Filter options",
+      "tableRegion": "Custom allocations report table",
+      "pagination": "Custom allocations report pagination",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "page": "Page {{page}}"
+    }
   }
 }
