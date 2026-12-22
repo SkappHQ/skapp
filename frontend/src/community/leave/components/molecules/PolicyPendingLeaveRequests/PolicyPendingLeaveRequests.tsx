@@ -1,5 +1,4 @@
 import { Box, Stack } from "@mui/material";
-import { Theme, useTheme } from "@mui/material/styles";
 import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import React, { useMemo } from "react";
@@ -8,7 +7,11 @@ import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicC
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
-import Table from "~community/common/components/molecules/Table/Table";
+import TableView from "~community/common/components/organisms/TableView/TableView";
+import type {
+  GridHeader,
+  GridRow
+} from "~community/common/components/organisms/TableView/types";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
@@ -36,26 +39,17 @@ import { PolicyLeaveRequestStatus } from "~community/leave/types/PolicyLeaveType
 import useGoogleAnalyticsEvent from "~enterprise/common/hooks/useGoogleAnalyticsEvent";
 import { GoogleAnalyticsTypes } from "~enterprise/common/types/GoogleAnalyticsTypes";
 
-import {
-  stackStyles,
-  tableContainerStyles,
-  tableHeaderCellStyles,
-  tableHeaderRowStyles,
-  tableWrapperStyles
-} from "./styles";
-
 interface Props {
   searchTerm?: string;
 }
 
-interface TableHeader {
-  id: string;
-  label: string;
-}
-
 const PolicyPendingLeaveRequests: React.FC<Props> = ({ searchTerm }) => {
   const translateText = useTranslator("leaveModule", "pendingRequests");
-  const theme: Theme = useTheme();
+  const translateAria = useTranslator(
+    "leaveAria",
+    "pendingRequests",
+    "pendingLeaveRequestTable"
+  );
   const router = useRouter();
 
   const navigateToLeaveRequests = () => {
@@ -64,11 +58,23 @@ const PolicyPendingLeaveRequests: React.FC<Props> = ({ searchTerm }) => {
 
   const { setToastMessage } = useToast();
 
-  const tableHeaders: TableHeader[] = [
-    { id: "employee", label: translateText(["employeeHeader"]) },
-    { id: "leaveDuration", label: translateText(["leaveDurationHeader"]) },
-    { id: "leaveType", label: translateText(["leaveTypeHeader"]) },
-    { id: "actions", label: "" }
+  const tableHeaders: GridHeader[] = [
+    {
+      id: "employee",
+      label: translateText(["employeeHeader"]),
+      align: "left"
+    },
+    {
+      id: "leaveDuration",
+      label: translateText(["leaveDurationHeader"]),
+      align: "left"
+    },
+    {
+      id: "leaveType",
+      label: translateText(["leaveTypeHeader"]),
+      align: "left"
+    },
+    { id: "actions", label: "", align: "left" }
   ];
 
   const pendingRequestParams = useMemo<PolicyManagerLeaveRequestQueryParams>(
@@ -151,7 +157,7 @@ const PolicyPendingLeaveRequests: React.FC<Props> = ({ searchTerm }) => {
 
   const leaveRequests = data?.items ?? [];
 
-  const tableRows = leaveRequests.map(
+  const tableRows: GridRow[] = leaveRequests.map(
     (request: PolicyManagerLeaveRequestType) => ({
       id: request.leaveRequestId,
       employee: (
@@ -218,27 +224,14 @@ const PolicyPendingLeaveRequests: React.FC<Props> = ({ searchTerm }) => {
 
   return (
     <Box>
-      <Table
+      <TableView
         tableName={TableNames.PENDING_LEAVE_REQUESTS}
+        ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
         headers={tableHeaders}
         rows={tableRows}
-        tableHead={{
-          customStyles: {
-            row: tableHeaderRowStyles(theme),
-            cell: tableHeaderCellStyles(theme)
-          }
-        }}
-        tableFoot={{
-          pagination: {
-            isEnabled: false
-          }
-        }}
-        customStyles={{
-          container: tableContainerStyles(theme),
-          wrapper: tableWrapperStyles
-        }}
+        emptyState={{ icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} /> }}
       />
-      <Stack direction="row" justifyContent="flex-end" sx={stackStyles(theme)}>
+      <Stack direction="row" justifyContent="flex-end" sx={{ py: 2 }}>
         <ButtonV2
           variant={"tertiary"}
           onClick={navigateToLeaveRequests}
