@@ -1,7 +1,7 @@
+import { SearchIcon } from "@skapp/skapp-ui";
 import { type JSX, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 
-import Icon from "~community/common/components/atoms/Icon/Icon";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
 import TableView from "~community/common/components/organisms/TableView/TableView";
 import type {
@@ -10,7 +10,6 @@ import type {
 } from "~community/common/components/organisms/TableView/types";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { IconName } from "~community/common/types/IconTypes";
 import {
   getAdjacentYearsWithCurrent,
   getYearDropdownOptions,
@@ -161,7 +160,7 @@ const LeaveEntitlementTable = ({
     translateAria(["pagination", "page"], { page: pageNumber });
 
   const noDataEmptyState: TableViewProps["emptyState"] = {
-    icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
+    icon: <SearchIcon />,
     title: translateText(["emptyScreen", "title"], {
       selectedYear: leaveEntitlementTableSelectedYear
     }),
@@ -178,7 +177,7 @@ const LeaveEntitlementTable = ({
   };
 
   const noSearchResultsEmptyState: TableViewProps["emptyState"] = {
-    icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
+    icon: <SearchIcon />,
     title: translateText(["emptySearchResult", "title"]),
     description: translateText(["emptySearchResult", "description"])
   };

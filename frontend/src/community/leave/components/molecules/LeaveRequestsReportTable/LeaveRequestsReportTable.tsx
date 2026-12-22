@@ -1,4 +1,5 @@
 import { Stack, Typography } from "@mui/material";
+import { SearchIcon } from "@skapp/skapp-ui";
 import { FC, JSX, useCallback, useEffect, useMemo, useState } from "react";
 
 import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicChip";
@@ -324,7 +325,7 @@ const LeaveRequestsReportTable: FC = () => {
       isLoading={isLoading}
       skeletonRows={5}
       emptyState={{
-        icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
+        icon: <SearchIcon />,
         title: translateText(["emptyScreenTitle"]),
         description: translateText(["emptyScreenDescription"])
       }}

@@ -1,6 +1,6 @@
+import { SearchIcon } from "@skapp/skapp-ui";
 import { FC } from "react";
 
-import Icon from "~community/common/components/atoms/Icon/Icon";
 import TableView from "~community/common/components/organisms/TableView/TableView";
 import type {
   GridHeader,
@@ -8,7 +8,6 @@ import type {
 } from "~community/common/components/organisms/TableView/types";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { IconName } from "~community/common/types/IconTypes";
 
 interface Props {
   rows: GridRow[];
@@ -49,8 +48,8 @@ const PendingLeaveRequestsTableView: FC<Props> = ({ rows, searchTerm }) => {
       headers={tableHeaders}
       rows={rows}
       emptyState={{
-        icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
         ...(searchTerm && {
+          icon: <SearchIcon />,
           title: translateText(["noSearchResultsTitle"]),
           description: translateText(["noSearchResultsDescription"])
         })
