@@ -371,6 +371,7 @@ const LeaveRequestsReportTable: FC = () => {
       isLoading={isLoading}
       skeletonRows={5}
       emptyState={{
+        icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
         title: translateText(["emptyScreenTitle"]),
         description: translateText(["emptyScreenDescription"])
       }}

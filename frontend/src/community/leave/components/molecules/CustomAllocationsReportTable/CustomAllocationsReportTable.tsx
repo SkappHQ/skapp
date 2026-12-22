@@ -3,6 +3,7 @@ import { BasicFilterStructure, SelectableItemList } from "@skapp/skapp-ui";
 import { FC, useCallback, useEffect, useMemo, useState } from "react";
 
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
+import Icon from "~community/common/components/atoms/Icon/Icon";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
 import TableView from "~community/common/components/organisms/TableView/TableView";
 import type {
@@ -12,6 +13,7 @@ import type {
 } from "~community/common/components/organisms/TableView/types";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import { IconName } from "~community/common/types/IconTypes";
 import { getRecentYearsInStrings } from "~community/common/utils/dateTimeUtils";
 import {
   useGetEmployeeCustomAllocationReport,
@@ -282,6 +284,7 @@ const CustomAllocationsReportTable: FC = () => {
       isLoading={isLoading}
       skeletonRows={5}
       emptyState={{
+        icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
         title: translateText(["emptyScreenTitle"]),
         description: translateText(["emptyScreenDescription"])
       }}

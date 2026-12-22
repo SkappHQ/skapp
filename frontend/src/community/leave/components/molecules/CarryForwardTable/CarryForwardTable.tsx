@@ -1,5 +1,6 @@
 import React from "react";
 
+import Icon from "~community/common/components/atoms/Icon/Icon";
 import TableView from "~community/common/components/organisms/TableView/TableView";
 import type {
   GridHeader,
@@ -7,6 +8,7 @@ import type {
 } from "~community/common/components/organisms/TableView/types";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import { IconName } from "~community/common/types/IconTypes";
 import { useLeaveStore } from "~community/leave/store/store";
 import { carryForwardTableDataType } from "~community/leave/types/LeaveCarryForwardTypes";
 import { downloadCarryForwardDataCSV } from "~community/leave/utils/CarryForwardUtils";
@@ -72,6 +74,7 @@ const CarryForwardTable: React.FC<Props> = ({
       rows={tableRows}
       isLoading={isRecordLoading}
       emptyState={{
+        icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
         title: translateTexts(["noTimeEntryTitle"]),
         description: translateTexts(["noTimeEntryDes"])
       }}

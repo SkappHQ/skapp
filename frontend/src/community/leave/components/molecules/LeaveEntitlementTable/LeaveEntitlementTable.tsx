@@ -1,11 +1,16 @@
 import { type JSX, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 
+import Icon from "~community/common/components/atoms/Icon/Icon";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
 import TableView from "~community/common/components/organisms/TableView/TableView";
-import type { GridHeader } from "~community/common/components/organisms/TableView/types";
+import type {
+  GridHeader,
+  TableViewProps
+} from "~community/common/components/organisms/TableView/types";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import { IconName } from "~community/common/types/IconTypes";
 import {
   getAdjacentYearsWithCurrent,
   isPastYear
@@ -158,7 +163,8 @@ const LeaveEntitlementTable = ({
   const getPageAriaLabel = (pageNumber: number): string =>
     translateAria(["page"], { page: pageNumber });
 
-  const noDataEmptyState = {
+  const noDataEmptyState: TableViewProps["emptyState"] = {
+    icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
     title: translateText(["emptyScreen", "title"], {
       selectedYear: leaveEntitlementTableSelectedYear
     }),
@@ -167,13 +173,15 @@ const LeaveEntitlementTable = ({
       actions: [
         {
           label: translateText(["emptyScreen", "buttonText"]),
-          onClick: handleAddEntitlements
+          onClick: handleAddEntitlements,
+          variant: "primary"
         }
       ]
     })
   };
 
-  const noSearchResultsEmptyState = {
+  const noSearchResultsEmptyState: TableViewProps["emptyState"] = {
+    icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
     title: translateText(["emptySearchResult", "title"]),
     description: translateText(["emptySearchResult", "description"])
   };
