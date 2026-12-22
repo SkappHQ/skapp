@@ -14,9 +14,7 @@ import {
   TimeOfDayType,
   TimeZoneOption,
   TranslatorFunctionType,
-  YearBoundaries,
-  YearDropdownOption,
-  YearOption
+  YearBoundaries
 } from "~community/common/types/CommonTypes";
 
 export const formatDateToISOString = (date: Date) => {
@@ -585,15 +583,6 @@ export const getRecentYearsInStrings = () => {
     }
   ];
 };
-
-export const getYearDropdownOptions = (
-  years: YearOption[]
-): YearDropdownOption[] =>
-  years.map((year) => ({
-    id: year.value,
-    label: year.label,
-    value: year.value
-  }));
 
 export const getCurrentAndNextYear = () => {
   const now = DateTime.now();
