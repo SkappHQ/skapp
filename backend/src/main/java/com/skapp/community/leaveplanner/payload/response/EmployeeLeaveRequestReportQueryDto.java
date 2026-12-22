@@ -33,4 +33,6 @@ public class EmployeeLeaveRequestReportQueryDto {
 
 	private float days;
 
+	private Long leaveRequestId;
+
 }
