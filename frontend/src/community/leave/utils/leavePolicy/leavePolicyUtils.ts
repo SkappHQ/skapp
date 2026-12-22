@@ -12,6 +12,7 @@ import {
 } from "~community/leave/constants/leavePolicyConstants";
 import {
   AddLeavePolicyPayload,
+  LeaveLawType,
   LeavePolicyFormData,
   PolicyType
 } from "~community/leave/types/LeavePolicyTypes";
@@ -113,9 +114,14 @@ export const mapLeavePolicyFormToPayload = (
           : undefined,
       firstAccrual: formData.firstAccrual,
       accrualTiming: formData.receiveAccruedTime,
-      lawType: formData.lawType
+      lawType: isSriLankaLaw(formData.lawType)
+        ? LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT
+        : undefined
     };
   }
 
   return payload;
 };
+
+export const isSriLankaLaw = (lawType?: string | null): boolean =>
+  lawType === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;

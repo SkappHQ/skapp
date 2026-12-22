@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.IsoFields;
 
 @Slf4j
 @UtilityClass
@@ -21,7 +22,7 @@ public class PolicyLeaveAccrualUtil {
 
 	public static LocalDate resolveAccrualStartDate(LeavePolicy policy, LocalDate effectiveFrom) {
 		if (isSriLankaLaw(policy)) {
-			return LocalDate.of(effectiveFrom.getYear() + 1, 1, 1);
+			return DateTimeUtils.CALENDAR_YEAR_START.atYear(effectiveFrom.getYear() + 1);
 		}
 		Integer waitingPeriodDays = policy.getWaitingPeriodDays();
 		if (waitingPeriodDays == null || waitingPeriodDays <= 0) {
@@ -34,8 +35,8 @@ public class PolicyLeaveAccrualUtil {
 		return policy.getLawType() == LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
 	}
 
-	public static boolean isInLawWaitingPeriod(LeavePolicy policy, LocalDate effectiveFrom, LocalDate today) {
-		return isSriLankaLaw(policy) && today.isBefore(resolveAccrualStartDate(policy, effectiveFrom));
+	public static boolean isInLawWaitingPeriod(LeavePolicy policy, LocalDate effectiveFrom, LocalDate cycleEndDate) {
+		return isSriLankaLaw(policy) && cycleEndDate.isBefore(resolveAccrualStartDate(policy, effectiveFrom));
 	}
 
 	public static PolicyLeaveDateWindowDto resolveCycle(int year, MonthDay cycleStart) {
@@ -75,7 +76,7 @@ public class PolicyLeaveAccrualUtil {
 		while (!creditDate.isAfter(asOf)) {
 			float credited = accrualDays;
 			if (isFirstPeriod && isSriLankaLaw(policy)) {
-				int joinQuarter = (effectiveFrom.getMonthValue() - 1) / LeavePolicyConstant.MONTHS_PER_QUARTER;
+				int joinQuarter = effectiveFrom.get(IsoFields.QUARTER_OF_YEAR) - 1;
 				credited = LeavePolicyConstant.SRI_LANKA_JOIN_QUARTER_DAYS.get(joinQuarter);
 			}
 			else if (isFirstPeriod && prorateFirstPeriod) {

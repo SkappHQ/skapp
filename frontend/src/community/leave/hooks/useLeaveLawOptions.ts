@@ -1,11 +1,8 @@
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { LeaveLawType } from "~community/leave/types/LeavePolicyTypes";
-
-interface LeaveLawOption {
-  id: string;
-  label: string;
-  value: LeaveLawType;
-}
+import {
+  LeaveLawOption,
+  LeaveLawType
+} from "~community/leave/types/LeavePolicyTypes";
 
 const useLeaveLawOptions = (): LeaveLawOption[] => {
   const translateOptions = useTranslator(

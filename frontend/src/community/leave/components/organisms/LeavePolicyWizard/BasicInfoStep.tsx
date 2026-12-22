@@ -5,12 +5,14 @@ import { ChangeEvent, FC } from "react";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { getEmoji } from "~community/common/utils/commonUtil";
 import { useGetPolicyLeaveTypes } from "~community/leave/api/PolicyLeaveTypeApi";
-import { ANNUAL_LEAVE_TYPE_NAME } from "~community/leave/constants/leavePolicyConstants";
+import { SRI_LANKA_LAW_RESET_VALUES } from "~community/leave/constants/leavePolicyConstants";
 import { UNPAGINATED_SIZE } from "~community/leave/constants/policyLeaveTypeConstants";
+import { LeaveTypes } from "~community/leave/types/CustomLeaveAllocationTypes";
 import {
   LeaveLawType,
   LeavePolicyFormData
 } from "~community/leave/types/LeavePolicyTypes";
+import { isSriLankaLaw } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 
 import WizardSection from "./WizardSection";
 
@@ -46,17 +48,19 @@ const BasicInfoStep: FC<Props> = ({ formData, onChange, errors, touched }) => {
   const leaveTypeError = touched.leaveType ? errors.leaveType : undefined;
 
   const handleLeaveTypeChange = (value: string): void => {
-    const isAnnualLeaveType =
-      policyLeaveTypes?.items.find(
-        (leaveType) => String(leaveType.id) === value
-      )?.name === ANNUAL_LEAVE_TYPE_NAME;
+    const selectedLeaveType = policyLeaveTypes?.items.find(
+      (leaveType) => String(leaveType.id) === value
+    );
+    const isAnnualLeaveType = selectedLeaveType?.name === LeaveTypes.ANNUAL;
+    const shouldResetLaw =
+      !isAnnualLeaveType && isSriLankaLaw(formData.lawType);
     onChange({
       leaveType: value,
       leaveTypeName:
         leaveTypeOptions.find((option) => option.value === value)?.label ??
         value,
       isAnnualLeaveType,
-      lawType: isAnnualLeaveType ? formData.lawType : LeaveLawType.NONE
+      ...(shouldResetLaw ? SRI_LANKA_LAW_RESET_VALUES : {})
     });
   };
 

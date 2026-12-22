@@ -19,8 +19,8 @@ import { useUpdateLeavePolicy } from "~community/leave/api/LeavePolicyApi";
 import SriLankaEntitlementSchedule from "~community/leave/components/molecules/SriLankaEntitlementSchedule/SriLankaEntitlementSchedule";
 import RadioGroup from "~community/leave/components/organisms/LeavePolicyWizard/RadioGroup";
 import WizardSection from "~community/leave/components/organisms/LeavePolicyWizard/WizardSection";
-import { ANNUAL_LEAVE_TYPE_NAME } from "~community/leave/constants/leavePolicyConstants";
 import useLeaveLawOptions from "~community/leave/hooks/useLeaveLawOptions";
+import { LeaveTypes } from "~community/leave/types/CustomLeaveAllocationTypes";
 import {
   AccrualFrequency,
   AccrualTiming,
@@ -32,7 +32,8 @@ import {
 import {
   formatCarryoverExpiryDate,
   getLeavePolicyErrorToastKeys,
-  isDuplicatePolicyNameError
+  isDuplicatePolicyNameError,
+  isSriLankaLaw
 } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 import { editLeavePolicyValidation } from "~community/leave/utils/validations";
 
@@ -215,8 +216,7 @@ const EditLeavePolicyView: FC<Props> = ({ policy, onClose }) => {
   ];
 
   const hasWaitingPeriod = Number(policy.waitingPeriodDays ?? 0) > 0;
-  const isSriLankaLaw =
-    policy.lawType === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
+  const isSriLankaLawPolicy = isSriLankaLaw(policy.lawType);
   const hasAccrualCap = Number(policy.accrualCapDays ?? 0) > 0;
   const canCarryOver = Boolean(policy.isCarryoverEnabled);
 
@@ -290,7 +290,7 @@ const EditLeavePolicyView: FC<Props> = ({ policy, onClose }) => {
               ])}
             >
               <div className="flex max-w-3xl flex-col gap-4 md:flex-row">
-                {policy.leaveTypeName === ANNUAL_LEAVE_TYPE_NAME && (
+                {policy.leaveTypeName === LeaveTypes.ANNUAL && (
                   <div className="flex min-w-0 flex-col gap-1.5 md:shrink-0 md:basis-1/2">
                     <Dropdown
                       id="edit-leave-policy-law"
@@ -349,12 +349,13 @@ const EditLeavePolicyView: FC<Props> = ({ policy, onClose }) => {
               </div>
             </WizardSection>
 
-            {isSriLankaLaw ? (
+            {isSriLankaLawPolicy ? (
               <WizardSection
                 title={translateText([
                   "createPolicy",
                   "entitlementSetup",
-                  "entitlementScheduleTitle"
+                  "entitlementSchedule",
+                  "title"
                 ])}
               >
                 <SriLankaEntitlementSchedule />
@@ -510,19 +511,21 @@ const EditLeavePolicyView: FC<Props> = ({ policy, onClose }) => {
               title={translateText(["editPolicy", "fineTuningTitle"])}
             >
               <div className="flex max-w-3xl flex-col gap-4">
-                <Dropdown
-                  id="edit-leave-policy-first-accrual"
-                  label={translateText([
-                    "createPolicy",
-                    "entitlementSetup",
-                    "firstAccrualLabel"
-                  ])}
-                  value={policy.firstAccrual ?? ""}
-                  options={firstAccrualOptions}
-                  variant="primary-disabled"
-                  width="50%"
-                  className="rounded-lg"
-                />
+                {!isSriLankaLawPolicy && (
+                  <Dropdown
+                    id="edit-leave-policy-first-accrual"
+                    label={translateText([
+                      "createPolicy",
+                      "entitlementSetup",
+                      "firstAccrualLabel"
+                    ])}
+                    value={policy.firstAccrual ?? ""}
+                    options={firstAccrualOptions}
+                    variant="primary-disabled"
+                    width="50%"
+                    className="rounded-lg"
+                  />
+                )}
                 <Dropdown
                   id="edit-leave-policy-receive-accrued-time"
                   label={translateText([

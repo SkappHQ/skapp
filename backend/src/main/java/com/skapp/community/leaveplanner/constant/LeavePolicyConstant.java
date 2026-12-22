@@ -21,8 +21,6 @@ public class LeavePolicyConstant {
 
 	public static final float SRI_LANKA_ACCRUAL_DAYS = 14F;
 
-	public static final int MONTHS_PER_QUARTER = 3;
-
 	public static final List<Float> SRI_LANKA_JOIN_QUARTER_DAYS = List.of(14F, 10F, 7F, 4F);
 
 	public static final String ANNUAL_LEAVE_TYPE_NAME = "Annual";

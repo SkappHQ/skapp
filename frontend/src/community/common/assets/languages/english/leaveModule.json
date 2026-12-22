@@ -414,23 +414,29 @@
         "accrualCapDaysLabel": "Maximum balance (days)",
         "accrualCapDaysPlaceholder": "Enter days",
         "lawLabel": "Statutory schedule",
-        "entitlementScheduleTitle": "Entitlement schedule",
-        "entitlementScheduleInfo": "Sets entitlement by service year and join date. Source: Shop & Office Employees Act, 1954",
-        "colServiceYear": "Service year",
-        "colJoinedBetween": "Joined between",
-        "colDays": "Days",
-        "colCreditedOn": "Credited on",
-        "yearOneJoining": "Year 1 (joining)",
-        "yearTwo": "Year 2",
-        "yearThreeOnwards": "Year 3 onwards",
-        "anyDate": "Any date",
-        "joinedJanMar": "01 Jan - 31 Mar",
-        "joinedAprJun": "01 Apr - 30 Jun",
-        "joinedJulSep": "01 Jul - 30 Sep",
-        "joinedOctDec": "01 Oct - 31 Dec",
-        "creditedOnYearTwo": "1 Jan, year 2",
-        "creditedOnYearly": "1 Jan, yearly",
-        "entitlementScheduleExample": "Example: joined 15 May → Year 1: 0 · Year 2: 10 · Year 3 onwards: 14"
+        "entitlementSchedule": {
+          "title": "Entitlement schedule",
+          "info": "Sets entitlement by service year and join date. Source: Shop & Office Employees Act, 1954",
+          "columns": {
+            "serviceYear": "Service year",
+            "joinedBetween": "Joined between",
+            "days": "Days",
+            "creditedOn": "Credited on"
+          },
+          "rows": {
+            "yearOneJoining": "Year 1 (joining)",
+            "yearTwo": "Year 2",
+            "yearThreeOnwards": "Year 3 onwards",
+            "anyDate": "Any date",
+            "joinedJanMar": "01 Jan - 31 Mar",
+            "joinedAprJun": "01 Apr - 30 Jun",
+            "joinedJulSep": "01 Jul - 30 Sep",
+            "joinedOctDec": "01 Oct - 31 Dec",
+            "creditedOnYearTwo": "1 Jan, year 2",
+            "creditedOnYearly": "1 Jan, yearly"
+          },
+          "example": "Example: joined 15 May → Year 1: 0 · Year 2: 10 · Year 3 onwards: 14"
+        }
       },
       "summary": {
         "basicInfoTitle": "Basic Info",

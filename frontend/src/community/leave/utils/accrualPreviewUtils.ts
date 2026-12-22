@@ -3,7 +3,6 @@ import { DateTime } from "luxon";
 import { MEDIUM_DATE_FORMAT } from "~community/common/constants/timeConstants";
 import {
   ACCRUAL_PREVIEW_ROW_LIMIT,
-  MONTHS_PER_QUARTER,
   SRI_LANKA_JOIN_QUARTER_DAYS
 } from "~community/leave/constants/leavePolicyConstants";
 import {
@@ -14,6 +13,7 @@ import {
   LeaveLawType,
   LeavePolicyType
 } from "~community/leave/types/LeavePolicyTypes";
+import { isSriLankaLaw } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 
 interface AccrualEvent {
   date: DateTime;
@@ -193,17 +193,16 @@ export const buildAccrualPreview = (
   ).startOf("day");
   if (!startDate.isValid) return [];
 
-  const isSriLankaLaw =
-    policy.lawType === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
+  const isSriLankaLawPolicy = isSriLankaLaw(policy.lawType);
 
   let accrualStartDate = startDate;
-  if (isSriLankaLaw) {
+  if (isSriLankaLawPolicy) {
     accrualStartDate = startDate.plus({ years: 1 }).startOf("year");
   } else if (policy.waitingPeriodDays && policy.waitingPeriodDays > 0) {
     accrualStartDate = startDate.plus({ days: policy.waitingPeriodDays });
   }
 
-  const firstYear = isSriLankaLaw
+  const firstYear = isSriLankaLawPolicy
     ? Math.max(accrualStartDate.year, DateTime.now().year)
     : accrualStartDate.year;
 
@@ -212,13 +211,12 @@ export const buildAccrualPreview = (
     perPeriod,
     isFirstPeriodProrated: policy.firstAccrual === FirstAccrualType.PRORATED,
     isAtPeriodStart:
-      isSriLankaLaw || policy.accrualTiming === AccrualTiming.PERIOD_START,
+      isSriLankaLawPolicy ||
+      policy.accrualTiming === AccrualTiming.PERIOD_START,
     firstYear,
     lastYear: policy.isCarryoverEnabled ? null : firstYear,
-    joinQuarterDays: isSriLankaLaw
-      ? SRI_LANKA_JOIN_QUARTER_DAYS[
-          Math.floor((startDate.month - 1) / MONTHS_PER_QUARTER)
-        ]
+    joinQuarterDays: isSriLankaLawPolicy
+      ? SRI_LANKA_JOIN_QUARTER_DAYS[startDate.quarter - 1]
       : null
   };
 

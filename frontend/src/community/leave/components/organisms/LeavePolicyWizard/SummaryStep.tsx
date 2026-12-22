@@ -11,7 +11,10 @@ import {
   LeavePolicyFormData,
   LeavePolicyWizardSteps
 } from "~community/leave/types/LeavePolicyTypes";
-import { formatCarryoverExpiryDate } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
+import {
+  formatCarryoverExpiryDate,
+  isSriLankaLaw
+} from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 
 import SummaryCard from "./SummaryCard";
 import SummaryItem from "./SummaryItem";
@@ -44,6 +47,8 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
   );
 
   const lawOptions = useLeaveLawOptions();
+
+  const isSriLankaLawPolicy = isSriLankaLaw(formData.lawType);
 
   const accrualFrequencyOptions = [
     {
@@ -166,8 +171,7 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
             formData.accrualFrequency
           )}
         />
-        {formData.lawType !==
-          LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT && (
+        {!isSriLankaLawPolicy && (
           <SummaryItem
             label={translateText(["summary", "waitingPeriodLabel"])}
             value={
@@ -196,14 +200,16 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
             formData.receiveAccruedTime
           )}
         />
-        <SummaryItem
-          label={translateText(["summary", "firstAccrualLabel"])}
-          value={
-            getOptionLabel(firstAccrualOptions, formData.firstAccrual).split(
-              ","
-            )[0]
-          }
-        />
+        {!isSriLankaLawPolicy && (
+          <SummaryItem
+            label={translateText(["summary", "firstAccrualLabel"])}
+            value={
+              getOptionLabel(firstAccrualOptions, formData.firstAccrual).split(
+                ","
+              )[0]
+            }
+          />
+        )}
       </SummaryCard>
 
       {formData.canCarryOver && (

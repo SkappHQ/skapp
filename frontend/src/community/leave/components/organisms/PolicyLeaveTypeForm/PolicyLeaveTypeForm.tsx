@@ -19,7 +19,6 @@ import { specialCharacters } from "~community/common/regex/regexPatterns";
 import { getBlinkClass, getEmoji } from "~community/common/utils/commonUtil";
 import { useGetPolicyLeaveType } from "~community/leave/api/PolicyLeaveTypeApi";
 import { leaveTypeColors } from "~community/leave/constants/configs";
-import { ANNUAL_LEAVE_TYPE_NAME } from "~community/leave/constants/leavePolicyConstants";
 import {
   MAX_POLICY_LEAVE_TYPE_NAME_LENGTH,
   MIN_DURATION_ERROR_ID,
@@ -31,6 +30,7 @@ import {
 } from "~community/leave/enums/LeaveTypeEnums";
 import usePolicyLeaveTypeFormSubmit from "~community/leave/hooks/usePolicyLeaveTypeFormSubmit";
 import { useLeaveStore } from "~community/leave/store/store";
+import { LeaveTypes } from "~community/leave/types/CustomLeaveAllocationTypes";
 import { PolicyLeaveTypeFormDataType } from "~community/leave/types/PolicyLeaveTypeTypes";
 import {
   getUpdatedMinDuration,
@@ -209,7 +209,7 @@ const PolicyLeaveTypeForm: FC = () => {
             state={errors?.name ? "error" : "default"}
             errorMessage={errors?.name}
             onChange={handleNameChange}
-            disabled={editingPolicyLeaveType?.name === ANNUAL_LEAVE_TYPE_NAME}
+            disabled={editingPolicyLeaveType?.name === LeaveTypes.ANNUAL}
             fullWidth
             className="[&_label_span]:text-semantic-red-accent"
           />

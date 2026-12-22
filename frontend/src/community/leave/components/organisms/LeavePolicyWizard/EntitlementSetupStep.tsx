@@ -7,7 +7,10 @@ import InputDate from "~community/common/components/molecules/InputDate/InputDat
 import { FULL_MONTH_DATE_FORMAT } from "~community/common/constants/timeConstants";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import SriLankaEntitlementSchedule from "~community/leave/components/molecules/SriLankaEntitlementSchedule/SriLankaEntitlementSchedule";
-import { SRI_LANKA_ACCRUAL_DAYS } from "~community/leave/constants/leavePolicyConstants";
+import {
+  SRI_LANKA_ACCRUAL_DAYS,
+  SRI_LANKA_LAW_RESET_VALUES
+} from "~community/leave/constants/leavePolicyConstants";
 import useLeaveLawOptions from "~community/leave/hooks/useLeaveLawOptions";
 import {
   AccrualFrequency,
@@ -18,6 +21,7 @@ import {
 } from "~community/leave/types/LeavePolicyTypes";
 import {
   getCarryoverExpiryReferenceDate,
+  isSriLankaLaw,
   parseCarryoverExpiryDate,
   toCarryoverExpiryMonthDay
 } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
@@ -56,11 +60,10 @@ const EntitlementSetupStep: FC<Props> = ({
     DateTime | undefined
   >(() => parseCarryoverExpiryDate(formData.carryoverExpiryDate));
 
-  const isSriLankaLaw =
-    formData.lawType === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
+  const isSriLankaLawPolicy = isSriLankaLaw(formData.lawType);
 
   const handleLawChange = (value: string) => {
-    if (value === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT) {
+    if (isSriLankaLaw(value)) {
       onChange({
         lawType: value,
         accrualDays: String(SRI_LANKA_ACCRUAL_DAYS),
@@ -77,17 +80,15 @@ const EntitlementSetupStep: FC<Props> = ({
       setCarryoverExpiryDate(undefined);
       return;
     }
-    onChange({
-      lawType: value,
-      accrualDays: "",
-      accrualFrequency: "",
-      hasWaitingPeriod: false,
-      waitingPeriodDays: ""
-    });
+    if (!isSriLankaLawPolicy) {
+      onChange({ lawType: value });
+      return;
+    }
+    onChange(SRI_LANKA_LAW_RESET_VALUES);
   };
 
   const getFrequencyVariant = () => {
-    if (isSriLankaLaw) {
+    if (isSriLankaLawPolicy) {
       return "primary-disabled";
     }
     return touched.accrualFrequency && errors.accrualFrequency
@@ -209,7 +210,7 @@ const EntitlementSetupStep: FC<Props> = ({
               label={translateText(["employeesAccrueLabel"])}
               name="accrualDays"
               value={formData.accrualDays}
-              disabled={isSriLankaLaw}
+              disabled={isSriLankaLawPolicy}
               placeholder={translateText(["employeesAccruePlaceholder"])}
               state={
                 touched.accrualDays && errors.accrualDays ? "error" : "default"
@@ -244,8 +245,8 @@ const EntitlementSetupStep: FC<Props> = ({
         </div>
       </WizardSection>
 
-      {isSriLankaLaw ? (
-        <WizardSection title={translateText(["entitlementScheduleTitle"])}>
+      {isSriLankaLawPolicy ? (
+        <WizardSection title={translateText(["entitlementSchedule", "title"])}>
           <SriLankaEntitlementSchedule />
         </WizardSection>
       ) : (

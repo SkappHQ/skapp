@@ -5,29 +5,24 @@ import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import {
   SRI_LANKA_ACCRUAL_DAYS,
-  SRI_LANKA_JOIN_QUARTER_DAYS
+  SRI_LANKA_JOIN_QUARTER_DAYS,
+  SRI_LANKA_JOIN_QUARTER_LABEL_KEYS
 } from "~community/leave/constants/leavePolicyConstants";
-
-const JOIN_QUARTER_LABEL_KEYS = [
-  "joinedJanMar",
-  "joinedAprJun",
-  "joinedJulSep",
-  "joinedOctDec"
-];
 
 const SriLankaEntitlementSchedule: FC = () => {
   const translateText = useTranslator(
     "leaveModule",
     "leavePolicies",
     "createPolicy",
-    "entitlementSetup"
+    "entitlementSetup",
+    "entitlementSchedule"
   );
 
   const headers: GridHeader[] = [
-    { id: "serviceYear", label: translateText(["colServiceYear"]) },
-    { id: "joinedBetween", label: translateText(["colJoinedBetween"]) },
-    { id: "days", label: translateText(["colDays"]) },
-    { id: "creditedOn", label: translateText(["colCreditedOn"]) }
+    { id: "serviceYear", label: translateText(["columns", "serviceYear"]) },
+    { id: "joinedBetween", label: translateText(["columns", "joinedBetween"]) },
+    { id: "days", label: translateText(["columns", "days"]) },
+    { id: "creditedOn", label: translateText(["columns", "creditedOn"]) }
   ];
 
   const toCell = (text: string) => (
@@ -37,44 +32,41 @@ const SriLankaEntitlementSchedule: FC = () => {
   const rows: GridRow[] = [
     {
       id: 0,
-      serviceYear: toCell(translateText(["yearOneJoining"])),
-      joinedBetween: toCell(translateText(["anyDate"])),
+      serviceYear: toCell(translateText(["rows", "yearOneJoining"])),
+      joinedBetween: toCell(translateText(["rows", "anyDate"])),
       days: toCell("0"),
       creditedOn: toCell("-")
     },
     ...SRI_LANKA_JOIN_QUARTER_DAYS.map((days, index) => ({
       id: index + 1,
-      serviceYear: toCell(translateText(["yearTwo"])),
-      joinedBetween: toCell(translateText([JOIN_QUARTER_LABEL_KEYS[index]])),
+      serviceYear: toCell(translateText(["rows", "yearTwo"])),
+      joinedBetween: toCell(
+        translateText(["rows", SRI_LANKA_JOIN_QUARTER_LABEL_KEYS[index]])
+      ),
       days: toCell(String(days)),
-      creditedOn: toCell(translateText(["creditedOnYearTwo"]))
+      creditedOn: toCell(translateText(["rows", "creditedOnYearTwo"]))
     })),
     {
       id: SRI_LANKA_JOIN_QUARTER_DAYS.length + 1,
-      serviceYear: toCell(translateText(["yearThreeOnwards"])),
-      joinedBetween: toCell(translateText(["anyDate"])),
+      serviceYear: toCell(translateText(["rows", "yearThreeOnwards"])),
+      joinedBetween: toCell(translateText(["rows", "anyDate"])),
       days: toCell(String(SRI_LANKA_ACCRUAL_DAYS)),
-      creditedOn: toCell(translateText(["creditedOnYearly"]))
+      creditedOn: toCell(translateText(["rows", "creditedOnYearly"]))
     }
   ];
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <InfoTipBanner
-        status="info"
-        description={translateText(["entitlementScheduleInfo"])}
-      />
+      <InfoTipBanner status="info" description={translateText(["info"])} />
       <TableV2
         tableName={TableNames.SRI_LANKA_ENTITLEMENT_SCHEDULE}
         ariaLabel={{
-          regionAriaLabel: translateText(["entitlementScheduleTitle"])
+          regionAriaLabel: translateText(["title"])
         }}
         headers={headers}
         rows={rows}
       />
-      <p className="body2 text-secondary-text">
-        {translateText(["entitlementScheduleExample"])}
-      </p>
+      <p className="body2 text-secondary-text">{translateText(["example"])}</p>
     </div>
   );
 };

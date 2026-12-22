@@ -36,11 +36,21 @@ export const MAX_BULK_ASSIGN_ROWS = 1000;
 
 export const SRI_LANKA_ACCRUAL_DAYS = 14;
 
-export const MONTHS_PER_QUARTER = 3;
-
 export const SRI_LANKA_JOIN_QUARTER_DAYS = [14, 10, 7, 4];
 
-export const ANNUAL_LEAVE_TYPE_NAME = "Annual";
+export const SRI_LANKA_JOIN_QUARTER_LABEL_KEYS = [
+  "joinedJanMar",
+  "joinedAprJun",
+  "joinedJulSep",
+  "joinedOctDec"
+];
+
+export const SRI_LANKA_LAW_RESET_VALUES: Partial<LeavePolicyFormData> = {
+  lawType: LeaveLawType.NONE,
+  accrualDays: "",
+  accrualFrequency: "",
+  receiveAccruedTime: AccrualTiming.PERIOD_END
+};
 
 export const CARRYOVER_EXPIRY_DATE_FORMAT = "MM-dd";
 

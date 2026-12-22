@@ -158,12 +158,13 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		LocalDate today = timeZoneService.currentOrganizationDate();
 		MonthDay cycleAnchor = resolveCycleAnchor();
 		int resolvedYear = resolveCycleYear(year, today, cycleAnchor);
+		LocalDate cycleEndDate = PolicyLeaveAccrualUtil.resolveCycle(resolvedYear, cycleAnchor).getEndDate();
 
 		List<EmployeeLeavePolicy> assignments = employeeLeavePolicyDao
 			.findByEmployeeIdAndStatusOrderByPolicyNameAsc(employeeId, EmployeeLeavePolicyStatus.ACTIVE)
 			.stream()
 			.filter(assignment -> !PolicyLeaveAccrualUtil.isInLawWaitingPeriod(assignment.getPolicy(),
-					assignment.getEffectiveFrom(), today))
+					assignment.getEffectiveFrom(), cycleEndDate))
 			.toList();
 		Map<Long, PolicyLeaveBalanceDto> balancesByAssignment = calculateBalancesForYear(employeeId, assignments, year);
 

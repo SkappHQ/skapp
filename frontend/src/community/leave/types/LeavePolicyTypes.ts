@@ -89,6 +89,12 @@ export enum LeaveLawType {
   SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT = "SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT"
 }
 
+export interface LeaveLawOption {
+  id: string;
+  label: string;
+  value: LeaveLawType;
+}
+
 export interface LeavePolicyType {
   id: number;
   name: string;
@@ -195,7 +201,7 @@ export interface AddLeavePolicyAccrualPayload {
   maxCarryoverDays?: number;
   firstAccrual: string;
   accrualTiming: string;
-  lawType: string;
+  lawType?: LeaveLawType;
 }
 
 export interface AddLeavePolicyPayload {

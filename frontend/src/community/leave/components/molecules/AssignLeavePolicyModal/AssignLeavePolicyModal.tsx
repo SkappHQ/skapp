@@ -33,6 +33,7 @@ import {
   findSupersededAssignment,
   getEffectiveDateErrorMessage
 } from "~community/leave/utils/leavePolicy/leavePolicyAssignmentUtils";
+import { isSriLankaLaw } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 import { useGetEmployeeById } from "~community/people/api/PeopleApi";
 
 interface Props {
@@ -72,17 +73,6 @@ const AssignLeavePolicyModal: FC<Props> = ({
   const defaultEffectiveDateType = isJoinDateBlocked
     ? EffectiveDateType.SPECIFIC
     : EffectiveDateType.JOIN_DATE;
-
-  const effectiveDateType =
-    selectedEffectiveDateType ??
-    (isEmployeeLoading ? undefined : defaultEffectiveDateType);
-
-  const isJoinDateSelected = effectiveDateType === EffectiveDateType.JOIN_DATE;
-
-  const needsJoinDate =
-    isJoinDateSelected && isJoinDateMissing && canSetJoinDate;
-
-  const isJoinDateErrorVisible = isJoinDateSelected && isJoinDateBlocked;
 
   const { data: policyPages } = useGetLeavePoliciesInfinite({
     searchKeyword: "",
@@ -140,23 +130,19 @@ const AssignLeavePolicyModal: FC<Props> = ({
     [assignablePolicies, selectedPolicyId]
   );
 
-  const isJoinDateOnly =
-    selectedPolicy?.lawType ===
-    LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
+  const isJoinDateOnly = isSriLankaLaw(selectedPolicy?.lawType);
 
-  const handlePolicyChange = (policyId: string): void => {
-    setSelectedPolicyId(policyId);
-    const policy = assignablePolicies.find(
-      (assignablePolicy) => String(assignablePolicy.id) === policyId
-    );
-    if (
-      policy?.lawType === LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT
-    ) {
-      setSelectedEffectiveDateType(EffectiveDateType.JOIN_DATE);
-      setSpecificDate("");
-      setSpecificDateError("");
-    }
-  };
+  const effectiveDateType = isJoinDateOnly
+    ? EffectiveDateType.JOIN_DATE
+    : (selectedEffectiveDateType ??
+      (isEmployeeLoading ? undefined : defaultEffectiveDateType));
+
+  const isJoinDateSelected = effectiveDateType === EffectiveDateType.JOIN_DATE;
+
+  const needsJoinDate =
+    isJoinDateSelected && isJoinDateMissing && canSetJoinDate;
+
+  const isJoinDateErrorVisible = isJoinDateSelected && isJoinDateBlocked;
 
   const effectiveSelectedPolicyId = selectedPolicy ? selectedPolicyId : "";
 
@@ -308,7 +294,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
           <AssignLeavePolicyForm
             selectedPolicyId={effectiveSelectedPolicyId}
             policyOptions={policyOptions}
-            onPolicyChange={handlePolicyChange}
+            onPolicyChange={setSelectedPolicyId}
             effectiveDateType={effectiveDateType}
             onEffectiveDateTypeChange={handleEffectiveDateTypeChange}
             joinDateLabel={joinDateLabel}
