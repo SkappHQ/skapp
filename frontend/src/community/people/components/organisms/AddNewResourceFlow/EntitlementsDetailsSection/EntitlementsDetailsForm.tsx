@@ -1,6 +1,5 @@
 import { Box } from "@mui/material";
-import { useRouter } from "next/router";
-import { JSX, useEffect, useState } from "react";
+import { JSX, useState } from "react";
 
 import PeopleLayout from "~community/common/components/templates/PeopleLayout/PeopleLayout";
 import { ToastType } from "~community/common/enums/ComponentEnums";
@@ -25,11 +24,7 @@ import styles from "./styles";
 const EntitlementsDetailsForm = (): JSX.Element => {
   const classes = styles();
 
-  const router = useRouter();
-
   const { setToastMessage } = useToast();
-
-  const [isSuccess, setIsSuccess] = useState<boolean>(false);
 
   const translateText = useTranslator(
     "peopleModule",
@@ -67,37 +62,34 @@ const EntitlementsDetailsForm = (): JSX.Element => {
       open: true
     });
 
-  const {
-    mutate: currentYearMutation,
-    isPending: currentYearEntitlementsLoading
-  } = useAddUserBulkEntitlementsWithoutCSV(onCurrentYearSuccess, onError);
+  const { mutate: currentYearMutation } = useAddUserBulkEntitlementsWithoutCSV(
+    onCurrentYearSuccess,
+    onError
+  );
 
-  const { mutate: nextYearMutation, isPending: nextYearEntitlementsLoading } =
-    useAddUserBulkEntitlementsWithoutCSV(onNextYearSuccess, onError);
+  const { mutate: nextYearMutation } = useAddUserBulkEntitlementsWithoutCSV(
+    onNextYearSuccess,
+    onError
+  );
 
   const employeeGeneralDetails = employee.personal
     ?.general as L3GeneralDetailsType;
   const employeeEmploymentDetails = employee.employment
     ?.employmentDetails as L3EmploymentDetailsType;
 
-  useEffect(() => {
-    if (isSuccess) {
-      handleSaveEntitlements({
-        isSuccess,
-        employeeGeneralDetails,
-        employeeEmploymentDetails,
-        entitlementDetails,
-        currentYearMutation,
-        currentYearSuccessFlag,
-        setCurrentYearSuccessFlag,
-        nextYearMutation,
-        nextYearSuccessFlag,
-        setNextYearSuccessFlag
-      });
-    }
-
-    // NOTE: Adding Missing Dependencies will cause a rerendering issue.
-  }, [isSuccess]);
+  const handleSaveSuccess = (): void => {
+    handleSaveEntitlements({
+      employeeGeneralDetails,
+      employeeEmploymentDetails,
+      entitlementDetails,
+      currentYearMutation,
+      currentYearSuccessFlag,
+      setCurrentYearSuccessFlag,
+      nextYearMutation,
+      nextYearSuccessFlag,
+      setNextYearSuccessFlag
+    });
+  };
 
   return (
     <Box role="region" aria-labelledby="page-title subtitle-next-to-title">
@@ -110,7 +102,7 @@ const EntitlementsDetailsForm = (): JSX.Element => {
         <>
           <EntitlementsDetailsSection />
 
-          <AddSectionButtonWrapper setIsSuccess={setIsSuccess} />
+          <AddSectionButtonWrapper onSaveSuccess={handleSaveSuccess} />
         </>
       </PeopleLayout>
     </Box>

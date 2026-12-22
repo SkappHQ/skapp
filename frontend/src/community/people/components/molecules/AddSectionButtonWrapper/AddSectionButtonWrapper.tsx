@@ -28,13 +28,13 @@ import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 interface Props {
   isSaveDisabled?: boolean;
   onNextClick?: () => void;
-  setIsSuccess?: (value: boolean) => void;
+  onSaveSuccess?: () => void;
 }
 
 const AddSectionButtonWrapper = ({
   isSaveDisabled = false,
   onNextClick,
-  setIsSuccess
+  onSaveSuccess
 }: Props) => {
   const translateText = useTranslator(
     "peopleModule",
@@ -55,7 +55,7 @@ const AddSectionButtonWrapper = ({
       title: translateText(["employeeAddSuccessToastTitle"]),
       description: translateText(["employeeAddSuccessToastDescription"])
     });
-    setIsSuccess && setIsSuccess(true);
+    onSaveSuccess?.();
     resetPeopleSlice();
     router.push(ROUTES.PEOPLE.DIRECTORY);
   };
