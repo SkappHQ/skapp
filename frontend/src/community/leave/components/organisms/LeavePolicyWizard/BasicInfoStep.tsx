@@ -8,10 +8,7 @@ import { useGetPolicyLeaveTypes } from "~community/leave/api/PolicyLeaveTypeApi"
 import { SRI_LANKA_LAW_RESET_VALUES } from "~community/leave/constants/leavePolicyConstants";
 import { UNPAGINATED_SIZE } from "~community/leave/constants/policyLeaveTypeConstants";
 import { LeaveTypes } from "~community/leave/types/CustomLeaveAllocationTypes";
-import {
-  LeaveLawType,
-  LeavePolicyFormData
-} from "~community/leave/types/LeavePolicyTypes";
+import { LeavePolicyFormData } from "~community/leave/types/LeavePolicyTypes";
 import { isSriLankaLaw } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 
 import WizardSection from "./WizardSection";

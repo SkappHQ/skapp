@@ -22,7 +22,6 @@ import { UNPAGINATED_SIZE } from "~community/leave/constants/policyLeaveTypeCons
 import useCanSetJoinDate from "~community/leave/hooks/useCanSetJoinDate";
 import {
   EffectiveDateType,
-  LeaveLawType,
   LeavePolicyStatus,
   LeavePolicyType,
   PolicyType

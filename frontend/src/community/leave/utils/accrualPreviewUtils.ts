@@ -10,7 +10,6 @@ import {
   AccrualPreviewRow,
   AccrualTiming,
   FirstAccrualType,
-  LeaveLawType,
   LeavePolicyType
 } from "~community/leave/types/LeavePolicyTypes";
 import { isSriLankaLaw } from "~community/leave/utils/leavePolicy/leavePolicyUtils";

@@ -7,7 +7,6 @@ import {
   AccrualFrequency,
   AccrualTiming,
   FirstAccrualType,
-  LeaveLawType,
   LeavePolicyFormData,
   LeavePolicyWizardSteps
 } from "~community/leave/types/LeavePolicyTypes";
