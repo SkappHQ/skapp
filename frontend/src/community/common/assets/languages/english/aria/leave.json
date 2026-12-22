@@ -128,5 +128,10 @@
       "nextPage": "Next page",
       "page": "Page {{page}}"
     }
+  },
+  "pendingRequests": {
+    "pendingLeaveRequestTable": {
+      "tableRegion": "Pending leave requests table"
+    }
   }
 }
