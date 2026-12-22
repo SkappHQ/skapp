@@ -1,5 +1,4 @@
 import { Box, Typography } from "@mui/material";
-import { BasicFilterStructure, SelectableItemList } from "@skapp/skapp-ui";
 import { FC, useCallback, useEffect, useMemo, useState } from "react";
 
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
@@ -14,24 +13,28 @@ import type {
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
-import { getRecentYearsInStrings } from "~community/common/utils/dateTimeUtils";
+import {
+  getRecentYearsInStrings,
+  getYearDropdownOptions
+} from "~community/common/utils/dateTimeUtils";
 import {
   useGetEmployeeCustomAllocationReport,
   useGetEmployeeLeaveReportCSV
 } from "~community/leave/api/LeaveReportApi";
 import { useGetLeaveTypes } from "~community/leave/api/LeaveTypesApi";
+import LeaveReportFilterBody from "~community/leave/components/molecules/LeaveReportFilterBody/LeaveReportFilterBody";
 import { SheetType } from "~community/leave/enums/LeaveReportEnums";
 import { useLeaveStore } from "~community/leave/store/store";
 import { downloadDataAsCSV } from "~community/leave/utils/leaveReport/exportReportUtils";
 
 const CustomAllocationsReportTable: FC = () => {
   const translateText = useTranslator("leaveModule", "leaveReports");
-  const translateFilterText = useTranslator("commonComponents", "filterButton");
   const translateAria = useTranslator(
     "leaveAria",
     "reports",
     "customAllocationsReportTable"
   );
+  const translatePaginationAria = useTranslator("leaveAria", "pagination");
 
   const [selectedLeaveTypes, setSelectedLeaveTypes] = useState<string[]>([]);
 
@@ -221,43 +224,16 @@ const CustomAllocationsReportTable: FC = () => {
     }
   };
 
-  const renderFilterContent = ({ onClose }: TableViewFilterContentArgs) => {
-    const handleApplyClick = (): void => {
-      handleApplyFilters();
-      onClose();
-    };
-
-    const handleResetClick = (): void => {
-      handleResetFilters();
-      onClose();
-    };
-
-    return (
-      <BasicFilterStructure
-        title={translateFilterText(["title"])}
-        resetButtonProps={{
-          onClick: handleResetClick,
-          disabled: selectedLeaveTypes.length === 0,
-          children: translateFilterText(["resetBtn"])
-        }}
-        applyButtonProps={{
-          onClick: handleApplyClick,
-          children: translateFilterText(["applyBtn"])
-        }}
-      >
-        <SelectableItemList
-          title={translateText(["filterPopperLeaveTypeTitle"])}
-          items={leaveTypeButtons.map((leaveType) => ({
-            label: leaveType.text,
-            value: leaveType.text
-          }))}
-          selectedValues={selectedLeaveTypes}
-          onChipClick={handleLeaveTypeChipClick}
-          className="max-h-full"
-        />
-      </BasicFilterStructure>
-    );
-  };
+  const renderFilterContent = ({ onClose }: TableViewFilterContentArgs) => (
+    <LeaveReportFilterBody
+      leaveTypeButtons={leaveTypeButtons}
+      selectedLeaveTypes={selectedLeaveTypes}
+      onLeaveTypeChipClick={handleLeaveTypeChipClick}
+      onApply={handleApplyFilters}
+      onReset={handleResetFilters}
+      onClose={onClose}
+    />
+  );
 
   const handleExport = (): void => {
     if (reportData) {
@@ -266,7 +242,7 @@ const CustomAllocationsReportTable: FC = () => {
   };
 
   const getPageAriaLabel = (page: number): string =>
-    translateAria(["page"], { page });
+    translatePaginationAria(["page"], { page });
 
   return (
     <TableView
@@ -275,8 +251,8 @@ const CustomAllocationsReportTable: FC = () => {
       ariaLabel={{
         regionAriaLabel: translateAria(["tableRegion"]),
         paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translateAria(["previousPage"]),
-        nextPageLabel: translateAria(["nextPage"]),
+        previousPageLabel: translatePaginationAria(["previousPage"]),
+        nextPageLabel: translatePaginationAria(["nextPage"]),
         getPageAriaLabel
       }}
       headers={tableHeaders}
@@ -296,11 +272,7 @@ const CustomAllocationsReportTable: FC = () => {
       toolbar={{
         dropdown: {
           id: "custom-allocations-report-table-year-filter",
-          options: years.map((year) => ({
-            id: year.value,
-            label: year.label,
-            value: year.value
-          })),
+          options: getYearDropdownOptions(years),
           value: reportsParams.year,
           onChange: handleYearChange,
           ariaLabel: translateAria(["selectYear"])

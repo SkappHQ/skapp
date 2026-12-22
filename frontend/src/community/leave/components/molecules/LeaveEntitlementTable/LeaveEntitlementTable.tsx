@@ -13,6 +13,7 @@ import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
 import {
   getAdjacentYearsWithCurrent,
+  getYearDropdownOptions,
   isPastYear
 } from "~community/common/utils/dateTimeUtils";
 import { useGetAllLeaveEntitlements } from "~community/leave/api/LeaveEntitlementApi";
@@ -39,6 +40,7 @@ const LeaveEntitlementTable = ({
     "entitlement",
     "leaveEntitlementTable"
   );
+  const translatePaginationAria = useTranslator("leaveAria", "pagination");
 
   const {
     leaveEntitlementTableSelectedYear,
@@ -161,7 +163,7 @@ const LeaveEntitlementTable = ({
   };
 
   const getPageAriaLabel = (pageNumber: number): string =>
-    translateAria(["page"], { page: pageNumber });
+    translatePaginationAria(["page"], { page: pageNumber });
 
   const noDataEmptyState: TableViewProps["emptyState"] = {
     icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
@@ -193,8 +195,8 @@ const LeaveEntitlementTable = ({
       ariaLabel={{
         regionAriaLabel: translateAria(["tableRegion"]),
         paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translateAria(["previousPage"]),
-        nextPageLabel: translateAria(["nextPage"]),
+        previousPageLabel: translatePaginationAria(["previousPage"]),
+        nextPageLabel: translatePaginationAria(["nextPage"]),
         getPageAriaLabel
       }}
       headers={headers}
@@ -203,18 +205,14 @@ const LeaveEntitlementTable = ({
       skeletonRows={5}
       emptyState={isSearching ? noSearchResultsEmptyState : noDataEmptyState}
       pagination={{
-        totalPages: tableData && tableData.totalPages,
+        totalPages: tableData?.totalPages,
         currentPage: page,
         onPageChange: handlePageChange
       }}
       toolbar={{
         dropdown: {
           id: "leave-entitlement-table-year-dropdown",
-          options: getAdjacentYearsWithCurrent().map((year) => ({
-            id: year.value,
-            label: year.label,
-            value: year.value
-          })),
+          options: getYearDropdownOptions(getAdjacentYearsWithCurrent()),
           value: leaveEntitlementTableSelectedYear,
           onChange: setLeaveEntitlementTableSelectedYear,
           ariaLabel: translateAria(["select"])

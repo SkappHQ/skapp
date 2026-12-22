@@ -584,6 +584,15 @@ export const getRecentYearsInStrings = () => {
   ];
 };
 
+export const getYearDropdownOptions = (
+  years: { label: string; value: string }[]
+): { id: string; label: string; value: string }[] =>
+  years.map((year) => ({
+    id: year.value,
+    label: year.label,
+    value: year.value
+  }));
+
 export const getCurrentAndNextYear = () => {
   const now = DateTime.now();
   const year = now.year;

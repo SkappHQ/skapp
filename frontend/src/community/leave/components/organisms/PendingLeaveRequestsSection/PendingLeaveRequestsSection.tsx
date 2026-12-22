@@ -1,4 +1,3 @@
-import { Box, Stack } from "@mui/material";
 import { ArrowRightIcon, ButtonV2 } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { FC } from "react";
@@ -29,13 +28,13 @@ const PendingLeaveRequestsSection: FC<Props> = ({ searchTerm }) => {
   }
 
   return (
-    <Box>
+    <div>
       {isLeavePoliciesEnabled ? (
         <PolicyPendingLeaveRequests searchTerm={searchTerm} />
       ) : (
         <PendingLeaveRequestTable searchTerm={searchTerm} />
       )}
-      <Stack direction="row" justifyContent="flex-end" sx={{ py: 2 }}>
+      <div className="flex justify-end py-4">
         <ButtonV2
           variant={"tertiary"}
           onClick={handleViewFullListClick}
@@ -45,8 +44,8 @@ const PendingLeaveRequestsSection: FC<Props> = ({ searchTerm }) => {
         >
           {translateText(["viewRequestBtn"])}
         </ButtonV2>
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 };
 

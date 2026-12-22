@@ -23,6 +23,7 @@ import {
 import {
   currentYear,
   getAdjacentYearsWithCurrent,
+  getYearDropdownOptions,
   nextYear
 } from "~community/common/utils/dateTimeUtils";
 import { useGetCustomLeaves } from "~community/leave/api/LeaveApi";
@@ -49,6 +50,7 @@ const CustomLeaveAllocationsTable: React.FC<Props> = ({
     "entitlement",
     "customLeaveAllocationTable"
   );
+  const translatePaginationAria = useTranslator("leaveAria", "pagination");
 
   const {
     selectedYear,
@@ -273,9 +275,9 @@ const CustomLeaveAllocationsTable: React.FC<Props> = ({
       ariaLabel={{
         regionAriaLabel: translateAria(["tableRegion"]),
         paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translateAria(["previousPage"]),
-        nextPageLabel: translateAria(["nextPage"]),
-        getPageAriaLabel: (page) => translateAria(["page"], { page })
+        previousPageLabel: translatePaginationAria(["previousPage"]),
+        nextPageLabel: translatePaginationAria(["nextPage"]),
+        getPageAriaLabel: (page) => translatePaginationAria(["page"], { page })
       }}
       headers={tableHeaders}
       rows={transformToTableRows()}
@@ -296,11 +298,7 @@ const CustomLeaveAllocationsTable: React.FC<Props> = ({
         },
         dropdown: {
           id: "custom-leave-allocations-table-year-filter",
-          options: getAdjacentYearsWithCurrent().map((year) => ({
-            id: year.value,
-            label: year.label,
-            value: year.value
-          })),
+          options: getYearDropdownOptions(getAdjacentYearsWithCurrent()),
           value: selectedYear,
           onChange: setSelectedYear,
           ariaLabel: translateAria(["selectYear"])

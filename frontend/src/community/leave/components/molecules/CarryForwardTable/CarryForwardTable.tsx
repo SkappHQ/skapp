@@ -1,4 +1,4 @@
-import React from "react";
+import { FC } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import TableView from "~community/common/components/organisms/TableView/TableView";
@@ -21,7 +21,7 @@ interface Props {
   totalPage: number;
 }
 
-const CarryForwardTable: React.FC<Props> = ({
+const CarryForwardTable: FC<Props> = ({
   isRecordLoading,
   rows,
   exportRows,
@@ -34,6 +34,7 @@ const CarryForwardTable: React.FC<Props> = ({
     "entitlement",
     "carryForwardTable"
   );
+  const translatePaginationAria = useTranslator("leaveAria", "pagination");
 
   const { carryForwardPagination, setCarryForwardPagination } = useLeaveStore(
     (state) => state
@@ -53,7 +54,7 @@ const CarryForwardTable: React.FC<Props> = ({
   }));
 
   const getPageAriaLabel = (page: number): string =>
-    translateAria(["page"], { page });
+    translatePaginationAria(["page"], { page });
 
   const handleExport = (): void => {
     downloadCarryForwardDataCSV(exportRows, headers);
@@ -66,8 +67,8 @@ const CarryForwardTable: React.FC<Props> = ({
       ariaLabel={{
         regionAriaLabel: translateAria(["tableRegion"]),
         paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translateAria(["previousPage"]),
-        nextPageLabel: translateAria(["nextPage"]),
+        previousPageLabel: translatePaginationAria(["previousPage"]),
+        nextPageLabel: translatePaginationAria(["nextPage"]),
         getPageAriaLabel
       }}
       headers={tableHeaders}
