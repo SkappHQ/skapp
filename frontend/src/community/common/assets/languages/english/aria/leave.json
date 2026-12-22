@@ -73,7 +73,12 @@
   },
   "entitlement": {
     "leaveEntitlementTable": {
-      "select": "Leave entitlements by year"
+      "select": "Leave entitlements by year",
+      "tableRegion": "Leave entitlements table",
+      "pagination": "Leave entitlements pagination",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "page": "Page {{page}}"
     },
     "customLeaveAllocationTable": {
       "selectYear": "Custom leave allocations by year",
