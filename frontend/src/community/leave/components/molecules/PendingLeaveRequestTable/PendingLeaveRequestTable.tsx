@@ -52,7 +52,7 @@ const PendingLeaveRequestTable: React.FC<Props> = ({ searchTerm }) => {
       });
       sendEvent(GoogleAnalyticsTypes.GA4_LEAVE_REQUEST_QUICK_APPROVED);
       await refetch();
-    } catch (error) {
+    } catch {
       setToastMessage({
         open: true,
         toastType: "error",
@@ -78,7 +78,7 @@ const PendingLeaveRequestTable: React.FC<Props> = ({ searchTerm }) => {
       });
       sendEvent(GoogleAnalyticsTypes.GA4_LEAVE_REQUEST_QUICK_DECLINED);
       await refetch();
-    } catch (error) {
+    } catch {
       setToastMessage({
         open: true,
         toastType: "error",
