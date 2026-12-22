@@ -118,6 +118,15 @@
       "previousPage": "Previous page",
       "nextPage": "Next page",
       "page": "Page {{page}}"
+    },
+    "leaveRequestsReportTable": {
+      "selectYear": "Leave requests report year",
+      "filterButton": "Filter options",
+      "tableRegion": "Leave requests report table",
+      "pagination": "Leave requests report pagination",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "page": "Page {{page}}"
     }
   }
 }

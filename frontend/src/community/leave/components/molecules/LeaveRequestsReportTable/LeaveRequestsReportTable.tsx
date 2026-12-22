@@ -1,14 +1,17 @@
-import { Box, SelectChangeEvent, Stack, Typography } from "@mui/material";
-import { SelectableItemList } from "@skapp/skapp-ui";
+import { Box, Stack, Typography } from "@mui/material";
+import { BasicFilterStructure, SelectableItemList } from "@skapp/skapp-ui";
 import { FC, JSX, useCallback, useEffect, useMemo, useState } from "react";
 
 import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicChip";
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
-import FilterButton from "~community/common/components/molecules/FilterButton/FilterButton";
-import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
-import Table from "~community/common/components/molecules/Table/Table";
+import TableView from "~community/common/components/organisms/TableView/TableView";
+import type {
+  GridHeader,
+  GridRow,
+  TableViewFilterContentArgs
+} from "~community/common/components/organisms/TableView/types";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { LeaveRequestStates } from "~community/common/types/CommonTypes";
@@ -25,6 +28,12 @@ import { downloadDataAsCSV } from "~community/leave/utils/leaveReport/exportRepo
 
 const LeaveRequestsReportTable: FC = () => {
   const translateText = useTranslator("leaveModule", "leaveReports");
+  const translateFilterText = useTranslator("commonComponents", "filterButton");
+  const translateAria = useTranslator(
+    "leaveAria",
+    "reports",
+    "leaveRequestsReportTable"
+  );
 
   const [selectedLeaveTypes, setSelectedLeaveTypes] = useState<string[]>([]);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
@@ -114,23 +123,19 @@ const LeaveRequestsReportTable: FC = () => {
     [translateText]
   );
 
-  const tableHeaders = useMemo(
-    () => columns.map((col) => ({ id: col.field, label: col.headerName })),
+  const tableHeaders: GridHeader[] = useMemo(
+    () =>
+      columns.map((col) => ({
+        id: col.field,
+        label: col.headerName,
+        align: "left"
+      })),
     [columns]
   );
 
-  const handleYearClick = (event: SelectChangeEvent): void => {
-    setReportsParams("year", event.target.value);
+  const handleYearChange = (year: string): void => {
+    setReportsParams("year", year);
   };
-
-  const yearFilter = (
-    <RoundedSelect
-      id="leave-reports-table-year-filter"
-      onChange={handleYearClick}
-      value={reportsParams.year}
-      options={years}
-    />
-  );
 
   const requestTypeSelector = (status: string): JSX.Element => {
     switch (status) {
@@ -147,17 +152,20 @@ const LeaveRequestsReportTable: FC = () => {
     }
   };
 
-  const transformToTableRows = useCallback(() => {
+  const transformToTableRows = useCallback((): GridRow[] => {
     return (
       leaveRequests?.data?.results[0]?.items?.map((leaveRequest: any) => {
         return {
-          id: leaveRequest?.employeeId,
+          id: `${leaveRequest.employeeId}-${leaveRequest.leaveType}-${leaveRequest.startDate}`,
           member: (
-            <AvatarChip
-              firstName={leaveRequest?.firstName}
-              lastName={leaveRequest?.lastName}
-              avatarUrl={leaveRequest?.authPic}
-            />
+            <Box width="100%">
+              <AvatarChip
+                firstName={leaveRequest?.firstName}
+                lastName={leaveRequest?.lastName}
+                avatarUrl={leaveRequest?.authPic}
+                chipStyles={{ maxWidth: "fit-content" }}
+              />
+            </Box>
           ),
           leavePeriod: (
             <Stack direction="row" gap={"0.8rem"}>
@@ -279,114 +287,130 @@ const LeaveRequestsReportTable: FC = () => {
     resetReportsFilterOrderIds();
   };
 
-  const getAllSelectedFilters = () => {
-    return [
-      ...selectedLeaveTypes.map((type) => ({
-        filter: [type]
-      })),
-      ...selectedStatuses.map((status) => ({
-        filter: [status]
-      }))
-    ];
-  };
-
-  const filterButton = (
-    <FilterButton
-      handleApplyBtnClick={handleApplyFilters}
-      handleResetBtnClick={handleResetFilters}
-      selectedFilters={getAllSelectedFilters()}
-      position={"bottom-end"}
-      id={"filter-types"}
-      isResetBtnDisabled={
-        selectedLeaveTypes.length === 0 && selectedStatuses.length === 0
-      }
-    >
-      <SelectableItemList
-        title={translateText(["filterPopperLeaveStatusTitle"])}
-        items={leaveStatusButtons.map((status) => ({
-          label: status.text,
-          value: status.text
-        }))}
-        selectedValues={selectedStatuses}
-        onChipClick={(statusText) => {
-          const status = leaveStatusButtons.find((s) => s.text === statusText);
-          if (status) {
-            handleStatusFilter(status);
-          }
-        }}
-      />
-
-      <SelectableItemList
-        title={translateText(["filterPopperLeaveTypeTitle"])}
-        items={leaveTypeButtons.map((leaveType) => ({
-          label: leaveType.text,
-          value: leaveType.text
-        }))}
-        selectedValues={selectedLeaveTypes}
-        onChipClick={(leaveTypeText) => {
-          const leaveType = leaveTypeButtons.find(
-            (lt) => lt.text === leaveTypeText
-          );
-          if (leaveType) {
-            handleLeaveTypeFilter(leaveType);
-          }
-        }}
-      />
-    </FilterButton>
-  );
-
-  const downloadCSV = (reportType: SheetType) => {
-    if (reportData) {
-      downloadDataAsCSV(reportData, headerLabels, reportType);
+  const handleStatusChipClick = (statusText: string): void => {
+    const status = leaveStatusButtons.find(
+      (button) => button.text === statusText
+    );
+    if (status) {
+      handleStatusFilter(status);
     }
   };
 
+  const handleLeaveTypeChipClick = (leaveTypeText: string): void => {
+    const leaveType = leaveTypeButtons.find(
+      (button) => button.text === leaveTypeText
+    );
+    if (leaveType) {
+      handleLeaveTypeFilter(leaveType);
+    }
+  };
+
+  const renderFilterContent = ({ onClose }: TableViewFilterContentArgs) => {
+    const handleApplyClick = (): void => {
+      handleApplyFilters();
+      onClose();
+    };
+
+    const handleResetClick = (): void => {
+      handleResetFilters();
+      onClose();
+    };
+
+    return (
+      <BasicFilterStructure
+        title={translateFilterText(["title"])}
+        resetButtonProps={{
+          onClick: handleResetClick,
+          disabled:
+            selectedLeaveTypes.length === 0 && selectedStatuses.length === 0,
+          children: translateFilterText(["resetBtn"])
+        }}
+        applyButtonProps={{
+          onClick: handleApplyClick,
+          children: translateFilterText(["applyBtn"])
+        }}
+      >
+        <SelectableItemList
+          title={translateText(["filterPopperLeaveStatusTitle"])}
+          items={leaveStatusButtons.map((status) => ({
+            label: status.text,
+            value: status.text
+          }))}
+          selectedValues={selectedStatuses}
+          onChipClick={handleStatusChipClick}
+          className="max-h-full"
+        />
+        <SelectableItemList
+          title={translateText(["filterPopperLeaveTypeTitle"])}
+          items={leaveTypeButtons.map((leaveType) => ({
+            label: leaveType.text,
+            value: leaveType.text
+          }))}
+          selectedValues={selectedLeaveTypes}
+          onChipClick={handleLeaveTypeChipClick}
+          className="max-h-full"
+        />
+      </BasicFilterStructure>
+    );
+  };
+
+  const handleExport = (): void => {
+    if (reportData) {
+      downloadDataAsCSV(reportData, headerLabels, SheetType.LeaveRequests);
+    }
+  };
+
+  const getPageAriaLabel = (page: number): string =>
+    translateAria(["page"], { page });
+
   return (
-    <Box>
-      <Table
-        tableName={TableNames.LEAVE_REQUESTS_REPORT}
-        headers={tableHeaders}
-        rows={transformToTableRows()}
-        tableBody={{
-          emptyState: {
-            noData: {
-              title: translateText(["emptyScreenTitle"]),
-              description: translateText(["emptyScreenDescription"])
-            }
-          },
-          loadingState: {
-            skeleton: {
-              rows: 5
-            }
-          }
-        }}
-        tableFoot={{
-          pagination: {
-            isEnabled: true,
-            totalPages: leaveRequests?.data?.results[0]?.totalPages || 1,
-            currentPage: reportsParams.page,
-            onChange: (_, value) => setReportsPagination(value - 1)
-          },
-          exportBtn: {
-            label: translateText(["exportBtnTxt"]),
-            onClick: () => downloadCSV(SheetType.LeaveRequests),
-            isVisible: true
-          }
-        }}
-        customStyles={{
-          container: {
-            maxHeight: "40rem"
-          }
-        }}
-        actionToolbar={{
-          firstRow: {
-            leftButton: yearFilter,
-            rightButton: filterButton
-          }
-        }}
-        isLoading={isLoading}
-      />
-    </Box>
+    <TableView
+      className="body2"
+      tableName={TableNames.LEAVE_REQUESTS_REPORT}
+      ariaLabel={{
+        regionAriaLabel: translateAria(["tableRegion"]),
+        paginationAriaLabel: translateAria(["pagination"]),
+        previousPageLabel: translateAria(["previousPage"]),
+        nextPageLabel: translateAria(["nextPage"]),
+        getPageAriaLabel
+      }}
+      headers={tableHeaders}
+      rows={transformToTableRows()}
+      isLoading={isLoading}
+      skeletonRows={5}
+      emptyState={{
+        title: translateText(["emptyScreenTitle"]),
+        description: translateText(["emptyScreenDescription"])
+      }}
+      pagination={{
+        totalPages: leaveRequests?.data?.results[0]?.totalPages,
+        currentPage: reportsParams.page,
+        onPageChange: setReportsPagination
+      }}
+      toolbar={{
+        dropdown: {
+          id: "leave-reports-table-year-filter",
+          options: years.map((year) => ({
+            id: year.value,
+            label: year.label,
+            value: year.value
+          })),
+          value: reportsParams.year,
+          onChange: handleYearChange,
+          ariaLabel: translateAria(["selectYear"])
+        },
+        exportButton: {
+          children: translateText(["exportBtnTxt"]),
+          onClick: handleExport
+        }
+      }}
+      filter={{
+        filterCount: selectedLeaveTypes.length + selectedStatuses.length,
+        filterButtonAriaLabel: translateAria(["filterButton"]),
+        popoverId: "leave-requests-report-filter",
+        filterContent: renderFilterContent
+      }}
+    />
   );
 };
 
