@@ -6,11 +6,7 @@ import BasicChip from "~community/common/components/atoms/Chips/BasicChip/BasicC
 import IconChip from "~community/common/components/atoms/Chips/IconChip.tsx/IconChip";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
-import TableView from "~community/common/components/organisms/TableView/TableView";
-import type {
-  GridHeader,
-  GridRow
-} from "~community/common/components/organisms/TableView/types";
+import Table from "~community/common/components/molecules/Table/Table";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { LeaveRequestStates } from "~community/common/types/CommonTypes";
@@ -28,7 +24,6 @@ const OnLeaveModal = () => {
     "leaveRequests",
     "leaveRequestTable"
   );
-  const translateAria = useTranslator("leaveAria", "dashboard", "onLeaveTable");
 
   const {
     setIsManagerModal,
@@ -51,15 +46,15 @@ const OnLeaveModal = () => {
   const { isSuccess: getLeaveByIdSuccess, data: getLeaveByIdData } =
     useGetLeaveRequestData(newLeaveId as number);
 
-  const handleRowClick = (row: GridRow): void => {
+  const handleRowClick = (leaveRequest: { id: number }) => {
     const selectedLeaveRequest = todaysAvailability?.find(
-      (req: LeaveRequest) => req.leaveRequestId === row.id
+      (req: LeaveRequest) => req.leaveRequestId === leaveRequest.id
     );
 
     if (selectedLeaveRequest?.status === LeaveRequestStates.PENDING) {
       setLeaveRequestData({} as leaveRequestRowDataTypes);
-      if (selectedLeaveRequest.leaveRequestId !== newLeaveId) {
-        setNewLeaveId(selectedLeaveRequest.leaveRequestId);
+      if (leaveRequest.id !== newLeaveId) {
+        setNewLeaveId(leaveRequest.id);
       }
       setIsOnLeaveModalOpen(false);
     }
@@ -92,7 +87,7 @@ const OnLeaveModal = () => {
     }
   ];
 
-  const tableHeaders: GridHeader[] = columns.map((col) => ({
+  const tableHeaders = columns.map((col) => ({
     id: col.field,
     label: col.headerName
   }));
@@ -158,14 +153,29 @@ const OnLeaveModal = () => {
 
   return (
     <div className="pt-2">
-      <TableView
-        className="body2"
+      <Table
         tableName={TableNames.ON_LEAVE_MODAL}
-        ariaLabel={{ regionAriaLabel: translateAria(["tableRegion"]) }}
         headers={tableHeaders}
         rows={transformToTableRows()}
-        emptyState={{ title: translateText(["allAvailable"]) }}
-        onRowClick={handleRowClick}
+        tableBody={{
+          emptyState: {
+            noData: {
+              title: translateText(["allAvailable"]),
+              description: ""
+            }
+          },
+          loadingState: {
+            skeleton: {
+              rows: 5
+            }
+          },
+          onRowClick: handleRowClick
+        }}
+        tableFoot={{
+          pagination: {
+            isEnabled: false
+          }
+        }}
       />
     </div>
   );
