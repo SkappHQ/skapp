@@ -14,7 +14,9 @@ import {
   TimeOfDayType,
   TimeZoneOption,
   TranslatorFunctionType,
-  YearBoundaries
+  YearBoundaries,
+  YearDropdownOption,
+  YearOption
 } from "~community/common/types/CommonTypes";
 
 export const formatDateToISOString = (date: Date) => {
@@ -585,8 +587,8 @@ export const getRecentYearsInStrings = () => {
 };
 
 export const getYearDropdownOptions = (
-  years: { label: string; value: string }[]
-): { id: string; label: string; value: string }[] =>
+  years: YearOption[]
+): YearDropdownOption[] =>
   years.map((year) => ({
     id: year.value,
     label: year.label,

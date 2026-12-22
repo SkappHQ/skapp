@@ -2,19 +2,16 @@ import { BasicFilterStructure, SelectableItemList } from "@skapp/skapp-ui";
 import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";
-
-interface FilterOption {
-  id: string;
-  text: string;
-}
+import {
+  FilterOption,
+  LeaveReportStatusFilter
+} from "~community/leave/types/LeaveReportTypes";
 
 interface Props {
   leaveTypeButtons: FilterOption[];
   selectedLeaveTypes: string[];
   onLeaveTypeClick: (leaveType: FilterOption) => void;
-  leaveStatusButtons?: FilterOption[];
-  selectedStatuses?: string[];
-  onStatusClick?: (status: FilterOption) => void;
+  statusFilter?: LeaveReportStatusFilter;
   onApply: () => void;
   onReset: () => void;
   onClose: () => void;
@@ -24,18 +21,13 @@ const LeaveReportFilterBody: FC<Props> = ({
   leaveTypeButtons,
   selectedLeaveTypes,
   onLeaveTypeClick,
-  leaveStatusButtons,
-  selectedStatuses,
-  onStatusClick,
+  statusFilter,
   onApply,
   onReset,
   onClose
 }) => {
   const translateText = useTranslator("leaveModule", "leaveReports");
   const translateFilterText = useTranslator("commonComponents", "filterButton");
-
-  const hasStatusFilter =
-    leaveStatusButtons && selectedStatuses && onStatusClick;
 
   const handleLeaveTypeChipClick = (leaveTypeText: string): void => {
     const leaveType = leaveTypeButtons.find(
@@ -47,11 +39,15 @@ const LeaveReportFilterBody: FC<Props> = ({
   };
 
   const handleStatusChipClick = (statusText: string): void => {
-    const status = leaveStatusButtons?.find(
+    if (!statusFilter) {
+      return;
+    }
+
+    const status = statusFilter.buttons.find(
       (button) => button.text === statusText
     );
-    if (status && onStatusClick) {
-      onStatusClick(status);
+    if (status) {
+      statusFilter.onClick(status);
     }
   };
 
@@ -72,7 +68,7 @@ const LeaveReportFilterBody: FC<Props> = ({
         onClick: handleResetClick,
         disabled:
           selectedLeaveTypes.length === 0 &&
-          (!selectedStatuses || selectedStatuses.length === 0),
+          !statusFilter?.selectedValues.length,
         children: translateFilterText(["resetBtn"])
       }}
       applyButtonProps={{
@@ -80,14 +76,14 @@ const LeaveReportFilterBody: FC<Props> = ({
         children: translateFilterText(["applyBtn"])
       }}
     >
-      {hasStatusFilter && (
+      {statusFilter && (
         <SelectableItemList
           title={translateText(["filterPopperLeaveStatusTitle"])}
-          items={leaveStatusButtons.map((status) => ({
+          items={statusFilter.buttons.map((status) => ({
             label: status.text,
             value: status.text
           }))}
-          selectedValues={selectedStatuses}
+          selectedValues={statusFilter.selectedValues}
           onChipClick={handleStatusChipClick}
           className="max-h-full"
         />

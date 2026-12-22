@@ -35,12 +35,7 @@ const LeaveEntitlementTable = ({
   searchTerm
 }: Props) => {
   const translateText = useTranslator("leaveModule", "leaveEntitlements");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "entitlement",
-    "leaveEntitlementTable"
-  );
-  const translatePaginationAria = useTranslator("leaveAria", "pagination");
+  const translateAria = useTranslator("leaveAria");
 
   const {
     leaveEntitlementTableSelectedYear,
@@ -163,7 +158,7 @@ const LeaveEntitlementTable = ({
   };
 
   const getPageAriaLabel = (pageNumber: number): string =>
-    translatePaginationAria(["page"], { page: pageNumber });
+    translateAria(["pagination", "page"], { page: pageNumber });
 
   const noDataEmptyState: TableViewProps["emptyState"] = {
     icon: <Icon name={IconName.MAGNIFYING_GLASS_ICON} />,
@@ -193,10 +188,18 @@ const LeaveEntitlementTable = ({
       className="body2"
       tableName={`${TableNames.LEAVE_ENTITLEMENTS} ${leaveEntitlementTableSelectedYear}`}
       ariaLabel={{
-        regionAriaLabel: translateAria(["tableRegion"]),
-        paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translatePaginationAria(["previousPage"]),
-        nextPageLabel: translatePaginationAria(["nextPage"]),
+        regionAriaLabel: translateAria([
+          "entitlement",
+          "leaveEntitlementTable",
+          "tableRegion"
+        ]),
+        paginationAriaLabel: translateAria([
+          "entitlement",
+          "leaveEntitlementTable",
+          "pagination"
+        ]),
+        previousPageLabel: translateAria(["pagination", "previousPage"]),
+        nextPageLabel: translateAria(["pagination", "nextPage"]),
         getPageAriaLabel
       }}
       headers={headers}
@@ -215,7 +218,11 @@ const LeaveEntitlementTable = ({
           options: getYearDropdownOptions(getAdjacentYearsWithCurrent()),
           value: leaveEntitlementTableSelectedYear,
           onChange: setLeaveEntitlementTableSelectedYear,
-          ariaLabel: translateAria(["select"])
+          ariaLabel: translateAria([
+            "entitlement",
+            "leaveEntitlementTable",
+            "select"
+          ])
         },
         ...(hasRows && {
           exportButton: {

@@ -27,16 +27,12 @@ import { useGetLeaveTypes } from "~community/leave/api/LeaveTypesApi";
 import LeaveReportFilterBody from "~community/leave/components/molecules/LeaveReportFilterBody/LeaveReportFilterBody";
 import { SheetType } from "~community/leave/enums/LeaveReportEnums";
 import { useLeaveStore } from "~community/leave/store/store";
+import { FilterOption } from "~community/leave/types/LeaveReportTypes";
 import { downloadDataAsCSV } from "~community/leave/utils/leaveReport/exportReportUtils";
 
 const LeaveRequestsReportTable: FC = () => {
   const translateText = useTranslator("leaveModule", "leaveReports");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "reports",
-    "leaveRequestsReportTable"
-  );
-  const translatePaginationAria = useTranslator("leaveAria", "pagination");
+  const translateAria = useTranslator("leaveAria");
 
   const [selectedLeaveTypes, setSelectedLeaveTypes] = useState<string[]>([]);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
@@ -207,7 +203,7 @@ const LeaveRequestsReportTable: FC = () => {
     { id: LeaveRequestStates.CANCELLED, text: translateText(["cancelled"]) }
   ];
 
-  const handleLeaveTypeFilter = (leaveType: { id: string; text: string }) => {
+  const handleLeaveTypeFilter = (leaveType: FilterOption) => {
     const updatedTypes = selectedLeaveTypes.includes(leaveType.text)
       ? selectedLeaveTypes.filter((type) => type !== leaveType.text)
       : [...selectedLeaveTypes, leaveType.text];
@@ -223,7 +219,7 @@ const LeaveRequestsReportTable: FC = () => {
     setReportsFilterOrderIds(updatedTypeIds);
   };
 
-  const handleStatusFilter = (status: { id: string; text: string }) => {
+  const handleStatusFilter = (status: FilterOption) => {
     const updatedStatuses = selectedStatuses.includes(status.text)
       ? selectedStatuses.filter((type) => type !== status.text)
       : [...selectedStatuses, status.text];
@@ -284,9 +280,11 @@ const LeaveRequestsReportTable: FC = () => {
       leaveTypeButtons={leaveTypeButtons}
       selectedLeaveTypes={selectedLeaveTypes}
       onLeaveTypeClick={handleLeaveTypeFilter}
-      leaveStatusButtons={leaveStatusButtons}
-      selectedStatuses={selectedStatuses}
-      onStatusClick={handleStatusFilter}
+      statusFilter={{
+        buttons: leaveStatusButtons,
+        selectedValues: selectedStatuses,
+        onClick: handleStatusFilter
+      }}
       onApply={handleApplyFilters}
       onReset={handleResetFilters}
       onClose={onClose}
@@ -300,17 +298,25 @@ const LeaveRequestsReportTable: FC = () => {
   };
 
   const getPageAriaLabel = (page: number): string =>
-    translatePaginationAria(["page"], { page });
+    translateAria(["pagination", "page"], { page });
 
   return (
     <TableView
       className="body2"
       tableName={TableNames.LEAVE_REQUESTS_REPORT}
       ariaLabel={{
-        regionAriaLabel: translateAria(["tableRegion"]),
-        paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translatePaginationAria(["previousPage"]),
-        nextPageLabel: translatePaginationAria(["nextPage"]),
+        regionAriaLabel: translateAria([
+          "reports",
+          "leaveRequestsReportTable",
+          "tableRegion"
+        ]),
+        paginationAriaLabel: translateAria([
+          "reports",
+          "leaveRequestsReportTable",
+          "pagination"
+        ]),
+        previousPageLabel: translateAria(["pagination", "previousPage"]),
+        nextPageLabel: translateAria(["pagination", "nextPage"]),
         getPageAriaLabel
       }}
       headers={tableHeaders}
@@ -333,7 +339,11 @@ const LeaveRequestsReportTable: FC = () => {
           options: getYearDropdownOptions(years),
           value: reportsParams.year,
           onChange: handleYearChange,
-          ariaLabel: translateAria(["selectYear"])
+          ariaLabel: translateAria([
+            "reports",
+            "leaveRequestsReportTable",
+            "selectYear"
+          ])
         },
         exportButton: {
           children: translateText(["exportBtnTxt"]),
@@ -342,7 +352,11 @@ const LeaveRequestsReportTable: FC = () => {
       }}
       filter={{
         filterCount: selectedLeaveTypes.length + selectedStatuses.length,
-        filterButtonAriaLabel: translateAria(["filterButton"]),
+        filterButtonAriaLabel: translateAria([
+          "reports",
+          "leaveRequestsReportTable",
+          "filterButton"
+        ]),
         popoverId: "leave-requests-report-filter",
         filterContent: renderFilterContent
       }}

@@ -39,6 +39,15 @@ export interface DropdownListType {
   emoji?: string;
 }
 
+export interface YearOption {
+  label: string;
+  value: string;
+}
+
+export interface YearDropdownOption extends YearOption {
+  id: string;
+}
+
 export interface TimeZoneOption {
   label: string;
   value: string;

@@ -25,16 +25,12 @@ import { useGetLeaveTypes } from "~community/leave/api/LeaveTypesApi";
 import LeaveReportFilterBody from "~community/leave/components/molecules/LeaveReportFilterBody/LeaveReportFilterBody";
 import { SheetType } from "~community/leave/enums/LeaveReportEnums";
 import { useLeaveStore } from "~community/leave/store/store";
+import { FilterOption } from "~community/leave/types/LeaveReportTypes";
 import { downloadDataAsCSV } from "~community/leave/utils/leaveReport/exportReportUtils";
 
 const CustomAllocationsReportTable: FC = () => {
   const translateText = useTranslator("leaveModule", "leaveReports");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "reports",
-    "customAllocationsReportTable"
-  );
-  const translatePaginationAria = useTranslator("leaveAria", "pagination");
+  const translateAria = useTranslator("leaveAria");
 
   const [selectedLeaveTypes, setSelectedLeaveTypes] = useState<string[]>([]);
 
@@ -96,7 +92,7 @@ const CustomAllocationsReportTable: FC = () => {
       : [];
   }, [leaveTypes]);
 
-  const handleLeaveTypeFilter = (leaveType: { id: string; text: string }) => {
+  const handleLeaveTypeFilter = (leaveType: FilterOption) => {
     const updatedTypes = selectedLeaveTypes.includes(leaveType.text)
       ? selectedLeaveTypes.filter((type) => type !== leaveType.text)
       : [...selectedLeaveTypes, leaveType.text];
@@ -233,17 +229,25 @@ const CustomAllocationsReportTable: FC = () => {
   };
 
   const getPageAriaLabel = (page: number): string =>
-    translatePaginationAria(["page"], { page });
+    translateAria(["pagination", "page"], { page });
 
   return (
     <TableView
       className="body2"
       tableName={TableNames.CUSTOM_ALLOCATIONS_REPORT}
       ariaLabel={{
-        regionAriaLabel: translateAria(["tableRegion"]),
-        paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translatePaginationAria(["previousPage"]),
-        nextPageLabel: translatePaginationAria(["nextPage"]),
+        regionAriaLabel: translateAria([
+          "reports",
+          "customAllocationsReportTable",
+          "tableRegion"
+        ]),
+        paginationAriaLabel: translateAria([
+          "reports",
+          "customAllocationsReportTable",
+          "pagination"
+        ]),
+        previousPageLabel: translateAria(["pagination", "previousPage"]),
+        nextPageLabel: translateAria(["pagination", "nextPage"]),
         getPageAriaLabel
       }}
       headers={tableHeaders}
@@ -266,7 +270,11 @@ const CustomAllocationsReportTable: FC = () => {
           options: getYearDropdownOptions(years),
           value: reportsParams.year,
           onChange: handleYearChange,
-          ariaLabel: translateAria(["selectYear"])
+          ariaLabel: translateAria([
+            "reports",
+            "customAllocationsReportTable",
+            "selectYear"
+          ])
         },
         exportButton: {
           children: translateText(["exportBtnTxt"]),
@@ -275,7 +283,11 @@ const CustomAllocationsReportTable: FC = () => {
       }}
       filter={{
         filterCount: selectedLeaveTypes.length,
-        filterButtonAriaLabel: translateAria(["filterButton"]),
+        filterButtonAriaLabel: translateAria([
+          "reports",
+          "customAllocationsReportTable",
+          "filterButton"
+        ]),
         popoverId: "custom-allocations-report-filter",
         filterContent: renderFilterContent
       }}

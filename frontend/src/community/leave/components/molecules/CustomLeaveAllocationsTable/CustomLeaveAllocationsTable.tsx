@@ -45,12 +45,7 @@ const CustomLeaveAllocationsTable: React.FC<Props> = ({
   onSearchTermChange
 }) => {
   const translateText = useTranslator("leaveModule", "customLeave");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "entitlement",
-    "customLeaveAllocationTable"
-  );
-  const translatePaginationAria = useTranslator("leaveAria", "pagination");
+  const translateAria = useTranslator("leaveAria");
 
   const {
     selectedYear,
@@ -273,11 +268,20 @@ const CustomLeaveAllocationsTable: React.FC<Props> = ({
       className="body2"
       tableName={TableNames.CUSTOM_LEAVE_ALLOCATIONS}
       ariaLabel={{
-        regionAriaLabel: translateAria(["tableRegion"]),
-        paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translatePaginationAria(["previousPage"]),
-        nextPageLabel: translatePaginationAria(["nextPage"]),
-        getPageAriaLabel: (page) => translatePaginationAria(["page"], { page })
+        regionAriaLabel: translateAria([
+          "entitlement",
+          "customLeaveAllocationTable",
+          "tableRegion"
+        ]),
+        paginationAriaLabel: translateAria([
+          "entitlement",
+          "customLeaveAllocationTable",
+          "pagination"
+        ]),
+        previousPageLabel: translateAria(["pagination", "previousPage"]),
+        nextPageLabel: translateAria(["pagination", "nextPage"]),
+        getPageAriaLabel: (page) =>
+          translateAria(["pagination", "page"], { page })
       }}
       headers={tableHeaders}
       rows={transformToTableRows()}
@@ -301,12 +305,20 @@ const CustomLeaveAllocationsTable: React.FC<Props> = ({
           options: getYearDropdownOptions(getAdjacentYearsWithCurrent()),
           value: selectedYear,
           onChange: setSelectedYear,
-          ariaLabel: translateAria(["selectYear"])
+          ariaLabel: translateAria([
+            "entitlement",
+            "customLeaveAllocationTable",
+            "selectYear"
+          ])
         }
       }}
       filter={{
         filterCount: selectedLeaveTypes.length,
-        filterButtonAriaLabel: translateAria(["filterButton"]),
+        filterButtonAriaLabel: translateAria([
+          "entitlement",
+          "customLeaveAllocationTable",
+          "filterButton"
+        ]),
         popoverId: "custom-leave-allocations-filter",
         filterContent: renderFilterContent
       }}

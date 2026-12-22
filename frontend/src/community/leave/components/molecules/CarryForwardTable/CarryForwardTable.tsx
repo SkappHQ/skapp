@@ -29,12 +29,7 @@ const CarryForwardTable: FC<Props> = ({
   totalPage
 }) => {
   const translateTexts = useTranslator("leaveModule", "leaveCarryForward");
-  const translateAria = useTranslator(
-    "leaveAria",
-    "entitlement",
-    "carryForwardTable"
-  );
-  const translatePaginationAria = useTranslator("leaveAria", "pagination");
+  const translateAria = useTranslator("leaveAria");
 
   const { carryForwardPagination, setCarryForwardPagination } = useLeaveStore(
     (state) => state
@@ -54,7 +49,7 @@ const CarryForwardTable: FC<Props> = ({
   }));
 
   const getPageAriaLabel = (page: number): string =>
-    translatePaginationAria(["page"], { page });
+    translateAria(["pagination", "page"], { page });
 
   const handleExport = (): void => {
     downloadCarryForwardDataCSV(exportRows, headers);
@@ -65,10 +60,18 @@ const CarryForwardTable: FC<Props> = ({
       className="body2"
       tableName={TableNames.CARRY_FORWARD_BALANCES}
       ariaLabel={{
-        regionAriaLabel: translateAria(["tableRegion"]),
-        paginationAriaLabel: translateAria(["pagination"]),
-        previousPageLabel: translatePaginationAria(["previousPage"]),
-        nextPageLabel: translatePaginationAria(["nextPage"]),
+        regionAriaLabel: translateAria([
+          "entitlement",
+          "carryForwardTable",
+          "tableRegion"
+        ]),
+        paginationAriaLabel: translateAria([
+          "entitlement",
+          "carryForwardTable",
+          "pagination"
+        ]),
+        previousPageLabel: translateAria(["pagination", "previousPage"]),
+        nextPageLabel: translateAria(["pagination", "nextPage"]),
         getPageAriaLabel
       }}
       headers={tableHeaders}
