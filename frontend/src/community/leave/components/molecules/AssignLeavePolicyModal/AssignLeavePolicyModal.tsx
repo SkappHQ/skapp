@@ -131,10 +131,13 @@ const AssignLeavePolicyModal: FC<Props> = ({
 
   const isJoinDateOnly = isSriLankaLaw(selectedPolicy?.lawType);
 
+  const chosenEffectiveDateType =
+    selectedEffectiveDateType ??
+    (isEmployeeLoading ? undefined : defaultEffectiveDateType);
+
   const effectiveDateType = isJoinDateOnly
     ? EffectiveDateType.JOIN_DATE
-    : (selectedEffectiveDateType ??
-      (isEmployeeLoading ? undefined : defaultEffectiveDateType));
+    : chosenEffectiveDateType;
 
   const isJoinDateSelected = effectiveDateType === EffectiveDateType.JOIN_DATE;
 
