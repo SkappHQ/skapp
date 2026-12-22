@@ -412,7 +412,31 @@
         "waitingPeriodDaysLabel": "Number of waiting period days",
         "waitingPeriodDaysPlaceholder": "Enter days",
         "accrualCapDaysLabel": "Maximum balance (days)",
-        "accrualCapDaysPlaceholder": "Enter days"
+        "accrualCapDaysPlaceholder": "Enter days",
+        "lawLabel": "Statutory schedule",
+        "entitlementSchedule": {
+          "title": "Entitlement schedule",
+          "info": "Sets entitlement by service year and join date. Source: Shop & Office Employees Act, 1954",
+          "columns": {
+            "serviceYear": "Service year",
+            "joinedBetween": "Joined between",
+            "days": "Days",
+            "creditedOn": "Credited on"
+          },
+          "rows": {
+            "yearOneJoining": "Year 1 (joining)",
+            "yearTwo": "Year 2",
+            "yearThreeOnwards": "Year 3 onwards",
+            "anyDate": "Any date",
+            "joinedJanMar": "01 Jan - 31 Mar",
+            "joinedAprJun": "01 Apr - 30 Jun",
+            "joinedJulSep": "01 Jul - 30 Sep",
+            "joinedOctDec": "01 Oct - 31 Dec",
+            "creditedOnYearTwo": "1 Jan, year 2",
+            "creditedOnYearly": "1 Jan, yearly"
+          },
+          "example": "Example: joined 15 May → Year 1: 0 · Year 2: 10 · Year 3 onwards: 14"
+        }
       },
       "summary": {
         "basicInfoTitle": "Basic Info",
@@ -444,7 +468,8 @@
         "carryForwardTitle": "Carry Forward",
         "statusLabel": "Status",
         "activeStatus": "Active",
-        "inactiveStatus": "Inactive"
+        "inactiveStatus": "Inactive",
+        "lawLabel": "Statutory schedule"
       },
       "options": {
         "accrualFrequency": {
@@ -465,6 +490,10 @@
         "receiveAccruedTime": {
           "startOfPeriod": "At the start of the accrual period",
           "endOfPeriod": "At the end of the accrual period"
+        },
+        "law": {
+          "none": "None",
+          "sriLankaShopAndOfficeEmployeesAct": "Sri Lanka – Shop & Office Employees Act"
         }
       },
       "errors": {
@@ -537,7 +566,9 @@
       "colDays": "DAYS",
       "colBalance": "BALANCE",
       "saveBtnTxt": "Save",
-      "cancelBtnTxt": "Cancel"
+      "cancelBtnTxt": "Cancel",
+      "joinDateOnlyInfo": "This policy follows a statutory leave schedule. Entitlement is calculated from the employee’s join date, so the start date can’t be changed.",
+      "joinDateOnlyNotSetError": "Join date not set. Ask a People Admin to set it before assigning this policy."
     },
     "setJoinDateModal": {
       "title": "Set Join Date",

@@ -2,6 +2,7 @@ import { FC } from "react";
 
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import LeavePolicyStatusBadge from "~community/leave/components/molecules/LeavePolicyStatusBadge/LeavePolicyStatusBadge";
+import useLeaveLawOptions from "~community/leave/hooks/useLeaveLawOptions";
 import {
   AccrualFrequency,
   AccrualTiming,
@@ -9,7 +10,10 @@ import {
   LeavePolicyFormData,
   LeavePolicyWizardSteps
 } from "~community/leave/types/LeavePolicyTypes";
-import { formatCarryoverExpiryDate } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
+import {
+  formatCarryoverExpiryDate,
+  isSriLankaLaw
+} from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 
 import SummaryCard from "./SummaryCard";
 import SummaryItem from "./SummaryItem";
@@ -40,6 +44,10 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
     "createPolicy",
     "options"
   );
+
+  const lawOptions = useLeaveLawOptions();
+
+  const isSriLankaLawPolicy = isSriLankaLaw(formData.lawType);
 
   const accrualFrequencyOptions = [
     {
@@ -139,6 +147,12 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
         title={translateText(["summary", "entitlementSetupTitle"])}
         onEdit={() => onEdit(LeavePolicyWizardSteps.ENTITLEMENT_SETUP)}
       >
+        {formData.isAnnualLeaveType && (
+          <SummaryItem
+            label={translateText(["summary", "lawLabel"])}
+            value={getOptionLabel(lawOptions, formData.lawType)}
+          />
+        )}
         <SummaryItem
           label={translateText(["summary", "accrualRateLabel"])}
           value={
@@ -156,16 +170,18 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
             formData.accrualFrequency
           )}
         />
-        <SummaryItem
-          label={translateText(["summary", "waitingPeriodLabel"])}
-          value={
-            formData.hasWaitingPeriod && formData.waitingPeriodDays
-              ? translateText(["summary", "waitingPeriodDaysValue"], {
-                  days: formData.waitingPeriodDays
-                })
-              : translateText(["summary", "waitingPeriodNo"])
-          }
-        />
+        {!isSriLankaLawPolicy && (
+          <SummaryItem
+            label={translateText(["summary", "waitingPeriodLabel"])}
+            value={
+              formData.hasWaitingPeriod && formData.waitingPeriodDays
+                ? translateText(["summary", "waitingPeriodDaysValue"], {
+                    days: formData.waitingPeriodDays
+                  })
+                : translateText(["summary", "waitingPeriodNo"])
+            }
+          />
+        )}
         <SummaryItem
           label={translateText(["summary", "accrualCapLabel"])}
           value={
@@ -183,14 +199,16 @@ const SummaryStep: FC<Props> = ({ formData, onEdit }) => {
             formData.receiveAccruedTime
           )}
         />
-        <SummaryItem
-          label={translateText(["summary", "firstAccrualLabel"])}
-          value={
-            getOptionLabel(firstAccrualOptions, formData.firstAccrual).split(
-              ","
-            )[0]
-          }
-        />
+        {!isSriLankaLawPolicy && (
+          <SummaryItem
+            label={translateText(["summary", "firstAccrualLabel"])}
+            value={
+              getOptionLabel(firstAccrualOptions, formData.firstAccrual).split(
+                ","
+              )[0]
+            }
+          />
+        )}
       </SummaryCard>
 
       {formData.canCarryOver && (

@@ -158,9 +158,14 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 		LocalDate today = timeZoneService.currentOrganizationDate();
 		MonthDay cycleAnchor = resolveCycleAnchor();
 		int resolvedYear = resolveCycleYear(year, today, cycleAnchor);
+		LocalDate cycleEndDate = PolicyLeaveAccrualUtil.resolveCycle(resolvedYear, cycleAnchor).getEndDate();
 
 		List<EmployeeLeavePolicy> assignments = employeeLeavePolicyDao
-			.findByEmployeeIdAndStatusOrderByPolicyNameAsc(employeeId, EmployeeLeavePolicyStatus.ACTIVE);
+			.findByEmployeeIdAndStatusOrderByPolicyNameAsc(employeeId, EmployeeLeavePolicyStatus.ACTIVE)
+			.stream()
+			.filter(assignment -> !PolicyLeaveAccrualUtil.isInLawWaitingPeriod(assignment.getPolicy(),
+					assignment.getEffectiveFrom(), cycleEndDate))
+			.toList();
 		Map<Long, PolicyLeaveBalanceDto> balancesByAssignment = calculateBalancesForYear(employeeId, assignments, year);
 
 		List<EmployeePolicyBalanceResponseDto> balances = assignments.stream()
@@ -1075,10 +1080,8 @@ public class PolicyLeaveServiceImpl implements PolicyLeaveService {
 
 	private float accruedInCycle(EmployeeLeavePolicy assignment, PolicyLeaveDateWindowDto cycle, LocalDate asOf) {
 		LeavePolicy policy = assignment.getPolicy();
-		LocalDate accrualStartDate = PolicyLeaveAccrualUtil.resolveAccrualStartDate(policy,
-				assignment.getEffectiveFrom());
-		return PolicyLeaveAccrualUtil
-			.roundToHalfDay(PolicyLeaveAccrualUtil.accruedWithinCycle(policy, accrualStartDate, cycle, asOf));
+		return PolicyLeaveAccrualUtil.roundToHalfDay(
+				PolicyLeaveAccrualUtil.accruedWithinCycle(policy, assignment.getEffectiveFrom(), cycle, asOf));
 	}
 
 	private Map<Long, PolicyLeaveUsageLookup> buildUsageLookups(Long employeeId, List<EmployeeLeavePolicy> assignments,

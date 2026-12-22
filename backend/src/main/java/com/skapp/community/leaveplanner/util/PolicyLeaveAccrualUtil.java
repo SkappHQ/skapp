@@ -1,28 +1,42 @@
 package com.skapp.community.leaveplanner.util;
 
 import com.skapp.community.common.util.DateTimeUtils;
+import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.type.AccrualFrequency;
 import com.skapp.community.leaveplanner.type.AccrualTiming;
 import com.skapp.community.leaveplanner.type.FirstAccrualType;
+import com.skapp.community.leaveplanner.type.LeaveLawType;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.IsoFields;
 
 @Slf4j
 @UtilityClass
 public class PolicyLeaveAccrualUtil {
 
 	public static LocalDate resolveAccrualStartDate(LeavePolicy policy, LocalDate effectiveFrom) {
+		if (isSriLankaLaw(policy)) {
+			return DateTimeUtils.CALENDAR_YEAR_START.atYear(effectiveFrom.getYear() + 1);
+		}
 		Integer waitingPeriodDays = policy.getWaitingPeriodDays();
 		if (waitingPeriodDays == null || waitingPeriodDays <= 0) {
 			return effectiveFrom;
 		}
 		return effectiveFrom.plusDays(waitingPeriodDays);
+	}
+
+	public static boolean isSriLankaLaw(LeavePolicy policy) {
+		return policy.getLawType() == LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT;
+	}
+
+	public static boolean isInLawWaitingPeriod(LeavePolicy policy, LocalDate effectiveFrom, LocalDate cycleEndDate) {
+		return isSriLankaLaw(policy) && cycleEndDate.isBefore(resolveAccrualStartDate(policy, effectiveFrom));
 	}
 
 	public static PolicyLeaveDateWindowDto resolveCycle(int year, MonthDay cycleStart) {
@@ -36,16 +50,21 @@ public class PolicyLeaveAccrualUtil {
 		return resolveCycle(year, anchor);
 	}
 
-	private static float accruedUpTo(LeavePolicy policy, LocalDate accrualStartDate, LocalDate asOf) {
+	private static boolean creditsAtPeriodStart(LeavePolicy policy) {
+		return isSriLankaLaw(policy) || policy.getAccrualTiming() == AccrualTiming.PERIOD_START;
+	}
+
+	private static float accruedUpTo(LeavePolicy policy, LocalDate effectiveFrom, LocalDate asOf) {
 		if (policy.getAccrualDays() == null || policy.getFrequency() == null) {
 			return 0f;
 		}
+		LocalDate accrualStartDate = resolveAccrualStartDate(policy, effectiveFrom);
 		if (asOf.isBefore(accrualStartDate)) {
 			return 0f;
 		}
 
 		float accrualDays = policy.getAccrualDays();
-		boolean creditAtPeriodStart = policy.getAccrualTiming() == AccrualTiming.PERIOD_START;
+		boolean creditAtPeriodStart = creditsAtPeriodStart(policy);
 		boolean prorateFirstPeriod = policy.getFirstAccrual() != FirstAccrualType.FULL;
 
 		float total = 0f;
@@ -56,7 +75,11 @@ public class PolicyLeaveAccrualUtil {
 
 		while (!creditDate.isAfter(asOf)) {
 			float credited = accrualDays;
-			if (isFirstPeriod && prorateFirstPeriod) {
+			if (isFirstPeriod && isSriLankaLaw(policy)) {
+				int joinQuarter = effectiveFrom.get(IsoFields.QUARTER_OF_YEAR) - 1;
+				credited = LeavePolicyConstant.SRI_LANKA_YEAR_TWO_DAYS_BY_JOIN_QUARTER.get(joinQuarter);
+			}
+			else if (isFirstPeriod && prorateFirstPeriod) {
 				credited = accrualDays * proration(period, accrualStartDate);
 			}
 			total += credited;
@@ -75,15 +98,15 @@ public class PolicyLeaveAccrualUtil {
 		return total;
 	}
 
-	public static float accruedWithinCycle(LeavePolicy policy, LocalDate accrualStartDate,
-			PolicyLeaveDateWindowDto cycle, LocalDate asOf) {
-		LocalDate lastCreditDate = policy.getAccrualTiming() == AccrualTiming.PERIOD_START ? asOf : asOf.minusDays(1);
+	public static float accruedWithinCycle(LeavePolicy policy, LocalDate effectiveFrom, PolicyLeaveDateWindowDto cycle,
+			LocalDate asOf) {
+		LocalDate lastCreditDate = creditsAtPeriodStart(policy) ? asOf : asOf.minusDays(1);
 		LocalDate windowEnd = lastCreditDate.isBefore(cycle.getEndDate()) ? lastCreditDate : cycle.getEndDate();
 		if (windowEnd.isBefore(cycle.getStartDate())) {
 			return 0f;
 		}
-		float upToWindowEnd = accruedUpTo(policy, accrualStartDate, windowEnd);
-		float upToCycleStart = accruedUpTo(policy, accrualStartDate, cycle.getStartDate().minusDays(1));
+		float upToWindowEnd = accruedUpTo(policy, effectiveFrom, windowEnd);
+		float upToCycleStart = accruedUpTo(policy, effectiveFrom, cycle.getStartDate().minusDays(1));
 		return Math.max(0f, upToWindowEnd - upToCycleStart);
 	}
 
@@ -168,8 +191,7 @@ public class PolicyLeaveAccrualUtil {
 
 	private static float accrualAllocationAsOf(LeavePolicy policy, LocalDate effectiveFrom,
 			PolicyLeaveDateWindowDto cycle, LocalDate asOf) {
-		LocalDate accrualStartDate = resolveAccrualStartDate(policy, effectiveFrom);
-		return applyAccrualCap(policy, roundToHalfDay(accruedWithinCycle(policy, accrualStartDate, cycle, asOf)));
+		return applyAccrualCap(policy, roundToHalfDay(accruedWithinCycle(policy, effectiveFrom, cycle, asOf)));
 	}
 
 	private static float proration(PolicyLeaveDateWindowDto period, LocalDate accrualStartDate) {

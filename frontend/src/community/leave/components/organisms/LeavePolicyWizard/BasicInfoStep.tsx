@@ -5,8 +5,11 @@ import { ChangeEvent, FC } from "react";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { getEmoji } from "~community/common/utils/commonUtil";
 import { useGetPolicyLeaveTypes } from "~community/leave/api/PolicyLeaveTypeApi";
+import { SRI_LANKA_LAW_RESET_VALUES } from "~community/leave/constants/leavePolicyConstants";
 import { UNPAGINATED_SIZE } from "~community/leave/constants/policyLeaveTypeConstants";
+import { LeaveTypes } from "~community/leave/types/CustomLeaveAllocationTypes";
 import { LeavePolicyFormData } from "~community/leave/types/LeavePolicyTypes";
+import { isSriLankaLaw } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 
 import WizardSection from "./WizardSection";
 
@@ -42,11 +45,19 @@ const BasicInfoStep: FC<Props> = ({ formData, onChange, errors, touched }) => {
   const leaveTypeError = touched.leaveType ? errors.leaveType : undefined;
 
   const handleLeaveTypeChange = (value: string): void => {
+    const selectedLeaveType = policyLeaveTypes?.items.find(
+      (leaveType) => String(leaveType.id) === value
+    );
+    const isAnnualLeaveType = selectedLeaveType?.name === LeaveTypes.ANNUAL;
+    const shouldResetLaw =
+      !isAnnualLeaveType && isSriLankaLaw(formData.lawType);
     onChange({
       leaveType: value,
       leaveTypeName:
         leaveTypeOptions.find((option) => option.value === value)?.label ??
-        value
+        value,
+      isAnnualLeaveType,
+      ...(shouldResetLaw ? SRI_LANKA_LAW_RESET_VALUES : {})
     });
   };
 
