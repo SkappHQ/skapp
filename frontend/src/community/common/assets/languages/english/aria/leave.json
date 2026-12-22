@@ -84,6 +84,13 @@
       "previousPage": "Previous page",
       "nextPage": "Next page",
       "page": "Page {{page}}"
+    },
+    "carryForwardTable": {
+      "tableRegion": "Carry forward balances table",
+      "pagination": "Carry forward balances pagination",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "page": "Page {{page}}"
     }
   },
   "leaveTypeCard": {
