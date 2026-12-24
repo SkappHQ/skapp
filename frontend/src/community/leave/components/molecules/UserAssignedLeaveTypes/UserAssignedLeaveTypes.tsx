@@ -189,7 +189,7 @@ const UserAssignedLeaveTypes: FC<Props> = ({ employeeId, pageSize }) => {
             padding: "0.938rem 1.5rem",
             mt: "1.5rem",
             mr: 2,
-            height: "14.375rem",
+            minHeight: "14.375rem",
             alignSelf: "center",
             backgroundColor: theme.palette.grey[100]
           }}
@@ -207,6 +207,7 @@ const UserAssignedLeaveTypes: FC<Props> = ({ employeeId, pageSize }) => {
             <TableEmptyScreen
               title={translateText(["emptyCards"])}
               description={translateText(["emptyCardsDesc"])}
+              customStyles={{ wrapper: { height: "auto" } }}
             >
               <NoDataIcon />
             </TableEmptyScreen>
