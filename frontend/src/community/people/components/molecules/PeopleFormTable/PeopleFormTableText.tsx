@@ -10,9 +10,14 @@ import useIsTruncated from "~community/common/hooks/useIsTruncated";
 interface Props {
   children: ReactNode;
   sx: SxProps<Theme>;
+  placement?: TooltipPlacement;
 }
 
-const PeopleFormTableText: FC<Props> = ({ children, sx }) => {
+const PeopleFormTableText: FC<Props> = ({
+  children,
+  sx,
+  placement = TooltipPlacement.TOP
+}) => {
   const { isTruncated, setElement } = useIsTruncated(String(children));
 
   if (typeof children !== "string" && typeof children !== "number") {
@@ -23,7 +28,7 @@ const PeopleFormTableText: FC<Props> = ({ children, sx }) => {
     <StyledTooltip
       arrow
       title={children}
-      placement={TooltipPlacement.TOP}
+      placement={placement}
       disableFocusListener
       disableHoverListener={!isTruncated}
       disableTouchListener

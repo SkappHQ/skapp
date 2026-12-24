@@ -1,20 +1,15 @@
-import {
-  Box,
-  SelectChangeEvent,
-  Stack,
-  Theme,
-  Typography,
-  useTheme
-} from "@mui/material";
-import { FC, useEffect, useState } from "react";
+import { Box, SelectChangeEvent, Stack, Theme, useTheme } from "@mui/material";
+import { FC } from "react";
 
 import { useAuth } from "~community/auth/providers/AuthProvider";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
 import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
+import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { AdminTypes } from "~community/common/types/AuthTypes";
+import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 import { MAX_NUM_OF_SUPERVISORS_PER_TEAM } from "~community/people/constants/configs";
 import { MemberTypes } from "~community/people/enums/TeamEnums";
 import { EmployeeDataType } from "~community/people/types/EmployeeTypes";
@@ -23,7 +18,6 @@ import { TeamMemberTypes } from "~community/people/types/TeamTypes";
 import styles from "./styles";
 
 interface Props {
-  id: string;
   employeeData: EmployeeDataType;
   userType: MemberTypes.MEMBER | MemberTypes.SUPERVISOR;
   teamMembers: TeamMemberTypes;
@@ -31,14 +25,12 @@ interface Props {
 }
 
 const AddTeamMemberRow: FC<Props> = ({
-  id,
   employeeData,
   userType,
   teamMembers,
   setTeamMembers
 }) => {
   const translateText = useTranslator("peopleModule", "teams");
-  const translateAria = useTranslator("peopleAria", "teams", "modal");
 
   const theme: Theme = useTheme();
   const classes = styles(theme);
@@ -48,11 +40,6 @@ const AddTeamMemberRow: FC<Props> = ({
   const { user } = useAuth();
 
   const isAdmin = user?.roles?.includes(AdminTypes.PEOPLE_ADMIN);
-
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const [selectedUserType, setSelectedUserType] =
-    useState<MemberTypes>(userType);
-  const [showOverlay, setShowOverlay] = useState<boolean>(false);
 
   const itemList = [
     { label: MemberTypes.MEMBER, value: MemberTypes.MEMBER },
@@ -84,7 +71,6 @@ const AddTeamMemberRow: FC<Props> = ({
           supervisor: [...updatedSupervisors, employeeData],
           members: updatedMembers
         });
-        setSelectedUserType(newValue);
       } else if (updatedSupervisors?.length >= 3) {
         setToastMessage({
           open: true,
@@ -104,15 +90,12 @@ const AddTeamMemberRow: FC<Props> = ({
           members: [...updatedMembers, employeeData],
           supervisor: updatedSupervisors
         });
-        setSelectedUserType(newValue);
       }
     }
-    setShowOverlay(false);
   };
 
-  useEffect(() => {
-    setSelectedUserType(userType);
-  }, [userType]);
+  const jobDetails =
+    `${employeeData?.jobLevel ?? ""} ${employeeData?.jobRole ?? ""}`.trim();
 
   return (
     <Stack
@@ -140,15 +123,18 @@ const AddTeamMemberRow: FC<Props> = ({
             }}
           />
         </Box>
-        <Typography sx={classes.jobTitle}>
-          {`${employeeData?.jobLevel ?? ""} ${employeeData?.jobRole ?? ""}`}
-        </Typography>
+        <PeopleFormTableText
+          sx={classes.jobTitle}
+          placement={TooltipPlacement.BOTTOM}
+        >
+          {jobDetails}
+        </PeopleFormTableText>
       </Stack>
       <RoundedSelect
         id="add-team-member-type-select"
         onChange={setUserType}
         options={itemList}
-        value={selectedUserType}
+        value={userType}
         disabled={!isAdmin}
         customStyles={{
           select: {

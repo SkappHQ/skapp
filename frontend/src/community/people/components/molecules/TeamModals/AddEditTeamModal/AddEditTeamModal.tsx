@@ -291,6 +291,12 @@ const AddEditTeamModal = ({
     setCurrentTeamFormData(values);
   }, [setCurrentTeamFormData, values]);
 
+  const mapEmployeeJobDetails = (employee: EmployeeType) => ({
+    ...employee,
+    jobRole: employee.jobFamily?.name,
+    jobLevel: employee.jobTitle?.name
+  });
+
   useEffect(() => {
     if (
       teamModalType === TeamModelTypes.EDIT_TEAM &&
@@ -298,8 +304,14 @@ const AddEditTeamModal = ({
       !tempTeamDetails
     ) {
       setFieldValue("teamName", currentEditingTeam?.teamName);
-      setFieldValue("teamMembers", currentEditingTeam?.teamMembers);
-      setFieldValue("teamSupervisors", currentEditingTeam?.supervisors);
+      setFieldValue(
+        "teamMembers",
+        currentEditingTeam.teamMembers.map(mapEmployeeJobDetails)
+      );
+      setFieldValue(
+        "teamSupervisors",
+        currentEditingTeam.supervisors.map(mapEmployeeJobDetails)
+      );
     } else if (
       teamModalType === TeamModelTypes.EDIT_TEAM &&
       currentEditingTeam &&
@@ -400,24 +412,20 @@ const AddEditTeamModal = ({
             className="pr-0.5 mt-3 max-h-[20vh] overflow-auto flex flex-col gap-3"
             id={values.teamMembers?.length > 0 ? "team-members-list" : ""}
           >
-            {values?.teamSupervisors?.map(
-              (employee: EmployeeDataType, index) => (
-                <AddTeamMemberRow
-                  id={"supervisor-".concat(index.toString())}
-                  key={employee?.employeeId}
-                  userType={MemberTypes.SUPERVISOR}
-                  employeeData={employee}
-                  teamMembers={{
-                    supervisor: values.teamSupervisors,
-                    members: values.teamMembers
-                  }}
-                  setTeamMembers={setTeamMembers}
-                />
-              )
-            )}
-            {values.teamMembers.map((employee: EmployeeDataType, index) => (
+            {values?.teamSupervisors?.map((employee: EmployeeDataType) => (
               <AddTeamMemberRow
-                id={"member-".concat(index.toString())}
+                key={employee?.employeeId}
+                userType={MemberTypes.SUPERVISOR}
+                employeeData={employee}
+                teamMembers={{
+                  supervisor: values.teamSupervisors,
+                  members: values.teamMembers
+                }}
+                setTeamMembers={setTeamMembers}
+              />
+            ))}
+            {values.teamMembers.map((employee: EmployeeDataType) => (
+              <AddTeamMemberRow
                 key={employee?.employeeId}
                 userType={MemberTypes.MEMBER}
                 employeeData={employee}

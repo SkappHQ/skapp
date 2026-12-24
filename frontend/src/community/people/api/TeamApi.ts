@@ -31,11 +31,19 @@ export const useGetAllTeams = (): UseQueryResult<TeamType[]> => {
       return data?.data?.results?.map((team: TeamResponseType) => {
         const supervisors = team?.employees
           ?.filter((employee) => employee?.isSupervisor)
-          .map((employee) => employee?.employee);
+          .map(({ employee, jobFamily, jobTitle }) => ({
+            ...employee,
+            jobFamily,
+            jobTitle
+          }));
 
         const teamMembers = team?.employees
           ?.filter((employee) => !employee?.isSupervisor)
-          .map((employee) => employee?.employee);
+          .map(({ employee, jobFamily, jobTitle }) => ({
+            ...employee,
+            jobFamily,
+            jobTitle
+          }));
 
         return {
           teamId: team?.teamId,
