@@ -1,6 +1,12 @@
 import { Theme } from "@mui/material/styles";
 
 export const styles = (theme: Theme) => ({
+  wrapper: {
+    width: "100%",
+    minHeight: "28.1875rem",
+    backgroundColor: theme.palette.grey[100],
+    borderRadius: "0.5rem"
+  },
   stackContainer: {
     width: "100%",
     overflowX: "auto",
@@ -28,6 +34,7 @@ export const styles = (theme: Theme) => ({
     backgroundColor: theme.palette.grey[100]
   },
   paginationContainer: {
+    marginTop: "auto",
     pb: "0.938rem",
     backgroundColor: theme.palette.grey[100],
     borderRadius: "0rem 0rem 0.5rem 0.5rem"
