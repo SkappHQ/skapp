@@ -32,7 +32,7 @@ const LeavePolicies: NextPage = () => {
     null
   );
 
-  const showTopActionButtons = canManagePolicies && !isPoliciesEmpty;
+  const showCreatePolicyButton = canManagePolicies && !isPoliciesEmpty;
 
   const handleSelectPolicyType = (policyType: PolicyType): void => {
     setIsPolicyTypeModalOpen(false);
@@ -67,11 +67,11 @@ const LeavePolicies: NextPage = () => {
       pageHead={translateText(["pageHead"])}
       title={translateText(["title"])}
       primaryButtonText={
-        showTopActionButtons ? translateText(["createPolicyBtnTxt"]) : undefined
+        showCreatePolicyButton && translateText(["createPolicyBtnTxt"])
       }
-      secondaryBtnText={
-        showTopActionButtons ? translateText(["bulkAssignBtnTxt"]) : undefined
-      }
+      {...(canManagePolicies && {
+        secondaryBtnText: translateText(["bulkAssignBtnTxt"])
+      })}
       secondaryBtnVariant="tertiary"
       secondaryBtnIconName={IconName.EXPORT_ARROW_ICON}
       onPrimaryButtonClick={() => setIsPolicyTypeModalOpen(true)}
