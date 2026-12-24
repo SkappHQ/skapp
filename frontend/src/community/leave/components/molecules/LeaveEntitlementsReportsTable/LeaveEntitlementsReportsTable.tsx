@@ -210,7 +210,7 @@ const LeaveEntitlementsReportsTable: FC = () => {
   };
 
   return (
-    <>
+    <Stack sx={classes.wrapper}>
       <Stack sx={classes.headerStack}>
         <Box>
           <RoundedSelect
@@ -333,7 +333,7 @@ const LeaveEntitlementsReportsTable: FC = () => {
           </ButtonV2>
         </Stack>
       </Stack>
-    </>
+    </Stack>
   );
 };
 

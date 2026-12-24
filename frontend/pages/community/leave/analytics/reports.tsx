@@ -78,7 +78,7 @@ const LeaveReportPage: NextPage = () => {
       isBackButtonVisible={true}
       isDividerVisible={true}
     >
-      <UpgradeOverlay>
+      <UpgradeOverlay customContainerStyles={{ overflow: "visible" }}>
         <>
           <Stack
             sx={{
