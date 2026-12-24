@@ -1,11 +1,4 @@
-import {
-  Box,
-  SelectChangeEvent,
-  Stack,
-  Theme,
-  Typography,
-  useTheme
-} from "@mui/material";
+import { Box, SelectChangeEvent, Stack, Theme, useTheme } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 
 import { useAuth } from "~community/auth/providers/AuthProvider";
@@ -15,6 +8,7 @@ import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { AdminTypes } from "~community/common/types/AuthTypes";
+import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 import { MAX_NUM_OF_SUPERVISORS_PER_TEAM } from "~community/people/constants/configs";
 import { MemberTypes } from "~community/people/enums/TeamEnums";
 import { EmployeeDataType } from "~community/people/types/EmployeeTypes";
@@ -114,6 +108,9 @@ const AddTeamMemberRow: FC<Props> = ({
     setSelectedUserType(userType);
   }, [userType]);
 
+  const jobDetails =
+    `${employeeData?.jobLevel ?? ""} ${employeeData?.jobRole ?? ""}`.trim();
+
   return (
     <Stack
       width={"100%"}
@@ -140,9 +137,9 @@ const AddTeamMemberRow: FC<Props> = ({
             }}
           />
         </Box>
-        <Typography sx={classes.jobTitle}>
-          {`${employeeData?.jobLevel ?? ""} ${employeeData?.jobRole ?? ""}`}
-        </Typography>
+        <PeopleFormTableText sx={classes.jobTitle}>
+          {jobDetails}
+        </PeopleFormTableText>
       </Stack>
       <RoundedSelect
         id="add-team-member-type-select"

@@ -65,6 +65,7 @@ import com.skapp.community.peopleplanner.payload.response.JobTitleResponseDetail
 import com.skapp.community.peopleplanner.payload.response.TeamBasicDetailsResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TeamDetailResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TeamEmployeeResponseDto;
+import com.skapp.community.peopleplanner.payload.response.TeamMemberResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TeamResponseDto;
 import org.mapstruct.InheritConfiguration;
 import org.mapstruct.Mapper;
@@ -85,6 +86,10 @@ public interface PeopleMapper {
 	TeamResponseDto teamToTeamResponseDto(Team team);
 
 	List<TeamResponseDto> teamListToTeamResponseDtoList(List<Team> teams);
+
+	@Mapping(target = "jobFamily", source = "employee.jobFamily")
+	@Mapping(target = "jobTitle", source = "employee.jobTitle")
+	TeamMemberResponseDto employeeTeamToTeamMemberResponseDto(EmployeeTeam employeeTeam);
 
 	@Mapping(target = "workLocations", ignore = true)
 	Holiday holidayDtoToHoliday(HolidayRequestDto holidayRequestDto);

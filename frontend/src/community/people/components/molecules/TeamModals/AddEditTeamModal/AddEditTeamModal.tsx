@@ -291,6 +291,12 @@ const AddEditTeamModal = ({
     setCurrentTeamFormData(values);
   }, [setCurrentTeamFormData, values]);
 
+  const mapEmployeeJobDetails = (employee: EmployeeType) => ({
+    ...employee,
+    jobRole: employee.jobFamily?.name,
+    jobLevel: employee.jobTitle?.name
+  });
+
   useEffect(() => {
     if (
       teamModalType === TeamModelTypes.EDIT_TEAM &&
@@ -298,8 +304,14 @@ const AddEditTeamModal = ({
       !tempTeamDetails
     ) {
       setFieldValue("teamName", currentEditingTeam?.teamName);
-      setFieldValue("teamMembers", currentEditingTeam?.teamMembers);
-      setFieldValue("teamSupervisors", currentEditingTeam?.supervisors);
+      setFieldValue(
+        "teamMembers",
+        currentEditingTeam.teamMembers.map(mapEmployeeJobDetails)
+      );
+      setFieldValue(
+        "teamSupervisors",
+        currentEditingTeam.supervisors.map(mapEmployeeJobDetails)
+      );
     } else if (
       teamModalType === TeamModelTypes.EDIT_TEAM &&
       currentEditingTeam &&
