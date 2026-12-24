@@ -5,6 +5,7 @@ import { useAuth } from "~community/auth/providers/AuthProvider";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
 import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
+import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
 import { AdminTypes } from "~community/common/types/AuthTypes";
@@ -137,7 +138,10 @@ const AddTeamMemberRow: FC<Props> = ({
             }}
           />
         </Box>
-        <PeopleFormTableText sx={classes.jobTitle}>
+        <PeopleFormTableText
+          sx={classes.jobTitle}
+          placement={TooltipPlacement.BOTTOM}
+        >
           {jobDetails}
         </PeopleFormTableText>
       </Stack>
