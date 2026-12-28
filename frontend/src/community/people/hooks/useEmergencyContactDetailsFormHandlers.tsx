@@ -46,9 +46,23 @@ const useEmergencyContactDetailsFormHandlers = (
     };
   }, [employee, countryCode, contactType]);
 
+  const secondaryContact = employee?.emergency?.secondaryEmergencyContact;
+
+  const hasSecondaryContact = Boolean(
+    secondaryContact?.name?.trim() ||
+    secondaryContact?.relationship ||
+    secondaryContact?.contactNo?.split(" ")[1]
+  );
+
+  const isContactRequired =
+    contactType === "primaryEmergencyContact" && hasSecondaryContact;
+
   const formik = useFormik({
     initialValues,
-    validationSchema: employeeEmergencyContactDetailsValidation(translateText),
+    validationSchema: employeeEmergencyContactDetailsValidation(
+      translateText,
+      isContactRequired
+    ),
     onSubmit: () => {},
     validateOnChange: false,
     validateOnBlur: true,

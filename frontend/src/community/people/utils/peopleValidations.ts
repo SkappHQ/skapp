@@ -33,13 +33,16 @@ type TranslatorFunctionType = (
 ) => string;
 
 const conditionalRequired = (
-  dependentFields: string[]
+  dependentFields: string[],
+  isAlwaysRequired?: boolean
 ): Yup.TestFunction<any> => {
   return function (value) {
-    const shouldRequire = dependentFields.some((field) => {
-      const fieldValue = this.parent[field];
-      return fieldValue && fieldValue.trim() !== "";
-    });
+    const shouldRequire =
+      isAlwaysRequired ||
+      dependentFields.some((field) => {
+        const fieldValue = this.parent[field];
+        return fieldValue && fieldValue.trim() !== "";
+      });
 
     if (shouldRequire) {
       return value && value.trim() !== "";
@@ -50,20 +53,21 @@ const conditionalRequired = (
 };
 
 export const employeeEmergencyContactDetailsValidation = (
-  translator: TranslatorFunctionType
+  translator: TranslatorFunctionType,
+  isContactRequired?: boolean
 ) =>
   Yup.object({
     name: Yup.string().test(
       "conditional-required",
       translator(["requireNameError"]),
-      conditionalRequired(["contactNo", "relationship"])
+      conditionalRequired(["contactNo", "relationship"], isContactRequired)
     ),
     relationship: Yup.string().nullable(),
     contactNo: Yup.string()
       .test(
         "conditional-required",
         translator(["requirePhoneError"]),
-        conditionalRequired(["name", "relationship"])
+        conditionalRequired(["name", "relationship"], isContactRequired)
       )
       .max(
         characterLengths.PHONE_NUMBER_LENGTH_MAX,
