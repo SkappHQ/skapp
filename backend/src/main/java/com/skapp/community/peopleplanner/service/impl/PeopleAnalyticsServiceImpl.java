@@ -136,7 +136,8 @@ public class PeopleAnalyticsServiceImpl implements PeopleAnalyticsService {
 
 		jobFamilyOverviewDtos.forEach(jobFamily -> {
 			Long jobFamilyId = jobFamily.getJobFamilyId();
-			List<JobTitleOverviewDto> jobTitleOverviews = jobFamilyDao.getJobTitlesByJobFamily(jobFamilyId);
+			List<JobTitleOverviewDto> jobTitleOverviews = jobFamilyDao.getJobTitlesByJobFamily(jobFamilyId,
+					peopleAnalyticsFilterDto.getTeams());
 			jobFamily.setJobTitleOverview(jobTitleOverviews);
 		});
 
