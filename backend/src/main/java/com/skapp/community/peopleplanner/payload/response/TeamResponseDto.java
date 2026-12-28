@@ -11,6 +11,6 @@ public class TeamResponseDto {
 
 	private String teamName;
 
-	private List<EmployeeTeamResponseDto> employees;
+	private List<TeamMemberResponseDto> employees;
 
 }

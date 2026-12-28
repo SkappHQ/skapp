@@ -511,6 +511,7 @@ export interface EmployeeType {
     jobLevelId: number;
     name: string;
   };
+  jobTitle?: JobTitles;
   accountStatus?: string;
   email?: string;
   authPic?: string;
