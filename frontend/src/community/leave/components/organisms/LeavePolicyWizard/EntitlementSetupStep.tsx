@@ -8,7 +8,7 @@ import { FULL_MONTH_DATE_FORMAT } from "~community/common/constants/timeConstant
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import SriLankaEntitlementSchedule from "~community/leave/components/molecules/SriLankaEntitlementSchedule/SriLankaEntitlementSchedule";
 import {
-  SRI_LANKA_ACCRUAL_DAYS,
+  SRI_LANKA_LAW_APPLY_VALUES,
   SRI_LANKA_LAW_RESET_VALUES
 } from "~community/leave/constants/leavePolicyConstants";
 import useLeaveLawOptions from "~community/leave/hooks/useLeaveLawOptions";
@@ -63,19 +63,7 @@ const EntitlementSetupStep: FC<Props> = ({
 
   const handleLawChange = (value: string) => {
     if (isSriLankaLaw(value)) {
-      onChange({
-        lawType: value,
-        accrualDays: String(SRI_LANKA_ACCRUAL_DAYS),
-        accrualFrequency: AccrualFrequency.YEARLY,
-        hasWaitingPeriod: false,
-        waitingPeriodDays: "",
-        hasAccrualCap: false,
-        accrualCapDays: "",
-        canCarryOver: false,
-        carryoverExpiryDate: "",
-        maxCarryOverDays: "",
-        receiveAccruedTime: AccrualTiming.PERIOD_START
-      });
+      onChange(SRI_LANKA_LAW_APPLY_VALUES);
       setCarryoverExpiryDate(undefined);
       return;
     }

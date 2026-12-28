@@ -4,6 +4,7 @@ import {
 } from "~community/common/constants/errorMessageKeys";
 import { DateFormatType } from "~community/common/constants/timeConstants";
 import {
+  AccrualFrequency,
   AccrualTiming,
   FirstAccrualType,
   LeaveLawType,
@@ -44,6 +45,20 @@ export const SRI_LANKA_JOIN_QUARTER_LABEL_KEYS = [
   "joinedJulSep",
   "joinedOctDec"
 ];
+
+export const SRI_LANKA_LAW_APPLY_VALUES: Partial<LeavePolicyFormData> = {
+  lawType: LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT,
+  accrualDays: String(SRI_LANKA_ACCRUAL_DAYS),
+  accrualFrequency: AccrualFrequency.YEARLY,
+  hasWaitingPeriod: false,
+  waitingPeriodDays: "",
+  hasAccrualCap: false,
+  accrualCapDays: "",
+  canCarryOver: false,
+  carryoverExpiryDate: "",
+  maxCarryOverDays: "",
+  receiveAccruedTime: AccrualTiming.PERIOD_START
+};
 
 export const SRI_LANKA_LAW_RESET_VALUES: Partial<LeavePolicyFormData> = {
   lawType: LeaveLawType.NONE,
