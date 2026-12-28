@@ -115,6 +115,17 @@ export const handleJobFamilyCloseModal = ({
   setJobFamilyModalType(nextModalType);
 };
 
+export const handleJobFamilyFormBackBtnClick = (
+  currentEditingJobFamily: CurrentEditingJobFamilyType | null,
+  setJobFamilyModalType: (modalType: JobFamilyActionModalEnums) => void
+): void => {
+  setJobFamilyModalType(
+    currentEditingJobFamily?.jobFamilyId
+      ? JobFamilyActionModalEnums.EDIT_JOB_FAMILY
+      : JobFamilyActionModalEnums.ADD_JOB_FAMILY
+  );
+};
+
 export const handleUnsavedChangesBackBtnClick = (
   jobFamilyModalType: JobFamilyActionModalEnums,
   currentEditingJobFamily: CurrentEditingJobFamilyType | null,
@@ -122,10 +133,9 @@ export const handleUnsavedChangesBackBtnClick = (
 ): void => {
   switch (jobFamilyModalType) {
     case JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY:
-      setJobFamilyModalType(
-        currentEditingJobFamily?.jobFamilyId
-          ? JobFamilyActionModalEnums.EDIT_JOB_FAMILY
-          : JobFamilyActionModalEnums.ADD_JOB_FAMILY
+      handleJobFamilyFormBackBtnClick(
+        currentEditingJobFamily,
+        setJobFamilyModalType
       );
       break;
     case JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY_TRANSFER_MEMBERS:

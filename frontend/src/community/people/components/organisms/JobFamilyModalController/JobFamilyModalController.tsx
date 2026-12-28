@@ -18,11 +18,15 @@ import JobTitleEditConfirmationModal from "~community/people/components/organism
 import UnsavedChangesModal from "~community/people/components/organisms/JobFamilyModals/UserPromptModals/UnsavedChangesModal";
 import { JobFamilyActionModalEnums } from "~community/people/enums/JobFamilyEnums";
 import { usePeopleStore } from "~community/people/store/store";
-import { handleJobTitleDeleteBackBtnClick } from "~community/people/utils/jobFamilyUtils/jobTitleUtils";
+import {
+  handleJobTitleDeleteBackBtnClick,
+  handleJobTitleEditBackBtnClick
+} from "~community/people/utils/jobFamilyUtils/jobTitleUtils";
 import {
   checkDataChanges,
   getModalTitle,
   handleJobFamilyCloseModal,
+  handleJobFamilyFormBackBtnClick,
   handleUnsavedChangesBackBtnClick
 } from "~community/people/utils/jobFamilyUtils/modalControllerUtils";
 import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
@@ -95,6 +99,7 @@ const JobFamilyModalController: FC<Props> = ({ setLatestRoleLabel, from }) => {
         );
         break;
       case JobFamilyActionModalEnums.JOB_TITLE_DELETE_CONFIRMATION:
+      case JobFamilyActionModalEnums.JOB_TITLE_DELETION_WARNING:
         handleJobTitleDeleteBackBtnClick(
           previousJobTitleData,
           currentEditingJobFamily,
@@ -102,6 +107,21 @@ const JobFamilyModalController: FC<Props> = ({ setLatestRoleLabel, from }) => {
           setPreviousJobTitleData,
           setCurrentEditingJobFamily,
           setCurrentTransferMembersData
+        );
+        break;
+      case JobFamilyActionModalEnums.JOB_TITLE_EDIT_CONFIRMATION:
+        handleJobTitleEditBackBtnClick(
+          previousJobTitleData,
+          currentEditingJobFamily,
+          setCurrentEditingJobFamily,
+          setJobFamilyModalType,
+          setPreviousJobTitleData
+        );
+        break;
+      case JobFamilyActionModalEnums.ADD_NEW_JOB_TITLE:
+        handleJobFamilyFormBackBtnClick(
+          currentEditingJobFamily,
+          setJobFamilyModalType
         );
         break;
       default:
