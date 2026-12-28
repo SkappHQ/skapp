@@ -9,7 +9,10 @@ import ROUTES from "~community/common/constants/routes";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
-import { OptionType } from "~community/common/types/CommonTypes";
+import {
+  EmployeeAvatarData,
+  OptionType
+} from "~community/common/types/CommonTypes";
 import {
   concatStrings,
   getEmployeeAvatarName
@@ -34,6 +37,20 @@ interface SupervisorReassignmentModalProps {
   actionType: EmployeeRemoveAction;
   onActionSuccess: () => void;
 }
+
+const toSupervisorDropdownItem = (
+  employee: EmployeeAvatarData
+): SearchableDropdownItem => ({
+  id: String(employee.employeeId),
+  content: (
+    <EmployeeAvatarChip
+      employee={employee}
+      idPrefix="supervisor-option-avatar"
+      isAvatarHidden
+    />
+  )
+});
+
 const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
   isOpen,
   onCancel,
@@ -231,10 +248,7 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
             .filter(
               (employee) => Number(employee.employeeId) !== supervisedEmployeeId
             )
-            .map((employee) => ({
-              id: String(employee.employeeId),
-              content: <EmployeeAvatarChip employee={employee} />
-            })),
+            .map(toSupervisorDropdownItem),
     [employeeList, searchedEmployeeId]
   );
 
@@ -242,10 +256,7 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
     (): SearchableDropdownItem[] =>
       searchedEmployeeId !== null
         ? []
-        : employeeList.map((employee) => ({
-            id: String(employee.employeeId),
-            content: <EmployeeAvatarChip employee={employee} />
-          })),
+        : employeeList.map(toSupervisorDropdownItem),
     [employeeList, searchedEmployeeId]
   );
 
@@ -290,7 +301,6 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
                 authPic: supervisedEmployee.authPic
               }))}
               isTeamSection={false}
-              isLoading={isSearchLoading}
               assignments={primarySupervisorAssignments}
               getItems={getPrimarySupervisorItems}
               onSearch={(term, supervisedEmployeeId) => {
@@ -310,7 +320,6 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
                 teamName: team.teamName
               }))}
               isTeamSection={true}
-              isLoading={isSearchLoading}
               assignments={teamSupervisorAssignments}
               getItems={getTeamSupervisorItems}
               onSearch={(term) => {

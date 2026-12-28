@@ -7,6 +7,7 @@ import SearchableDropdown, {
 } from "~community/common/components/molecules/SearchableDropdown/SearchableDropdown";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { OptionType } from "~community/common/types/CommonTypes";
+import SupervisorReassignmentTeamName from "~community/people/components/molecules/SupervisorReassignmentTeamName/SupervisorReassignmentTeamName";
 import {
   AllEmployeeDataType,
   EmployeeDataTeamType
@@ -18,7 +19,6 @@ interface SupervisorReassignmentModalSectionProps {
   title: string;
   items: SectionItem[];
   isTeamSection: boolean;
-  isLoading: boolean;
   assignments: Record<number, OptionType>;
   getItems: (entityId: number) => SearchableDropdownItem[];
   onSearch: (term: string, entityId: number) => void;
@@ -32,7 +32,6 @@ const SupervisorReassignmentModalSection: FC<
   title,
   items,
   isTeamSection,
-  isLoading,
   assignments,
   getItems,
   onSearch,
@@ -75,9 +74,7 @@ const SupervisorReassignmentModalSection: FC<
             const team = item as EmployeeDataTeamType;
             id = team.teamId;
             nameRow = (
-              <p className="body2 truncate" title={team.teamName}>
-                {team.teamName}
-              </p>
+              <SupervisorReassignmentTeamName teamName={team.teamName} />
             );
           } else {
             const employee = item as AllEmployeeDataType;
@@ -92,7 +89,7 @@ const SupervisorReassignmentModalSection: FC<
               key={id}
               className="flex flex-row items-center justify-between gap-3 min-h-10.25"
             >
-              <div className="flex-1 min-w-0 overflow-hidden">{nameRow}</div>
+              <div className="flex-1 min-w-0">{nameRow}</div>
               <div className="w-76 shrink-0">
                 {!assigned ? (
                   <SearchableDropdown
