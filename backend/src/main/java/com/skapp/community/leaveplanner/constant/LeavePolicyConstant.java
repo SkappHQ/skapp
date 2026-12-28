@@ -2,8 +2,6 @@ package com.skapp.community.leaveplanner.constant;
 
 import lombok.experimental.UtilityClass;
 
-import java.util.List;
-
 @UtilityClass
 public class LeavePolicyConstant {
 
@@ -20,9 +18,5 @@ public class LeavePolicyConstant {
 	public static final int MAX_BULK_ASSIGN_ROWS = 1000;
 
 	public static final float SRI_LANKA_ACCRUAL_DAYS = 14F;
-
-	public static final List<Float> SRI_LANKA_YEAR_TWO_DAYS_BY_JOIN_QUARTER = List.of(14F, 10F, 7F, 4F);
-
-	public static final String ANNUAL_LEAVE_TYPE_NAME = "Annual";
 
 }

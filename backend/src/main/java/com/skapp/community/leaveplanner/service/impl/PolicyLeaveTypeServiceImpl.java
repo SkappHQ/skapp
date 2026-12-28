@@ -5,7 +5,6 @@ import com.skapp.community.common.exception.ModuleException;
 import com.skapp.community.common.payload.response.PageDto;
 import com.skapp.community.common.payload.response.ResponseEntityDto;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
-import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.mapper.LeaveMapper;
 import com.skapp.community.leaveplanner.model.PolicyLeaveType;
 import com.skapp.community.leaveplanner.payload.request.PolicyLeaveTypeFilterDto;
@@ -15,6 +14,7 @@ import com.skapp.community.leaveplanner.payload.response.PolicyLeaveTypeDetailRe
 import com.skapp.community.leaveplanner.payload.response.PolicyLeaveTypeStatusResponseDto;
 import com.skapp.community.leaveplanner.repository.PolicyLeaveTypeDao;
 import com.skapp.community.leaveplanner.service.PolicyLeaveTypeService;
+import com.skapp.community.leaveplanner.type.DefaultLeaveType;
 import com.skapp.community.leaveplanner.type.LeaveTypeSort;
 import com.skapp.community.leaveplanner.util.PolicyLeaveTypeValidationUtil;
 import lombok.RequiredArgsConstructor;
@@ -109,8 +109,8 @@ public class PolicyLeaveTypeServiceImpl implements PolicyLeaveTypeService {
 		PolicyLeaveType policyLeaveType = getPolicyLeaveType(id);
 
 		if (policyLeaveTypeUpdateRequestDto.getName() != null) {
-			if (LeavePolicyConstant.ANNUAL_LEAVE_TYPE_NAME.equals(policyLeaveType.getName())
-					&& !LeavePolicyConstant.ANNUAL_LEAVE_TYPE_NAME.equals(policyLeaveTypeUpdateRequestDto.getName())) {
+			if (DefaultLeaveType.ANNUAL.getTypeName().equals(policyLeaveType.getName())
+					&& !DefaultLeaveType.ANNUAL.getTypeName().equals(policyLeaveTypeUpdateRequestDto.getName())) {
 				throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_ANNUAL_LEAVE_TYPE_NAME_NOT_EDITABLE);
 			}
 

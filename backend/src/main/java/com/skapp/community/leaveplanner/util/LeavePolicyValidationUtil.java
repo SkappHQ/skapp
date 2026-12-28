@@ -7,6 +7,7 @@ import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.model.PolicyLeaveType;
 import com.skapp.community.leaveplanner.payload.request.LeavePolicyAccrualDetailDto;
 import com.skapp.community.leaveplanner.payload.request.LeavePolicyRequestDto;
+import com.skapp.community.leaveplanner.type.DefaultLeaveType;
 import com.skapp.community.leaveplanner.type.LeaveLawType;
 import com.skapp.community.leaveplanner.type.PolicyType;
 import lombok.experimental.UtilityClass;
@@ -51,9 +52,11 @@ public class LeavePolicyValidationUtil {
 		if (accrual == null) {
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ACCRUAL_CONFIG_REQUIRED);
 		}
-		if (accrual.getLawType() == LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT
-				&& !LeavePolicyConstant.ANNUAL_LEAVE_TYPE_NAME.equals(leaveType.getName())) {
-			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_LAW_REQUIRES_ANNUAL_LEAVE_TYPE);
+		if (accrual.getLawType() == LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT) {
+			if (!DefaultLeaveType.ANNUAL.getTypeName().equals(leaveType.getName())) {
+				throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_LAW_REQUIRES_ANNUAL_LEAVE_TYPE);
+			}
+			return;
 		}
 		if (accrual.getAccrualDays() == null || accrual.getAccrualDays() < LeavePolicyConstant.MIN_DAYS
 				|| accrual.getAccrualDays() > LeavePolicyConstant.MAX_DAYS) {

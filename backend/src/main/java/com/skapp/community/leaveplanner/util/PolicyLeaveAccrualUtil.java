@@ -1,13 +1,13 @@
 package com.skapp.community.leaveplanner.util;
 
 import com.skapp.community.common.util.DateTimeUtils;
-import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.model.LeavePolicy;
 import com.skapp.community.leaveplanner.payload.PolicyLeaveDateWindowDto;
 import com.skapp.community.leaveplanner.type.AccrualFrequency;
 import com.skapp.community.leaveplanner.type.AccrualTiming;
 import com.skapp.community.leaveplanner.type.FirstAccrualType;
 import com.skapp.community.leaveplanner.type.LeaveLawType;
+import com.skapp.community.leaveplanner.type.SriLankaYearTwoEntitlement;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 
@@ -77,7 +77,7 @@ public class PolicyLeaveAccrualUtil {
 			float credited = accrualDays;
 			if (isFirstPeriod && isSriLankaLaw(policy)) {
 				int joinQuarter = effectiveFrom.get(IsoFields.QUARTER_OF_YEAR) - 1;
-				credited = LeavePolicyConstant.SRI_LANKA_YEAR_TWO_DAYS_BY_JOIN_QUARTER.get(joinQuarter);
+				credited = SriLankaYearTwoEntitlement.values()[joinQuarter].getDays();
 			}
 			else if (isFirstPeriod && prorateFirstPeriod) {
 				credited = accrualDays * proration(period, accrualStartDate);
