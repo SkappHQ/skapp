@@ -244,13 +244,12 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 			List<EmployeeEmergency> emergencies = new ArrayList<>(employee.getEmployeeEmergencies());
 
 			emergencies.stream()
-				.filter(EmployeeEmergency::getIsPrimary)
+				.filter(e -> !Boolean.FALSE.equals(e.getIsPrimary()))
 				.findFirst()
-				.or(() -> emergencies.isEmpty() ? Optional.empty() : Optional.of(emergencies.getFirst()))
 				.ifPresent(e -> dto.setPrimaryEmergencyContact(peopleMapper.employeeEmergencyToEmergencyContactDto(e)));
 
 			emergencies.stream()
-				.filter(e -> !e.getIsPrimary())
+				.filter(e -> Boolean.FALSE.equals(e.getIsPrimary()))
 				.findFirst()
 				.ifPresent(
 						e -> dto.setSecondaryEmergencyContact(peopleMapper.employeeEmergencyToEmergencyContactDto(e)));

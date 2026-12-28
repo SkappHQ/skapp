@@ -1184,22 +1184,17 @@ public class PeopleServiceImpl implements PeopleService {
 
 		EmployeeEmergency emergencyContact = employee.getEmployeeEmergencies()
 			.stream()
-			.filter(contact -> Boolean.valueOf(isPrimary).equals(contact.getIsPrimary()))
+			.filter(contact -> isPrimary != Boolean.FALSE.equals(contact.getIsPrimary()))
 			.findFirst()
 			.orElse(null);
-
-		if (emergencyContact == null && isPrimary && !employee.getEmployeeEmergencies().isEmpty()) {
-			emergencyContact = employee.getEmployeeEmergencies().getFirst();
-			emergencyContact.setIsPrimary(true);
-		}
 
 		if (emergencyContact == null) {
 			emergencyContact = new EmployeeEmergency();
 			emergencyContact.setEmployee(employee);
-			emergencyContact.setIsPrimary(isPrimary);
 			employee.getEmployeeEmergencies().add(emergencyContact);
 		}
 
+		emergencyContact.setIsPrimary(isPrimary);
 		CommonModuleUtils.setIfExists(contactDto::getName, emergencyContact::setName);
 		CommonModuleUtils.setIfExists(contactDto::getRelationship, emergencyContact::setEmergencyRelationship);
 		CommonModuleUtils.setIfExists(contactDto::getContactNo, emergencyContact::setContactNo);
