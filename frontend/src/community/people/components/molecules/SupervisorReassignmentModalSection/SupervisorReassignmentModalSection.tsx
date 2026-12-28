@@ -1,36 +1,16 @@
-import { AvatarChip, CloseIcon, InputField } from "@skapp/skapp-ui";
+import { CloseIcon, InputField } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, ReactNode, useState } from "react";
 
+import EmployeeAvatarChip from "~community/common/components/atoms/EmployeeAvatarChip/EmployeeAvatarChip";
 import SearchableDropdown, {
   SearchableDropdownItem
 } from "~community/common/components/molecules/SearchableDropdown/SearchableDropdown";
-import useGetImageUrl from "~community/common/hooks/useGetImageUrl";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { OptionType } from "~community/common/types/CommonTypes";
-import { concatStrings } from "~community/common/utils/commonUtil";
 import {
   AllEmployeeDataType,
   EmployeeDataTeamType
 } from "~community/people/types/PeopleTypes";
-
-const EmployeeAvatarChip: FC<{ employee: AllEmployeeDataType }> = ({
-  employee
-}) => {
-  const imageUrl = useGetImageUrl([employee.authPic ?? ""])[0];
-
-  return (
-    <AvatarChip
-      avatarProps={{
-        id: String(employee.employeeId),
-        firstName: employee.firstName,
-        lastName: employee.lastName,
-        src: imageUrl ?? "",
-        size: "sm"
-      }}
-      label={concatStrings([employee.firstName, employee.lastName]).trim()}
-    />
-  );
-};
 
 type SectionItem = AllEmployeeDataType | EmployeeDataTeamType;
 

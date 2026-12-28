@@ -184,21 +184,24 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
     reassignSupervisorsAndTerminateOrDeleteEmployee(payload);
   };
 
-  const findSearchedEmployee = (searchedId: number) =>
-    employeeList.find((employee) => Number(employee.employeeId) === searchedId);
+  const getSupervisorOption = (newSupervisorId: number): OptionType | null => {
+    const newSupervisor = employeeList.find(
+      (employee) => Number(employee.employeeId) === newSupervisorId
+    );
+    return newSupervisor
+      ? { id: newSupervisorId, name: getEmployeeAvatarName(newSupervisor) }
+      : null;
+  };
 
   const handleSelectPrimarySupervisor = (
-    newSupervisorId: number,
-    supervisedEmployeeId: number
-  ) => {
-    const newSupervisor = findSearchedEmployee(newSupervisorId);
-    if (newSupervisor) {
+    supervisedEmployeeId: number,
+    selectedId: string
+  ): void => {
+    const supervisorOption = getSupervisorOption(Number(selectedId));
+    if (supervisorOption) {
       setPrimarySupervisorAssignments((prev) => ({
         ...prev,
-        [supervisedEmployeeId]: {
-          id: newSupervisorId,
-          name: getEmployeeAvatarName(newSupervisor)
-        }
+        [supervisedEmployeeId]: supervisorOption
       }));
     }
     setSearchTerm("");
@@ -206,17 +209,14 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
   };
 
   const handleSelectTeamSupervisor = (
-    newSupervisorId: number,
-    teamId: number
-  ) => {
-    const newSupervisor = findSearchedEmployee(newSupervisorId);
-    if (newSupervisor) {
+    teamId: number,
+    selectedId: string
+  ): void => {
+    const supervisorOption = getSupervisorOption(Number(selectedId));
+    if (supervisorOption) {
       setTeamSupervisorAssignments((prev) => ({
         ...prev,
-        [teamId]: {
-          id: newSupervisorId,
-          name: getEmployeeAvatarName(newSupervisor)
-        }
+        [teamId]: supervisorOption
       }));
     }
     setSearchTerm("");
@@ -297,12 +297,7 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
                 setSearchTerm(term);
                 setSearchedEmployeeId(supervisedEmployeeId);
               }}
-              onSelect={(supervisedEmployeeId, selectedId) => {
-                handleSelectPrimarySupervisor(
-                  Number(selectedId),
-                  supervisedEmployeeId
-                );
-              }}
+              onSelect={handleSelectPrimarySupervisor}
               onRemove={handleRemovePrimarySupervisor}
             />
           )}
@@ -322,9 +317,7 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
                 setSearchTerm(term);
                 setSearchedEmployeeId(null);
               }}
-              onSelect={(teamId, selectedId) => {
-                handleSelectTeamSupervisor(Number(selectedId), teamId);
-              }}
+              onSelect={handleSelectTeamSupervisor}
               onRemove={handleRemoveTeamSupervisor}
             />
           )}
