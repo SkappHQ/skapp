@@ -94,9 +94,6 @@ const AddTeamMemberRow: FC<Props> = ({
     }
   };
 
-  const jobDetails =
-    `${employeeData?.jobLevel ?? ""} ${employeeData?.jobRole ?? ""}`.trim();
-
   return (
     <Stack
       width={"100%"}
@@ -127,7 +124,7 @@ const AddTeamMemberRow: FC<Props> = ({
           sx={classes.jobTitle}
           placement={TooltipPlacement.BOTTOM}
         >
-          {jobDetails}
+          {employeeData?.jobLevel}
         </PeopleFormTableText>
       </Stack>
       <RoundedSelect

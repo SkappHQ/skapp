@@ -107,7 +107,7 @@ const AddTeamSelectMembers: FC<Props> = ({
                 >
                   <Checkbox
                     checked={usersChecked?.includes(user)}
-                    ariaLabel={`${user?.firstName ?? ""} ${user?.lastName ?? ""} ${user?.jobLevel ?? ""} ${user?.jobRole ?? ""}`}
+                    ariaLabel={`${user?.firstName ?? ""} ${user?.lastName ?? ""} ${user?.jobLevel ?? ""}`}
                     onChange={() => handelToggle(user)()}
                   />
                   <AvatarChip
@@ -121,7 +121,7 @@ const AddTeamSelectMembers: FC<Props> = ({
                     className="ml-3 text-xs font-normal"
                     style={{ color: "var(--palette-primary-dark)" }}
                   >
-                    {`${user?.jobLevel ?? ""} ${user?.jobRole ?? ""}`}
+                    {user?.jobLevel}
                   </p>
                 </div>
               );

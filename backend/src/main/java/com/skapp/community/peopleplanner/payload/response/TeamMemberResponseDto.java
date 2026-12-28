@@ -7,8 +7,6 @@ import lombok.Setter;
 @Setter
 public class TeamMemberResponseDto extends EmployeeTeamResponseDto {
 
-	private EmployeeJobFamilyDto jobFamily;
-
 	private EmployeeJobTitleDto jobTitle;
 
 }

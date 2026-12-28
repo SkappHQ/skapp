@@ -293,7 +293,6 @@ const AddEditTeamModal = ({
 
   const mapEmployeeJobDetails = (employee: EmployeeType) => ({
     ...employee,
-    jobRole: employee.jobFamily?.name,
     jobLevel: employee.jobTitle?.name
   });
 

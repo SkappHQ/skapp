@@ -16,7 +16,6 @@ export interface TeamResponseType {
   employees: {
     employee: EmployeeType;
     isSupervisor: boolean;
-    jobFamily: EmployeeType["jobFamily"];
     jobTitle: EmployeeType["jobTitle"];
   }[];
 }

@@ -87,7 +87,6 @@ public interface PeopleMapper {
 
 	List<TeamResponseDto> teamListToTeamResponseDtoList(List<Team> teams);
 
-	@Mapping(target = "jobFamily", source = "employee.jobFamily")
 	@Mapping(target = "jobTitle", source = "employee.jobTitle")
 	TeamMemberResponseDto employeeTeamToTeamMemberResponseDto(EmployeeTeam employeeTeam);
 
