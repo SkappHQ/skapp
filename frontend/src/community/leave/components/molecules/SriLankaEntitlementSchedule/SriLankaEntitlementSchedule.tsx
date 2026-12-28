@@ -1,6 +1,11 @@
-import { GridHeader, GridRow, InfoTipBanner, TableV2 } from "@skapp/skapp-ui";
+import { InfoTipBanner } from "@skapp/skapp-ui";
 import { FC } from "react";
 
+import TableView from "~community/common/components/organisms/TableView/TableView";
+import type {
+  GridHeader,
+  GridRow
+} from "~community/common/components/organisms/TableView/types";
 import { TableNames } from "~community/common/enums/Table";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import {
@@ -58,7 +63,7 @@ const SriLankaEntitlementSchedule: FC = () => {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <InfoTipBanner status="info" description={translateText(["info"])} />
-      <TableV2
+      <TableView
         tableName={TableNames.SRI_LANKA_ENTITLEMENT_SCHEDULE}
         ariaLabel={{
           regionAriaLabel: translateText(["title"])

@@ -76,8 +76,8 @@ public class PolicyLeaveAccrualUtil {
 		while (!creditDate.isAfter(asOf)) {
 			float credited = accrualDays;
 			if (isFirstPeriod && isSriLankaLaw(policy)) {
-				int joinQuarter = effectiveFrom.get(IsoFields.QUARTER_OF_YEAR) - 1;
-				credited = SriLankaYearTwoEntitlement.values()[joinQuarter].getDays();
+				credited = SriLankaYearTwoEntitlement
+					.getDaysForJoinQuarter(effectiveFrom.get(IsoFields.QUARTER_OF_YEAR));
 			}
 			else if (isFirstPeriod && prorateFirstPeriod) {
 				credited = accrualDays * proration(period, accrualStartDate);
