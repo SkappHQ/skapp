@@ -440,7 +440,10 @@ const routes = [
       AdminTypes.SUPER_ADMIN,
       AdminTypes.PEOPLE_ADMIN,
       AdminTypes.ATTENDANCE_ADMIN,
-      AdminTypes.LEAVE_ADMIN
+      AdminTypes.LEAVE_ADMIN,
+      ManagerTypes.PEOPLE_MANAGER,
+      ManagerTypes.ATTENDANCE_MANAGER,
+      ManagerTypes.LEAVE_MANAGER
     ]
   },
   {

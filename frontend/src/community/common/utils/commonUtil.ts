@@ -10,7 +10,7 @@ import {
   matchInvalidEmailCharactersSearchPattern,
   removeNonAlphaNumericCharactersPattern
 } from "~community/common/regex/regexPatterns";
-import { AdminTypes } from "~community/common/types/AuthTypes";
+import { AdminTypes, ManagerTypes } from "~community/common/types/AuthTypes";
 import {
   DropdownListType,
   EmployeeAvatarData,
@@ -533,7 +533,7 @@ export const checkRestrictedRoutesAndRedirect = (
 export const checkAdminRestrictedRoutesAndRedirect = (
   request: NextRequest,
   restrictedRoutes: string[],
-  requiredRole: AdminTypes,
+  requiredRole: AdminTypes | ManagerTypes,
   roles: string[]
 ): NextResponse | null =>
   roles.includes(AdminTypes.SUPER_ADMIN)
