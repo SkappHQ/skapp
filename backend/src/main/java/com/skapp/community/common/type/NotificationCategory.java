@@ -7,7 +7,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum NotificationCategory {
 
-	PEOPLE("people"), LEAVE("leave"), ATTENDANCE("attendance"), OKR("okr"), ESIGN("esign");
+	PEOPLE("people"), LEAVE("leave"), ATTENDANCE("attendance"), OKR("okr"), ESIGN("esign"), PERFORMANCE("performance");
 
 	private final String label;
 

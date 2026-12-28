@@ -112,7 +112,14 @@ public enum EmailBodyTemplates implements EmailTemplates {
 	// E-Sign Templates
 	ESIGN_DOCUMENT_SIGN_REQUEST("esign-document-sign-request"), ESIGN_DOCUMENT_COMPLETED("esign-document-completed"),
 	ESIGN_DOCUMENT_DECLINED("esign-document-declined"), ESIGN_DOCUMENT_VOIDED("esign-document-voided"),
-	ESIGN_DOCUMENT_REMINDER("esign-document-reminder"), ESIGN_DOCUMENT_EXPIRED("esign-document-expired");
+	ESIGN_DOCUMENT_REMINDER("esign-document-reminder"), ESIGN_DOCUMENT_EXPIRED("esign-document-expired"),
+
+	// Performance Templates
+	PERFORMANCE_MODULE_SELF_REVIEW_ASSIGNED("performance-module-self-review-assigned"),
+	PERFORMANCE_MODULE_SUPERVISOR_REVIEW_ASSIGNED("performance-module-supervisor-review-assigned"),
+	PERFORMANCE_MODULE_SELF_REVIEW_REMINDER("performance-module-self-review-reminder"),
+	PERFORMANCE_MODULE_SUPERVISOR_REVIEW_REMINDER("performance-module-supervisor-review-reminder"),
+	PERFORMANCE_MODULE_RESULTS_RELEASED("performance-module-results-released");
 
 	private final String templateId;
 
