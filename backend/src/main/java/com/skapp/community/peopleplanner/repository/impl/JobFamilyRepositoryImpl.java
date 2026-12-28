@@ -104,7 +104,7 @@ public class JobFamilyRepositoryImpl implements JobFamilyRepository {
 		criteriaQuery.where(predicates.toArray(new Predicate[0]));
 		criteriaQuery.groupBy(jobFamilyRoot.get(JobFamily_.jobFamilyId), jobFamilyRoot.get(JobFamily_.name));
 		criteriaQuery.multiselect(jobFamilyRoot.get(JobFamily_.jobFamilyId), jobFamilyRoot.get(JobFamily_.name),
-				criteriaBuilder.count(employeeJoin));
+				criteriaBuilder.countDistinct(employeeJoin));
 
 		TypedQuery<JobFamilyOverviewDto> query = entityManager.createQuery(criteriaQuery);
 		return query.getResultList();
@@ -133,7 +133,7 @@ public class JobFamilyRepositoryImpl implements JobFamilyRepository {
 			employeePredicates.add(employeeTeamJoin.get(EmployeeTeam_.team).get(Team_.teamId).in(teamIds));
 		}
 
-		employeeCountSubquery.select(criteriaBuilder.count(employeeRoot));
+		employeeCountSubquery.select(criteriaBuilder.countDistinct(employeeRoot));
 		employeeCountSubquery.where(employeePredicates.toArray(new Predicate[0]));
 
 		criteriaQuery.select(criteriaBuilder.construct(JobTitleOverviewDto.class,
