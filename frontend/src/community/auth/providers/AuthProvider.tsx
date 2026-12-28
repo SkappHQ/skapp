@@ -69,11 +69,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
 
     try {
-      const userData = await checkUserAuthentication({
-        accessToken,
-        setAccessToken,
-        clearAccessToken
-      });
+      const userData = await checkUserAuthentication(useCommonStore.getState());
 
       setUser(userData);
       setIsAuthenticated(!!userData);
@@ -87,7 +83,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       initialCheckDone.current = true;
       setHasCompletedInitialCheck(true);
     }
-  }, [accessToken, setAccessToken, clearAccessToken]);
+  }, []);
 
   const signUp = useCallback(
     async (params: EnterpriseSignUpParams): Promise<AuthResponseType> => {
