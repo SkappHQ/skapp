@@ -21,7 +21,6 @@ import com.skapp.community.leaveplanner.repository.LeaveTypeDao;
 import com.skapp.community.leaveplanner.service.LeaveTypeService;
 import com.skapp.community.leaveplanner.service.PolicyLeaveTypeService;
 import com.skapp.community.leaveplanner.type.CalculationType;
-import com.skapp.community.leaveplanner.type.DefaultLeaveType;
 import com.skapp.community.leaveplanner.type.LeaveDuration;
 import com.skapp.community.leaveplanner.util.LeaveModuleUtil;
 import com.skapp.community.peopleplanner.repository.EmployeeDao;
@@ -201,7 +200,7 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
 		log.info("createDefaultLeaveType: execution started");
 
 		LeaveTypeRequestDto annualLeaveType = new LeaveTypeRequestDto();
-		annualLeaveType.setName(DefaultLeaveType.ANNUAL.getTypeName());
+		annualLeaveType.setName("Annual");
 		annualLeaveType.setEmojiCode("1f3d6-fe0f;"); // Beach with Umbrella
 		annualLeaveType.setColorCode("#FF6384");
 		annualLeaveType.setCalculationType(CalculationType.ACCUMULATED);

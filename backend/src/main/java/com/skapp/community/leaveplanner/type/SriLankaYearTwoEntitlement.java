@@ -1,12 +1,12 @@
 package com.skapp.community.leaveplanner.type;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 
 @Getter
-@AllArgsConstructor
+@RequiredArgsConstructor
 public enum SriLankaYearTwoEntitlement {
 
 	JOINED_JAN_TO_MAR(1, 14F), JOINED_APR_TO_JUN(2, 10F), JOINED_JUL_TO_SEP(3, 7F), JOINED_OCT_TO_DEC(4, 4F);
