@@ -347,6 +347,33 @@
         "title": "Document expired",
         "message": "{{documentName}} is expiring today. Please review and sign."
       }
+    ],
+    "performance": [
+      {
+        "id": "performance-module-self-review-assigned",
+        "title": "You have a self review to complete",
+        "message": "You have a self review to complete in {{cycleName}}."
+      },
+      {
+        "id": "performance-module-supervisor-review-assigned",
+        "title": "You have supervisor reviews to complete",
+        "message": "You have supervisor reviews to complete in {{cycleName}}."
+      },
+      {
+        "id": "performance-module-self-review-reminder",
+        "title": "Self review reminder",
+        "message": "Please submit your self review for {{cycleName}}."
+      },
+      {
+        "id": "performance-module-supervisor-review-reminder",
+        "title": "Supervisor review reminder",
+        "message": "Please submit your supervisor reviews for {{cycleName}}."
+      },
+      {
+        "id": "performance-module-results-released",
+        "title": "Your appraisal results are ready",
+        "message": "Your results for {{cycleName}} are ready."
+      }
     ]
   }
 }
