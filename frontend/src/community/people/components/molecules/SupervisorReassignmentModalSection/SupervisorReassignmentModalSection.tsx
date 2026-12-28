@@ -37,17 +37,12 @@ type SectionItem = AllEmployeeDataType | EmployeeDataTeamType;
 interface SupervisorReassignmentModalSectionProps {
   title: string;
   items: SectionItem[];
-  showAvatar: boolean;
   isTeamSection: boolean;
   isLoading: boolean;
   assignments: Record<number, OptionType>;
   getItems: (entityId: number) => SearchableDropdownItem[];
   onSearch: (term: string, entityId: number) => void;
-  onSelect: (
-    entityId: number,
-    selectedId: string,
-    selectedName: string
-  ) => void;
+  onSelect: (entityId: number, selectedId: string) => void;
   onRemove: (entityId: number) => void;
 }
 
@@ -56,7 +51,6 @@ const SupervisorReassignmentModalSection: FC<
 > = ({
   title,
   items,
-  showAvatar,
   isTeamSection,
   isLoading,
   assignments,
@@ -81,7 +75,7 @@ const SupervisorReassignmentModalSection: FC<
 
   const handleItemSelect = (entityId: number, item: SearchableDropdownItem) => {
     setSearchValues((prev) => ({ ...prev, [entityId]: "" }));
-    onSelect(entityId, item.id, String(item.content));
+    onSelect(entityId, item.id);
   };
 
   const handleDropdownClose = (entityId: number) => {
@@ -100,7 +94,11 @@ const SupervisorReassignmentModalSection: FC<
           if (isTeamSection) {
             const team = item as EmployeeDataTeamType;
             id = team.teamId;
-            nameRow = <p className="body2 truncate">{team.teamName}</p>;
+            nameRow = (
+              <p className="body2 truncate" title={team.teamName}>
+                {team.teamName}
+              </p>
+            );
           } else {
             const employee = item as AllEmployeeDataType;
             id = employee.employeeId;
@@ -114,16 +112,8 @@ const SupervisorReassignmentModalSection: FC<
               key={id}
               className="flex flex-row items-center justify-between gap-3 min-h-10.25"
             >
-              <div
-                className={
-                  showAvatar
-                    ? "flex-1 min-w-0 overflow-hidden"
-                    : "w-31.25 overflow-hidden shrink-0"
-                }
-              >
-                {nameRow}
-              </div>
-              <div className="w-62.5 shrink-0">
+              <div className="flex-1 min-w-0 overflow-hidden">{nameRow}</div>
+              <div className="w-76 shrink-0">
                 {!assigned ? (
                   <SearchableDropdown
                     id={`supervisor-reassignment-${id}`}
