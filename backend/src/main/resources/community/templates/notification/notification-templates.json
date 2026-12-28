@@ -352,27 +352,27 @@
       {
         "id": "performance-module-self-review-assigned",
         "title": "You have a self review to complete",
-        "message": "The {{cycleName}} appraisal cycle has started. Complete your self review."
+        "message": "You have a self review to complete in {{cycleName}}."
       },
       {
         "id": "performance-module-supervisor-review-assigned",
         "title": "You have supervisor reviews to complete",
-        "message": "The {{cycleName}} appraisal cycle has started. Complete the supervisor reviews for your team."
+        "message": "You have supervisor reviews to complete in {{cycleName}}."
       },
       {
         "id": "performance-module-self-review-reminder",
         "title": "Self review reminder",
-        "message": "Reminder to complete your self review for the {{cycleName}} appraisal cycle."
+        "message": "Please submit your self review for {{cycleName}}."
       },
       {
         "id": "performance-module-supervisor-review-reminder",
         "title": "Supervisor review reminder",
-        "message": "Reminder to complete the supervisor reviews for the {{cycleName}} appraisal cycle."
+        "message": "Please submit your supervisor reviews for {{cycleName}}."
       },
       {
         "id": "performance-module-results-released",
         "title": "Your appraisal results are ready",
-        "message": "The results of the {{cycleName}} appraisal cycle have been released."
+        "message": "Your results for {{cycleName}} are ready."
       }
     ]
   }
