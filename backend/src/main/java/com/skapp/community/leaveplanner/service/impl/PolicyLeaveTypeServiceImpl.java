@@ -14,6 +14,7 @@ import com.skapp.community.leaveplanner.payload.response.PolicyLeaveTypeDetailRe
 import com.skapp.community.leaveplanner.payload.response.PolicyLeaveTypeStatusResponseDto;
 import com.skapp.community.leaveplanner.repository.PolicyLeaveTypeDao;
 import com.skapp.community.leaveplanner.service.PolicyLeaveTypeService;
+import com.skapp.community.leaveplanner.type.DefaultLeaveType;
 import com.skapp.community.leaveplanner.type.LeaveTypeSort;
 import com.skapp.community.leaveplanner.util.PolicyLeaveTypeValidationUtil;
 import lombok.RequiredArgsConstructor;
@@ -108,6 +109,11 @@ public class PolicyLeaveTypeServiceImpl implements PolicyLeaveTypeService {
 		PolicyLeaveType policyLeaveType = getPolicyLeaveType(id);
 
 		if (policyLeaveTypeUpdateRequestDto.getName() != null) {
+			if (DefaultLeaveType.ANNUAL.getTypeName().equals(policyLeaveType.getName())
+					&& !DefaultLeaveType.ANNUAL.getTypeName().equals(policyLeaveTypeUpdateRequestDto.getName())) {
+				throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_ANNUAL_LEAVE_TYPE_NAME_NOT_EDITABLE);
+			}
+
 			PolicyLeaveTypeValidationUtil.validateName(policyLeaveTypeUpdateRequestDto.getName());
 
 			if (policyLeaveTypeDao.existsByNameIgnoreCaseAndIdNot(policyLeaveTypeUpdateRequestDto.getName(), id)) {

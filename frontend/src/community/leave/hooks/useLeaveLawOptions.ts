@@ -1,0 +1,29 @@
+import { useTranslator } from "~community/common/hooks/useTranslator";
+import {
+  LeaveLawOption,
+  LeaveLawType
+} from "~community/leave/types/LeavePolicyTypes";
+
+const useLeaveLawOptions = (): LeaveLawOption[] => {
+  const translateOptions = useTranslator(
+    "leaveModule",
+    "leavePolicies",
+    "createPolicy",
+    "options"
+  );
+
+  return [
+    {
+      id: "none",
+      label: translateOptions(["law", "none"]),
+      value: LeaveLawType.NONE
+    },
+    {
+      id: "sri-lanka-shop-and-office-employees-act",
+      label: translateOptions(["law", "sriLankaShopAndOfficeEmployeesAct"]),
+      value: LeaveLawType.SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT
+    }
+  ];
+};
+
+export default useLeaveLawOptions;

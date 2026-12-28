@@ -34,6 +34,7 @@ import com.skapp.community.leaveplanner.service.LeavePolicyService;
 import com.skapp.community.leaveplanner.service.PolicyLeaveService;
 import com.skapp.community.leaveplanner.type.EffectiveDateType;
 import com.skapp.community.leaveplanner.util.EmployeeLeavePolicyUtil;
+import com.skapp.community.leaveplanner.util.PolicyLeaveAccrualUtil;
 import com.skapp.community.leaveplanner.type.EmployeeLeavePolicyStatus;
 import com.skapp.community.leaveplanner.type.LeavePolicyStatus;
 import com.skapp.community.peopleplanner.constant.PeopleConstants;
@@ -102,6 +103,11 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 
 		if (policy.getStatus() != LeavePolicyStatus.ACTIVE) {
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_NOT_ACTIVE);
+		}
+
+		if (PolicyLeaveAccrualUtil.isSriLankaLaw(policy)
+				&& assignLeavePolicyRequestDto.getEffectiveDateType() == EffectiveDateType.SPECIFIC) {
+			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_JOIN_DATE_REQUIRED_FOR_LAW);
 		}
 
 		LocalDate effectiveFrom = EmployeeLeavePolicyUtil.resolveEffectiveFrom(assignLeavePolicyRequestDto, employee);
@@ -328,6 +334,9 @@ public class EmployeeLeavePolicyServiceImpl implements EmployeeLeavePolicyServic
 			effectiveFrom = employee.getJoinDate();
 		}
 		else {
+			if (PolicyLeaveAccrualUtil.isSriLankaLaw(policy)) {
+				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_JOIN_DATE_REQUIRED_FOR_LAW);
+			}
 			effectiveFrom = DateTimeUtils.parseDayMonthYearDate(row.getEffectiveDate());
 			if (effectiveFrom == null) {
 				return messageUtil.getMessage(LeaveMessageConstant.LEAVE_ERROR_BULK_INVALID_DATE);

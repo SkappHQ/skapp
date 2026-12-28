@@ -30,6 +30,7 @@ import {
 } from "~community/leave/enums/LeaveTypeEnums";
 import usePolicyLeaveTypeFormSubmit from "~community/leave/hooks/usePolicyLeaveTypeFormSubmit";
 import { useLeaveStore } from "~community/leave/store/store";
+import { LeaveTypes } from "~community/leave/types/CustomLeaveAllocationTypes";
 import { PolicyLeaveTypeFormDataType } from "~community/leave/types/PolicyLeaveTypeTypes";
 import {
   getUpdatedMinDuration,
@@ -208,6 +209,7 @@ const PolicyLeaveTypeForm: FC = () => {
             state={errors?.name ? "error" : "default"}
             errorMessage={errors?.name}
             onChange={handleNameChange}
+            disabled={editingPolicyLeaveType?.name === LeaveTypes.ANNUAL}
             fullWidth
             className="[&_label_span]:text-semantic-red-accent"
           />

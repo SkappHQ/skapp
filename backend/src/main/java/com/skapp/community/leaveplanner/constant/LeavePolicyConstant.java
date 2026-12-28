@@ -17,4 +17,6 @@ public class LeavePolicyConstant {
 
 	public static final int MAX_BULK_ASSIGN_ROWS = 1000;
 
+	public static final float SRI_LANKA_ACCRUAL_DAYS = 14F;
+
 }
