@@ -14,6 +14,7 @@ import { useToast } from "~community/common/providers/ToastProvider";
 import { hasSpecialCharacter } from "~community/common/regex/regexPatterns";
 import { IconName } from "~community/common/types/IconTypes";
 import { getBlinkClass } from "~community/common/utils/commonUtil";
+import { teamEmployeeDataPreProcessor } from "~community/people/actions/PeopleDataPreprocessor";
 import { useGetSearchedEmployees } from "~community/people/api/PeopleApi";
 import { useCreateTeam, useUpdateTeam } from "~community/people/api/TeamApi";
 import AddTeamMemberRow from "~community/people/components/molecules/AddTeamMemberRow/AddTeamMemberRow";
@@ -291,11 +292,6 @@ const AddEditTeamModal = ({
     setCurrentTeamFormData(values);
   }, [setCurrentTeamFormData, values]);
 
-  const mapEmployeeJobDetails = (employee: EmployeeType) => ({
-    ...employee,
-    jobLevel: employee.jobTitle?.name
-  });
-
   useEffect(() => {
     if (
       teamModalType === TeamModelTypes.EDIT_TEAM &&
@@ -305,11 +301,11 @@ const AddEditTeamModal = ({
       setFieldValue("teamName", currentEditingTeam?.teamName);
       setFieldValue(
         "teamMembers",
-        currentEditingTeam.teamMembers.map(mapEmployeeJobDetails)
+        currentEditingTeam.teamMembers.map(teamEmployeeDataPreProcessor)
       );
       setFieldValue(
         "teamSupervisors",
-        currentEditingTeam.supervisors.map(mapEmployeeJobDetails)
+        currentEditingTeam.supervisors.map(teamEmployeeDataPreProcessor)
       );
     } else if (
       teamModalType === TeamModelTypes.EDIT_TEAM &&

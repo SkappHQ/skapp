@@ -1,6 +1,7 @@
 import { ManagerTeamType } from "~community/common/types/CommonTypes";
 
 import { EmployeeDataType, EmployeeType } from "./EmployeeTypes";
+import { JobTitles } from "./JobRolesTypes";
 
 export interface TeamDetailsType {
   teamId: string | number;
@@ -16,7 +17,7 @@ export interface TeamResponseType {
   employees: {
     employee: EmployeeType;
     isSupervisor: boolean;
-    jobTitle: EmployeeType["jobTitle"];
+    jobTitle?: JobTitles;
   }[];
 }
 

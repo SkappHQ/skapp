@@ -10,7 +10,8 @@ import {
   EmergencyContactDetailsResponseType,
   EmployeeDataType,
   EmployeeDetails,
-  FamilyMemberResponseType
+  FamilyMemberResponseType,
+  EmployeeType as TeamEmployeeType
 } from "../types/EmployeeTypes";
 import { JobFamilies, JobFamiliesType } from "../types/JobRolesTypes";
 
@@ -199,6 +200,11 @@ export function searchEmployeeDataPreProcessor(
   ) as EmployeeDataType[];
   return preProcessedData;
 }
+
+export const teamEmployeeDataPreProcessor = (employee: TeamEmployeeType) => ({
+  ...employee,
+  jobLevel: employee.jobTitle?.name
+});
 
 export function GetRolePreProcessor(
   jobRoleList: JobFamiliesType[]
