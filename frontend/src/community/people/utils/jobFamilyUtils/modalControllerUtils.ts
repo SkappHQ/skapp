@@ -115,6 +115,44 @@ export const handleJobFamilyCloseModal = ({
   setJobFamilyModalType(nextModalType);
 };
 
+export const handleJobFamilyFormBackBtnClick = (
+  currentEditingJobFamily: CurrentEditingJobFamilyType | null,
+  setJobFamilyModalType: (modalType: JobFamilyActionModalEnums) => void
+): void => {
+  setJobFamilyModalType(
+    currentEditingJobFamily?.jobFamilyId
+      ? JobFamilyActionModalEnums.EDIT_JOB_FAMILY
+      : JobFamilyActionModalEnums.ADD_JOB_FAMILY
+  );
+};
+
+export const handleUnsavedChangesBackBtnClick = (
+  jobFamilyModalType: JobFamilyActionModalEnums,
+  currentEditingJobFamily: CurrentEditingJobFamilyType | null,
+  setJobFamilyModalType: (modalType: JobFamilyActionModalEnums) => void
+): void => {
+  switch (jobFamilyModalType) {
+    case JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY:
+      handleJobFamilyFormBackBtnClick(
+        currentEditingJobFamily,
+        setJobFamilyModalType
+      );
+      break;
+    case JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY_TRANSFER_MEMBERS:
+      setJobFamilyModalType(
+        JobFamilyActionModalEnums.JOB_FAMILY_TRANSFER_MEMBERS
+      );
+      break;
+    case JobFamilyActionModalEnums.UNSAVED_CHANGED_JOB_TITLE_TRANSFER_MEMBERS:
+      setJobFamilyModalType(
+        JobFamilyActionModalEnums.JOB_TITLE_TRANSFER_MEMBERS
+      );
+      break;
+    default:
+      break;
+  }
+};
+
 export const hasJobFamilyMemberDataChanged = (
   currentTransferMembersData: TransferMemberFormType[] | null
 ) => {

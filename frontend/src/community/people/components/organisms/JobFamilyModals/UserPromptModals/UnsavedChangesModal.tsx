@@ -3,6 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 import AreYouSureModal from "~community/common/components/molecules/AreYouSureModal/AreYouSureModal";
 import { JobFamilyActionModalEnums } from "~community/people/enums/JobFamilyEnums";
 import { usePeopleStore } from "~community/people/store/store";
+import { handleUnsavedChangesBackBtnClick } from "~community/people/utils/jobFamilyUtils/modalControllerUtils";
 import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
 
 const UnsavedChangesModal = () => {
@@ -21,33 +22,12 @@ const UnsavedChangesModal = () => {
     }))
   );
 
-  const handleCancelBtnClick = () => {
-    let newModalType;
-
-    if (
-      jobFamilyModalType ===
-      JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY
-    ) {
-      if (currentEditingJobFamily?.jobFamilyId) {
-        newModalType = JobFamilyActionModalEnums.EDIT_JOB_FAMILY;
-      } else {
-        newModalType = JobFamilyActionModalEnums.ADD_JOB_FAMILY;
-      }
-    } else {
-      const modalTypeMap = {
-        [JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY_TRANSFER_MEMBERS]:
-          JobFamilyActionModalEnums.JOB_FAMILY_TRANSFER_MEMBERS,
-        [JobFamilyActionModalEnums.UNSAVED_CHANGED_JOB_TITLE_TRANSFER_MEMBERS]:
-          JobFamilyActionModalEnums.JOB_TITLE_TRANSFER_MEMBERS
-      };
-
-      newModalType =
-        modalTypeMap[jobFamilyModalType as keyof typeof modalTypeMap];
-    }
-
-    if (newModalType) {
-      setJobFamilyModalType(newModalType);
-    }
+  const handleCancelBtnClick = (): void => {
+    handleUnsavedChangesBackBtnClick(
+      jobFamilyModalType,
+      currentEditingJobFamily,
+      setJobFamilyModalType
+    );
   };
 
   const handleSubmitBtnClick = () => {

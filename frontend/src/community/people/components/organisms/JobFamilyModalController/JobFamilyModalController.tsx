@@ -19,9 +19,15 @@ import UnsavedChangesModal from "~community/people/components/organisms/JobFamil
 import { JobFamilyActionModalEnums } from "~community/people/enums/JobFamilyEnums";
 import { usePeopleStore } from "~community/people/store/store";
 import {
+  handleJobTitleDeleteBackBtnClick,
+  handleJobTitleEditBackBtnClick
+} from "~community/people/utils/jobFamilyUtils/jobTitleUtils";
+import {
   checkDataChanges,
   getModalTitle,
-  handleJobFamilyCloseModal
+  handleJobFamilyCloseModal,
+  handleJobFamilyFormBackBtnClick,
+  handleUnsavedChangesBackBtnClick
 } from "~community/people/utils/jobFamilyUtils/modalControllerUtils";
 import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
 
@@ -41,7 +47,11 @@ const JobFamilyModalController: FC<Props> = ({ setLatestRoleLabel, from }) => {
     jobFamilyModalType,
     currentEditingJobFamily,
     allJobFamilies,
-    setJobFamilyModalType
+    previousJobTitleData,
+    setJobFamilyModalType,
+    setPreviousJobTitleData,
+    setCurrentEditingJobFamily,
+    setCurrentTransferMembersData
   } = usePeopleStore(
     useShallow((state) => ({
       currentTransferMembersData: state.currentTransferMembersData,
@@ -49,7 +59,11 @@ const JobFamilyModalController: FC<Props> = ({ setLatestRoleLabel, from }) => {
       jobFamilyModalType: state.jobFamilyModalType,
       currentEditingJobFamily: state.currentEditingJobFamily,
       allJobFamilies: state.allJobFamilies,
-      setJobFamilyModalType: state.setJobFamilyModalType
+      previousJobTitleData: state.previousJobTitleData,
+      setJobFamilyModalType: state.setJobFamilyModalType,
+      setPreviousJobTitleData: state.setPreviousJobTitleData,
+      setCurrentEditingJobFamily: state.setCurrentEditingJobFamily,
+      setCurrentTransferMembersData: state.setCurrentTransferMembersData
     }))
   );
 
@@ -74,24 +88,50 @@ const JobFamilyModalController: FC<Props> = ({ setLatestRoleLabel, from }) => {
   ]);
 
   const handleCloseModal = (): void => {
-    if (
-      jobFamilyModalType ===
-        JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY ||
-      jobFamilyModalType ===
-        JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY_TRANSFER_MEMBERS ||
-      jobFamilyModalType ===
-        JobFamilyActionModalEnums.UNSAVED_CHANGED_JOB_TITLE_TRANSFER_MEMBERS
-    ) {
-      setJobFamilyModalType(JobFamilyActionModalEnums.NONE);
-      stopAllOngoingQuickSetup();
-      return;
+    switch (jobFamilyModalType) {
+      case JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY:
+      case JobFamilyActionModalEnums.UNSAVED_CHANGES_JOB_FAMILY_TRANSFER_MEMBERS:
+      case JobFamilyActionModalEnums.UNSAVED_CHANGED_JOB_TITLE_TRANSFER_MEMBERS:
+        handleUnsavedChangesBackBtnClick(
+          jobFamilyModalType,
+          currentEditingJobFamily,
+          setJobFamilyModalType
+        );
+        break;
+      case JobFamilyActionModalEnums.JOB_TITLE_DELETE_CONFIRMATION:
+      case JobFamilyActionModalEnums.JOB_TITLE_DELETION_WARNING:
+        handleJobTitleDeleteBackBtnClick(
+          previousJobTitleData,
+          currentEditingJobFamily,
+          setJobFamilyModalType,
+          setPreviousJobTitleData,
+          setCurrentEditingJobFamily,
+          setCurrentTransferMembersData
+        );
+        break;
+      case JobFamilyActionModalEnums.JOB_TITLE_EDIT_CONFIRMATION:
+        handleJobTitleEditBackBtnClick(
+          previousJobTitleData,
+          currentEditingJobFamily,
+          setCurrentEditingJobFamily,
+          setJobFamilyModalType,
+          setPreviousJobTitleData
+        );
+        break;
+      case JobFamilyActionModalEnums.ADD_NEW_JOB_TITLE:
+        handleJobFamilyFormBackBtnClick(
+          currentEditingJobFamily,
+          setJobFamilyModalType
+        );
+        break;
+      default:
+        handleJobFamilyCloseModal({
+          hasDataChanged,
+          jobFamilyModalType,
+          setJobFamilyModalType,
+          stopAllOngoingQuickSetup
+        });
     }
-    handleJobFamilyCloseModal({
-      hasDataChanged,
-      jobFamilyModalType,
-      setJobFamilyModalType,
-      stopAllOngoingQuickSetup
-    });
   };
 
   const modalContent = (): ReactNode => {
