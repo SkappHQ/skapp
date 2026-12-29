@@ -53,15 +53,6 @@ const conditionalRequired = (
   };
 };
 
-export const isEmergencyContactFilled = (
-  contact: L3EmergencyContactType
-): boolean =>
-  Boolean(
-    contact.name?.trim() ||
-    contact.relationship ||
-    contact.contactNo?.split(" ")[1]
-  );
-
 export const employeeEmergencyContactDetailsValidation = (
   translator: TranslatorFunctionType,
   isContactRequired?: boolean
@@ -565,3 +556,12 @@ export const quickAddEmployeeValidations = (
 
       .required(translator(["requireEmailError"]))
   });
+
+export const isEmergencyContactFilled = (
+  contact: L3EmergencyContactType
+): boolean =>
+  Boolean(
+    contact.name?.trim() ||
+    contact.relationship ||
+    contact.contactNo?.split(" ")[1]
+  );
