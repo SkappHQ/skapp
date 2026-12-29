@@ -9,6 +9,7 @@ import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 import { useMediaQuery } from "~community/common/hooks/useMediaQuery";
 import { IconName } from "~community/common/types/IconTypes";
 import { mergeSx } from "~community/common/utils/commonUtil";
+import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 
 import styles from "./styles";
 
@@ -30,6 +31,8 @@ interface Props {
   isNotEllipsis?: boolean;
   isDisabled?: boolean;
   tabIndex?: number;
+  isTooltipOnTruncation?: boolean;
+  tooltipPlacement?: TooltipPlacement;
 }
 
 const AvatarChip: FC<Props> = ({
@@ -49,7 +52,9 @@ const AvatarChip: FC<Props> = ({
   onDeleteChip,
   isNotEllipsis = false,
   isDisabled = false,
-  tabIndex
+  tabIndex,
+  isTooltipOnTruncation = false,
+  tooltipPlacement = TooltipPlacement.TOP
 }) => {
   const theme = useTheme();
   const classes = styles(theme);
@@ -91,6 +96,11 @@ const AvatarChip: FC<Props> = ({
     );
   }
 
+  const chipLabel =
+    isMediumScreen && isResponsiveLayout
+      ? firstName
+      : `${firstName} ${lastName}`;
+
   const chipComponent = (
     <Chip
       onMouseEnter={handleTooltipOpen}
@@ -106,9 +116,16 @@ const AvatarChip: FC<Props> = ({
         />
       }
       label={
-        isMediumScreen && isResponsiveLayout
-          ? firstName
-          : `${firstName} ${lastName}`
+        isTooltipOnTruncation ? (
+          <PeopleFormTableText
+            sx={classes.truncatableLabel}
+            placement={tooltipPlacement}
+          >
+            {chipLabel}
+          </PeopleFormTableText>
+        ) : (
+          chipLabel
+        )
       }
       sx={mergeSx([
         classes.chip(isNotEllipsis),
@@ -131,7 +148,7 @@ const AvatarChip: FC<Props> = ({
     return (
       <Tooltip
         title={`${firstName} ${lastName}`}
-        placement={TooltipPlacement.TOP}
+        placement={tooltipPlacement}
         open={isTooltipOpen}
         ariaLabel={`${firstName} ${lastName}`}
         tabIndex={tabIndex}

@@ -7,12 +7,11 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
-import Avatar from "~community/common/components/molecules/Avatar/Avatar";
+import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
 import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 import { EmployeeType } from "~community/people/types/EmployeeTypes";
 import { TeamNamesType } from "~community/people/types/TeamTypes";
 
@@ -36,8 +35,6 @@ const ReassignMemberRow = ({
   const translateText = useTranslator("peopleModule", "teams");
 
   const [selectedTeam, setSelectedTeam] = useState<TeamNamesType | undefined>();
-
-  const memberName = `${teamMember?.firstName} ${teamMember?.lastName}`;
 
   const teamOptions = transferableTeams.map((team) => ({
     label: team?.teamName,
@@ -70,19 +67,14 @@ const ReassignMemberRow = ({
       alignItems="center"
       aria-hidden={true}
     >
-      <Stack direction="row" alignItems="center" sx={classes.member}>
-        <Avatar
-          firstName={teamMember?.firstName}
-          lastName={teamMember?.lastName}
-          src={teamMember?.avatarUrl as string}
-        />
-        <PeopleFormTableText
-          sx={classes.memberName}
-          placement={TooltipPlacement.BOTTOM}
-        >
-          {memberName}
-        </PeopleFormTableText>
-      </Stack>
+      <AvatarChip
+        firstName={teamMember?.firstName}
+        lastName={teamMember?.lastName}
+        avatarUrl={teamMember?.avatarUrl}
+        chipStyles={classes.avatarChip}
+        isTooltipOnTruncation
+        tooltipPlacement={TooltipPlacement.BOTTOM}
+      />
       <Typography
         variant="body2"
         color={theme.palette.primary.dark}
@@ -108,7 +100,7 @@ const ReassignMemberRow = ({
           }
         }}
         accessibility={{
-          label: memberName
+          label: `${teamMember?.firstName} ${teamMember?.lastName}`
         }}
         renderValue={(selectedValue) => {
           const team = transferableTeams.find(

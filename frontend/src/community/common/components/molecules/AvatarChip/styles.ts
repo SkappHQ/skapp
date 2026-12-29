@@ -33,6 +33,12 @@ const styles = (theme: Theme) => ({
       maxWidth: "100%"
     }
   }),
+  truncatableLabel: {
+    color: "inherit",
+    font: "inherit",
+    overflow: "hidden",
+    textOverflow: "ellipsis"
+  },
   avatarImage: {
     "& .MuiAvatar-img": {
       borderRadius: "50%",
