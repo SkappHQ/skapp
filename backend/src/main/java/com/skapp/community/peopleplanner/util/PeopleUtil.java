@@ -10,6 +10,7 @@ import com.skapp.community.common.util.AuthUtil;
 import com.skapp.community.common.util.DateTimeUtils;
 import com.skapp.community.peopleplanner.constant.PeopleMessageConstant;
 import com.skapp.community.peopleplanner.model.Employee;
+import com.skapp.community.peopleplanner.model.EmployeeEmergency;
 import com.skapp.community.peopleplanner.model.EmployeeManager;
 import com.skapp.community.peopleplanner.model.EmployeeProgression;
 import com.skapp.community.peopleplanner.model.EmployeeRole;
@@ -256,6 +257,10 @@ public class PeopleUtil {
 		if (emergency != null) {
 			emergency.setEmergencyRelationship(toBulkEnumValue(emergency.getEmergencyRelationship()));
 		}
+	}
+
+	public static boolean isPrimaryContact(EmployeeEmergency emergencyContact) {
+		return !Boolean.FALSE.equals(emergencyContact.getIsPrimary());
 	}
 
 	public static LocalDate toBulkDate(String yearMonthDay) {

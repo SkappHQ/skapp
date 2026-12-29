@@ -40,6 +40,7 @@ import com.skapp.community.peopleplanner.repository.JobTitleDao;
 import com.skapp.community.peopleplanner.service.PeopleReadService;
 import com.skapp.community.peopleplanner.service.EmployeeSkillService;
 import com.skapp.community.peopleplanner.type.EmployeeProfileViewAccessLevel;
+import com.skapp.community.peopleplanner.util.PeopleUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -241,16 +242,15 @@ public class PeopleReadServiceImpl implements PeopleReadService {
 		EmployeeEmergencyDetailsDto dto = new EmployeeEmergencyDetailsDto();
 
 		if (employee.getEmployeeEmergencies() != null && !employee.getEmployeeEmergencies().isEmpty()) {
-			List<EmployeeEmergency> emergencies = new ArrayList<>(employee.getEmployeeEmergencies());
+			List<EmployeeEmergency> emergencies = employee.getEmployeeEmergencies();
 
 			emergencies.stream()
-				.filter(EmployeeEmergency::getIsPrimary)
+				.filter(PeopleUtil::isPrimaryContact)
 				.findFirst()
-				.or(() -> emergencies.isEmpty() ? Optional.empty() : Optional.of(emergencies.getFirst()))
 				.ifPresent(e -> dto.setPrimaryEmergencyContact(peopleMapper.employeeEmergencyToEmergencyContactDto(e)));
 
 			emergencies.stream()
-				.filter(e -> !e.getIsPrimary())
+				.filter(e -> !PeopleUtil.isPrimaryContact(e))
 				.findFirst()
 				.ifPresent(
 						e -> dto.setSecondaryEmergencyContact(peopleMapper.employeeEmergencyToEmergencyContactDto(e)));

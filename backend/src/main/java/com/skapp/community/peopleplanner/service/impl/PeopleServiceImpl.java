@@ -1184,22 +1184,17 @@ public class PeopleServiceImpl implements PeopleService {
 
 		EmployeeEmergency emergencyContact = employee.getEmployeeEmergencies()
 			.stream()
-			.filter(contact -> Boolean.valueOf(isPrimary).equals(contact.getIsPrimary()))
+			.filter(contact -> isPrimary == PeopleUtil.isPrimaryContact(contact))
 			.findFirst()
 			.orElse(null);
-
-		if (emergencyContact == null && isPrimary && !employee.getEmployeeEmergencies().isEmpty()) {
-			emergencyContact = employee.getEmployeeEmergencies().getFirst();
-			emergencyContact.setIsPrimary(true);
-		}
 
 		if (emergencyContact == null) {
 			emergencyContact = new EmployeeEmergency();
 			emergencyContact.setEmployee(employee);
-			emergencyContact.setIsPrimary(isPrimary);
 			employee.getEmployeeEmergencies().add(emergencyContact);
 		}
 
+		emergencyContact.setIsPrimary(isPrimary);
 		CommonModuleUtils.setIfExists(contactDto::getName, emergencyContact::setName);
 		CommonModuleUtils.setIfExists(contactDto::getRelationship, emergencyContact::setEmergencyRelationship);
 		CommonModuleUtils.setIfExists(contactDto::getContactNo, emergencyContact::setContactNo);
@@ -2620,6 +2615,7 @@ public class PeopleServiceImpl implements PeopleService {
 			EmployeeEmergency employeeEmergency = peopleMapper
 				.employeeBulkEmergencyDtoToEmployeeEmergency(employeeBulkDto.getEmployeeEmergency());
 			employeeEmergency.setEmployee(employee);
+			employeeEmergency.setIsPrimary(PeopleUtil.isPrimaryContact(employeeEmergency));
 			employee.setEmployeeEmergencies(List.of(employeeEmergency));
 		}
 

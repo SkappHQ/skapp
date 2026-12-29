@@ -67,6 +67,7 @@ import com.skapp.community.peopleplanner.payload.response.TeamDetailResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TeamEmployeeResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TeamMemberResponseDto;
 import com.skapp.community.peopleplanner.payload.response.TeamResponseDto;
+import com.skapp.community.peopleplanner.util.PeopleUtil;
 import org.mapstruct.InheritConfiguration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -74,7 +75,7 @@ import org.mapstruct.Mapping;
 import java.util.List;
 import java.util.Set;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", imports = PeopleUtil.class)
 public interface PeopleMapper {
 
 	Employee createSuperAdminRequestDtoToEmployee(SuperAdminSignUpRequestDto superAdminSignUpRequestDto);
@@ -121,6 +122,9 @@ public interface PeopleMapper {
 	EmployeePersonalInfoDto employeePersonalInfoToEmployeePersonalInfoDto(EmployeePersonalInfo employeePersonalInfo);
 
 	List<EmployeeEmergencyDto> employeeEmergencyToemployeeEmergencyDTo(List<EmployeeEmergency> employeeEmergency);
+
+	@Mapping(target = "isPrimary", expression = "java(PeopleUtil.isPrimaryContact(employeeEmergency))")
+	EmployeeEmergencyDto employeeEmergencyToEmployeeEmergencyDto(EmployeeEmergency employeeEmergency);
 
 	@Mapping(target = "email", source = "user.email")
 	@Mapping(target = "isActive", source = "user.isActive")
