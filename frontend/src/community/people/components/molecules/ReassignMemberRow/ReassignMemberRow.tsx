@@ -10,6 +10,7 @@ import { useState } from "react";
 import Avatar from "~community/common/components/molecules/Avatar/Avatar";
 import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
+import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 import { EmployeeType } from "~community/people/types/EmployeeTypes";
@@ -75,7 +76,10 @@ const ReassignMemberRow = ({
           lastName={teamMember?.lastName}
           src={teamMember?.avatarUrl as string}
         />
-        <PeopleFormTableText sx={classes.memberName}>
+        <PeopleFormTableText
+          sx={classes.memberName}
+          placement={TooltipPlacement.BOTTOM}
+        >
           {memberName}
         </PeopleFormTableText>
       </Stack>
