@@ -18,6 +18,7 @@ import com.skapp.community.peopleplanner.payload.response.export.ManagerExportDt
 import com.skapp.community.peopleplanner.payload.response.export.ProbationPeriodExportDto;
 import com.skapp.community.peopleplanner.payload.response.export.TeamExportDto;
 import com.skapp.community.peopleplanner.repository.EmployeePeriodDao;
+import com.skapp.community.peopleplanner.util.PeopleUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -224,7 +225,7 @@ public class EmployeeExportMapperService {
 			dto.setEmergencyRelationship(
 					contact.getEmergencyRelationship() != null ? contact.getEmergencyRelationship().toString() : null);
 			dto.setContactNo(contact.getContactNo());
-			dto.setIsPrimary(contact.getIsPrimary());
+			dto.setIsPrimary(PeopleUtil.isPrimaryContact(contact));
 			return dto;
 		}).collect(Collectors.toList());
 	}

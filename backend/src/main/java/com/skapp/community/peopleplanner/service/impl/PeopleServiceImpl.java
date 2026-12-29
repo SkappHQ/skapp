@@ -1184,7 +1184,7 @@ public class PeopleServiceImpl implements PeopleService {
 
 		EmployeeEmergency emergencyContact = employee.getEmployeeEmergencies()
 			.stream()
-			.filter(contact -> isPrimary != Boolean.FALSE.equals(contact.getIsPrimary()))
+			.filter(contact -> isPrimary == PeopleUtil.isPrimaryContact(contact))
 			.findFirst()
 			.orElse(null);
 
@@ -2615,6 +2615,7 @@ public class PeopleServiceImpl implements PeopleService {
 			EmployeeEmergency employeeEmergency = peopleMapper
 				.employeeBulkEmergencyDtoToEmployeeEmergency(employeeBulkDto.getEmployeeEmergency());
 			employeeEmergency.setEmployee(employee);
+			employeeEmergency.setIsPrimary(PeopleUtil.isPrimaryContact(employeeEmergency));
 			employee.setEmployeeEmergencies(List.of(employeeEmergency));
 		}
 
