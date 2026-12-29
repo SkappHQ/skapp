@@ -140,12 +140,10 @@ const EmploymentDetailsForm = ({
   };
 
   const onSave = async () => {
-    if (!validateGoogleDomain() || !validateMicrosoftDomain()) {
-      return;
-    }
-
     const employmentFormErrors =
       (await employmentDetailsRef?.current?.validateForm()) || {};
+    const isEmailDomainValid =
+      validateGoogleDomain() && validateMicrosoftDomain();
     const identificationFormErrors =
       (await identificationDetailsRef?.current?.validateForm()) || {};
     const billingFormErrors = await billingDetailsRef?.current?.validateForm();
@@ -158,6 +156,7 @@ const EmploymentDetailsForm = ({
         initialEmployee?.employment?.employmentDetails?.email &&
       !isReinviteConfirmationModalOpen &&
       !isAddFlow &&
+      isEmailDomainValid &&
       !employmentFormErrors?.email
     ) {
       setIsUnsavedChangesModalOpen(false);
@@ -178,6 +177,7 @@ const EmploymentDetailsForm = ({
       Object.keys(careerProgressFormErrors).length === 0;
 
     if (
+      isEmailDomainValid &&
       employmentFormIsValid &&
       identificationFormIsValid &&
       billingFormIsValid &&
