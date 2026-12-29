@@ -19,6 +19,7 @@ import {
   EmployeeEmploymentContextType,
   EmployeeIdentificationContextType
 } from "~community/people/types/EmployeeTypes";
+import { L3EmergencyContactType } from "~community/people/types/PeopleTypes";
 
 import { ADDRESS_MAX_CHARACTER_LENGTH } from "../constants/configs";
 import {
@@ -51,6 +52,15 @@ const conditionalRequired = (
     return true;
   };
 };
+
+export const isEmergencyContactFilled = (
+  contact: L3EmergencyContactType
+): boolean =>
+  Boolean(
+    contact.name?.trim() ||
+    contact.relationship ||
+    contact.contactNo?.split(" ")[1]
+  );
 
 export const employeeEmergencyContactDetailsValidation = (
   translator: TranslatorFunctionType,
