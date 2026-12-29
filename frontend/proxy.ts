@@ -26,7 +26,7 @@ import ROUTES, {
   leaveReportRestrictedRoutes,
   managerRestrictedRoutes,
   nonSuperAdminRestrictedRoutes,
-  tenureReportRestrictedRoutes,
+  peopleReportRestrictedRoutes,
   userRolesRestrictedRoutes
 } from "~community/common/constants/routes";
 import {
@@ -147,17 +147,19 @@ const adminRoutes = {
 };
 
 const managerRoutes = {
-  [ManagerTypes.PEOPLE_MANAGER]: [ROUTES.PEOPLE.BASE],
+  [ManagerTypes.PEOPLE_MANAGER]: [ROUTES.PEOPLE.BASE, ROUTES.REPORT.BASE],
   [ManagerTypes.LEAVE_MANAGER]: [
     ROUTES.LEAVE.LEAVE_REQUESTS,
     ROUTES.LEAVE.TEAM_TIME_SHEET_ANALYTICS,
     ROUTES.LEAVE.LEAVE_PENDING,
-    ROUTES.PEOPLE.INDIVIDUAL
+    ROUTES.PEOPLE.INDIVIDUAL,
+    ROUTES.REPORT.BASE
   ],
   [ManagerTypes.ATTENDANCE_MANAGER]: [
     ROUTES.TIMESHEET.ALL_TIMESHEETS,
     ROUTES.TIMESHEET.TIMESHEET_ANALYTICS,
-    ROUTES.PEOPLE.INDIVIDUAL
+    ROUTES.PEOPLE.INDIVIDUAL,
+    ROUTES.REPORT.BASE
   ],
   [SenderTypes.ESIGN_SENDER]: [
     ROUTES.SIGN.CONTACTS,
@@ -305,10 +307,6 @@ const RESTRICTED_ROUTE_RULES: RestrictedRouteRule[] = [
   {
     routes: employeeRestrictedRoutes,
     requiredRole: ManagerTypes.PEOPLE_MANAGER
-  },
-  {
-    routes: attendanceReportRestrictedRoutes,
-    requiredRole: AdminTypes.ATTENDANCE_ADMIN
   }
 ];
 
@@ -396,15 +394,23 @@ const resolveLeaveBalanceReportAccess: AccessGuard = ({ request, roles }) =>
   checkAdminRestrictedRoutesAndRedirect(
     request,
     leaveReportRestrictedRoutes,
-    AdminTypes.LEAVE_ADMIN,
+    ManagerTypes.LEAVE_MANAGER,
     roles
   );
 
-const resolveTenureReportAccess: AccessGuard = ({ request, roles }) =>
+const resolvePeopleReportAccess: AccessGuard = ({ request, roles }) =>
   checkAdminRestrictedRoutesAndRedirect(
     request,
-    tenureReportRestrictedRoutes,
-    AdminTypes.PEOPLE_ADMIN,
+    peopleReportRestrictedRoutes,
+    ManagerTypes.PEOPLE_MANAGER,
+    roles
+  );
+
+const resolveAttendanceReportAccess: AccessGuard = ({ request, roles }) =>
+  checkAdminRestrictedRoutesAndRedirect(
+    request,
+    attendanceReportRestrictedRoutes,
+    ManagerTypes.ATTENDANCE_MANAGER,
     roles
   );
 
@@ -512,7 +518,8 @@ const ALLOWED_ROUTE_GUARDS: AccessGuard[] = [
   resolveIntegrationsAccess,
   resolveReportAccess,
   resolveLeaveBalanceReportAccess,
-  resolveTenureReportAccess,
+  resolvePeopleReportAccess,
+  resolveAttendanceReportAccess,
   resolveCrmAccess,
   resolveRestrictedRouteAccess,
   resolveInvoiceIntegrationsAccess,
