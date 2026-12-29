@@ -8,7 +8,10 @@ import { RelationshipTypes } from "~community/people/enums/PeopleEnums";
 import useGetDefaultCountryCode from "~community/people/hooks/useGetDefaultCountryCode";
 import { usePeopleStore } from "~community/people/store/store";
 import { L3EmergencyContactType } from "~community/people/types/PeopleTypes";
-import { employeeEmergencyContactDetailsValidation } from "~community/people/utils/peopleValidations";
+import {
+  employeeEmergencyContactDetailsValidation,
+  isEmergencyContactFilled
+} from "~community/people/utils/peopleValidations";
 
 type EmergencyContactType =
   "primaryEmergencyContact" | "secondaryEmergencyContact";
@@ -46,9 +49,19 @@ const useEmergencyContactDetailsFormHandlers = (
     };
   }, [employee, countryCode, contactType]);
 
+  const secondaryContact = employee?.emergency?.secondaryEmergencyContact;
+
+  const isContactRequired =
+    contactType === "primaryEmergencyContact" &&
+    secondaryContact &&
+    isEmergencyContactFilled(secondaryContact);
+
   const formik = useFormik({
     initialValues,
-    validationSchema: employeeEmergencyContactDetailsValidation(translateText),
+    validationSchema: employeeEmergencyContactDetailsValidation(
+      translateText,
+      isContactRequired
+    ),
     onSubmit: () => {},
     validateOnChange: false,
     validateOnBlur: true,

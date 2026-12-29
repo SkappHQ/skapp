@@ -19,6 +19,7 @@ import {
   EmployeeEmploymentContextType,
   EmployeeIdentificationContextType
 } from "~community/people/types/EmployeeTypes";
+import { L3EmergencyContactType } from "~community/people/types/PeopleTypes";
 
 import { ADDRESS_MAX_CHARACTER_LENGTH } from "../constants/configs";
 import {
@@ -33,13 +34,16 @@ type TranslatorFunctionType = (
 ) => string;
 
 const conditionalRequired = (
-  dependentFields: string[]
+  dependentFields: string[],
+  isForceRequired?: boolean
 ): Yup.TestFunction<any> => {
   return function (value) {
-    const shouldRequire = dependentFields.some((field) => {
-      const fieldValue = this.parent[field];
-      return fieldValue && fieldValue.trim() !== "";
-    });
+    const shouldRequire =
+      isForceRequired ||
+      dependentFields.some((field) => {
+        const fieldValue = this.parent[field];
+        return fieldValue && fieldValue.trim() !== "";
+      });
 
     if (shouldRequire) {
       return value && value.trim() !== "";
@@ -50,20 +54,21 @@ const conditionalRequired = (
 };
 
 export const employeeEmergencyContactDetailsValidation = (
-  translator: TranslatorFunctionType
+  translator: TranslatorFunctionType,
+  isContactRequired?: boolean
 ) =>
   Yup.object({
     name: Yup.string().test(
       "conditional-required",
       translator(["requireNameError"]),
-      conditionalRequired(["contactNo", "relationship"])
+      conditionalRequired(["contactNo", "relationship"], isContactRequired)
     ),
     relationship: Yup.string().nullable(),
     contactNo: Yup.string()
       .test(
         "conditional-required",
         translator(["requirePhoneError"]),
-        conditionalRequired(["name", "relationship"])
+        conditionalRequired(["name", "relationship"], isContactRequired)
       )
       .max(
         characterLengths.PHONE_NUMBER_LENGTH_MAX,
@@ -551,3 +556,12 @@ export const quickAddEmployeeValidations = (
 
       .required(translator(["requireEmailError"]))
   });
+
+export const isEmergencyContactFilled = (
+  contact: L3EmergencyContactType
+): boolean =>
+  Boolean(
+    contact.name?.trim() ||
+    contact.relationship ||
+    contact.contactNo?.split(" ")[1]
+  );
