@@ -1,16 +1,17 @@
 import { Chip, type SxProps } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import { Tooltip as SkappTooltip } from "@skapp/skapp-ui";
 import { FC, MouseEvent, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import Tooltip from "~community/common/components/atoms/Tooltip/Tooltip";
 import Avatar from "~community/common/components/molecules/Avatar/Avatar";
 import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
+import useIsTruncated from "~community/common/hooks/useIsTruncated";
 import { useMediaQuery } from "~community/common/hooks/useMediaQuery";
 import { IconName } from "~community/common/types/IconTypes";
 import { mergeSx } from "~community/common/utils/commonUtil";
 
-import AvatarChipLabel from "./AvatarChipLabel";
 import styles from "./styles";
 
 interface Props {
@@ -61,6 +62,12 @@ const AvatarChip: FC<Props> = ({
   const isMediumScreen = queryMatches(`(max-width: ${mediumScreenWidth}px)`);
   const isSmallScreen = queryMatches(`(max-width: ${smallScreenWidth}px)`);
 
+  const chipLabel =
+    isMediumScreen && isResponsiveLayout
+      ? firstName
+      : `${firstName} ${lastName}`;
+
+  const { isTruncated, setElement } = useIsTruncated(chipLabel);
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
   const handleTooltipOpen = (event: MouseEvent<HTMLElement>) => {
@@ -94,11 +101,6 @@ const AvatarChip: FC<Props> = ({
     );
   }
 
-  const chipLabel =
-    isMediumScreen && isResponsiveLayout
-      ? firstName
-      : `${firstName} ${lastName}`;
-
   const chipComponent = (
     <Chip
       onMouseEnter={handleTooltipOpen}
@@ -115,7 +117,16 @@ const AvatarChip: FC<Props> = ({
       }
       label={
         isTooltipOnTruncation ? (
-          <AvatarChipLabel label={chipLabel} />
+          <SkappTooltip
+            content={chipLabel}
+            position="bottom"
+            disabled={!isTruncated}
+            fullWidth
+          >
+            <span ref={setElement} className="block truncate">
+              {chipLabel}
+            </span>
+          </SkappTooltip>
         ) : (
           chipLabel
         )
