@@ -38,6 +38,7 @@ const styles = (): StyleProps => ({
     fontSize: { xs: "0.875rem", sm: "1rem" }
   },
   membersName: {
+    minWidth: 0,
     visibility: { xs: "hidden", sm: "visible" }
   },
   dropDownCell: {

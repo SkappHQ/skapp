@@ -2,10 +2,11 @@ import { Avatar, SxProps, Theme, useTheme } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 
 import { useGetUploadedImage } from "~community/common/api/FileHandleApi";
+import StyledTooltip from "~community/common/components/atoms/Tooltip/StyledTooltip";
 import { appModes } from "~community/common/constants/configs";
 import { FileTypes } from "~community/common/enums/CommonEnums";
 import { LeaveStates } from "~community/common/types/CommonTypes";
-import { mergeSx } from "~community/common/utils/commonUtil";
+import { concatStrings, mergeSx } from "~community/common/utils/commonUtil";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import useS3Download from "~enterprise/common/hooks/useS3Download";
 
@@ -20,6 +21,7 @@ interface Props {
   hasStyledBadge: boolean;
   leaveState: LeaveStates | undefined;
   avatarStyles?: SxProps<Theme>;
+  isTooltipEnabled: boolean;
 }
 const AvatarGroupAvatar: FC<Props> = ({
   index,
@@ -28,7 +30,8 @@ const AvatarGroupAvatar: FC<Props> = ({
   image,
   hasStyledBadge,
   leaveState,
-  avatarStyles
+  avatarStyles,
+  isTooltipEnabled
 }) => {
   const theme: Theme = useTheme();
   const classes = styles(theme);
@@ -63,11 +66,13 @@ const AvatarGroupAvatar: FC<Props> = ({
     }
   }, [image]);
 
-  return (
+  const fullName = concatStrings([firstName ?? "", lastName ?? ""]).trim();
+
+  const avatar = (
     <Avatar
       key={index.toString()}
       data-cy="avatar"
-      alt={`${firstName} ${lastName}`}
+      alt={fullName}
       src={profileImage ?? ""}
       sx={mergeSx([
         classes.avatar,
@@ -91,6 +96,14 @@ const AvatarGroupAvatar: FC<Props> = ({
         />
       )}
     </Avatar>
+  );
+
+  if (!isTooltipEnabled) return avatar;
+
+  return (
+    <StyledTooltip arrow title={fullName}>
+      {avatar}
+    </StyledTooltip>
   );
 };
 
