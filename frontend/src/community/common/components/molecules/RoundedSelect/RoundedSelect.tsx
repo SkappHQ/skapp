@@ -5,7 +5,6 @@ import {
   SxProps,
   Theme,
   Typography,
-  TypographyProps,
   useTheme
 } from "@mui/material";
 import { ReactNode } from "react";
@@ -34,7 +33,6 @@ interface Props {
     description?: string;
   };
   customStyles?: {
-    label?: SxProps<Theme>;
     select?: SxProps<Theme>;
     menuItem?: SxProps<Theme>;
     menuProps?: {
@@ -44,7 +42,6 @@ interface Props {
       };
     };
   };
-  variant?: TypographyProps["variant"];
 }
 
 const RoundedSelect = ({
@@ -59,8 +56,7 @@ const RoundedSelect = ({
     label: "",
     description: ""
   },
-  customStyles = {},
-  variant = "body1"
+  customStyles = {}
 }: Props) => {
   const theme = useTheme();
 
@@ -72,9 +68,7 @@ const RoundedSelect = ({
         if (renderValue === undefined) {
           return (
             <Typography
-              variant={variant}
               aria-label={`${accessibility?.label ?? ""} ${selectedValue}`}
-              sx={customStyles?.label}
             >
               {selectedValue}
             </Typography>

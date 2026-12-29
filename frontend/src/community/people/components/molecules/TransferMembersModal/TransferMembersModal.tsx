@@ -17,6 +17,7 @@ import RoundedSelect, {
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
+import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 import { usePeopleStore } from "~community/people/store/store";
 import {
   JobFamilyEmployeeDataType,
@@ -70,6 +71,12 @@ const TransferMembersModal: FC<Props> = ({
       setValues(dataToSet);
     }
   }, [initialValues, values, setValues]);
+
+  const renderSelectedValue = (selectedValue: string) => (
+    <PeopleFormTableText variant="body2" sx={classes.seeMoreStyles}>
+      {selectedValue}
+    </PeopleFormTableText>
+  );
 
   return (
     <Stack sx={classes.wrapper}>
@@ -127,18 +134,11 @@ const TransferMembersModal: FC<Props> = ({
                       lastName={employee?.lastName ?? ""}
                       src={employee?.authPic ?? ""}
                     />
-                    <Typography
-                      variant="body1"
-                      aria-hidden={true}
-                      sx={
-                        {
-                          ...classes.membersName,
-                          ...classes.seeMoreStyles
-                        } as SxProps
-                      }
-                    >
-                      {`${employee?.firstName} ${employee?.lastName}`}
-                    </Typography>
+                    <Box sx={classes.membersName} aria-hidden={true}>
+                      <PeopleFormTableText sx={classes.seeMoreStyles}>
+                        {`${employee?.firstName} ${employee?.lastName}`}
+                      </PeopleFormTableText>
+                    </Box>
                   </Box>
                   <Box sx={classes.dropDownCell} aria-hidden={true}>
                     <RoundedSelect
@@ -150,7 +150,7 @@ const TransferMembersModal: FC<Props> = ({
                           memberName: `${employee?.firstName} ${employee?.lastName}`
                         })
                       }
-                      variant="body2"
+                      renderValue={renderSelectedValue}
                       disabled={!jobFamilyTransfer}
                       onChange={(event: SelectChangeEvent) => {
                         const selectedOption = jobFamily?.find(
@@ -169,11 +169,6 @@ const TransferMembersModal: FC<Props> = ({
                         }
                       }}
                       customStyles={{
-                        label: {
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis"
-                        },
                         menuProps: {
                           sx: {
                             width: "100%",
@@ -200,7 +195,7 @@ const TransferMembersModal: FC<Props> = ({
                           memberName: `${employee?.firstName} ${employee?.lastName}`
                         })
                       }
-                      variant="body2"
+                      renderValue={renderSelectedValue}
                       disabled={!member.jobFamily?.jobFamilyId}
                       onChange={(event: SelectChangeEvent) => {
                         const selectedOption = jobTitleOptions?.find(
@@ -219,11 +214,6 @@ const TransferMembersModal: FC<Props> = ({
                         }
                       }}
                       customStyles={{
-                        label: {
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis"
-                        },
                         menuProps: {
                           sx: {
                             width: "100%",

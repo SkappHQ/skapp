@@ -30,6 +30,7 @@ interface Props {
   isHover?: boolean;
   isHoverModal?: boolean;
   hasAllSidesShadow?: boolean;
+  isTooltipEnabled?: boolean;
 }
 
 const StyledPopper = styled(Popper)`
@@ -47,7 +48,8 @@ const AvatarGroup: FC<Props> = ({
   onClick,
   isHover = false,
   isHoverModal = false,
-  hasAllSidesShadow = false
+  hasAllSidesShadow = false,
+  isTooltipEnabled = false
 }) => {
   const theme: Theme = useTheme();
 
@@ -98,6 +100,7 @@ const AvatarGroup: FC<Props> = ({
             hasStyledBadge={hasStyledBadge}
             leaveState={leaveState}
             avatarStyles={avatarStyles}
+            isTooltipEnabled={isTooltipEnabled}
           />
         ))}
       </MuiAvatarGroup>

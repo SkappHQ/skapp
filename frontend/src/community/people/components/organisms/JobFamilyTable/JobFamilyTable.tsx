@@ -110,6 +110,7 @@ const JobFamilyTable: FC<Props> = ({
                   : []
               }
               max={6}
+              isTooltipEnabled
             />
           )) || [],
         actions: isPeopleAdmin ? (
