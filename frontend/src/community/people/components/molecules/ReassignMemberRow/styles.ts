@@ -4,13 +4,10 @@ const styles = (): StyleProps => ({
   avatarChip: {
     color: "common.black",
     p: 0,
-    "& .MuiChip-label": {
-      width: "7rem"
-    },
     fontSize: "1rem"
   },
   jobTitle: {
-    width: "6.25rem"
+    maxWidth: "6.25rem"
   },
   btnWrapper: {
     display: "flex",

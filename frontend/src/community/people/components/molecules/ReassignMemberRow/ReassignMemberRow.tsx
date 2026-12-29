@@ -7,6 +7,7 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
+import Tooltip from "~community/common/components/atoms/Tooltip/Tooltip";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
 import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
@@ -34,6 +35,8 @@ const ReassignMemberRow = ({
   const translateText = useTranslator("peopleModule", "teams");
 
   const [selectedTeam, setSelectedTeam] = useState<TeamNamesType | undefined>();
+
+  const memberName = `${teamMember?.firstName} ${teamMember?.lastName}`;
 
   const teamOptions = transferableTeams.map((team) => ({
     label: team?.teamName,
@@ -66,13 +69,18 @@ const ReassignMemberRow = ({
       alignItems="center"
       aria-hidden={true}
     >
-      <AvatarChip
-        firstName={teamMember?.firstName}
-        lastName={teamMember?.lastName}
-        avatarUrl={teamMember?.avatarUrl}
-        isResponsiveLayout={true}
-        chipStyles={classes.avatarChip}
-      />
+      <Tooltip
+        title={memberName}
+        spanStyles={{ width: "auto", minWidth: 0 }}
+        tabIndex={-1}
+      >
+        <AvatarChip
+          firstName={teamMember?.firstName}
+          lastName={teamMember?.lastName}
+          avatarUrl={teamMember?.avatarUrl}
+          chipStyles={classes.avatarChip}
+        />
+      </Tooltip>
       <Typography
         variant="body2"
         color={theme.palette.primary.dark}
@@ -98,7 +106,7 @@ const ReassignMemberRow = ({
           }
         }}
         accessibility={{
-          label: `${teamMember?.firstName} ${teamMember?.lastName}`
+          label: memberName
         }}
         renderValue={(selectedValue) => {
           const team = transferableTeams.find(
