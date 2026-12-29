@@ -34,11 +34,11 @@ type TranslatorFunctionType = (
 
 const conditionalRequired = (
   dependentFields: string[],
-  isAlwaysRequired?: boolean
+  isForceRequired?: boolean
 ): Yup.TestFunction<any> => {
   return function (value) {
     const shouldRequire =
-      isAlwaysRequired ||
+      isForceRequired ||
       dependentFields.some((field) => {
         const fieldValue = this.parent[field];
         return fieldValue && fieldValue.trim() !== "";
