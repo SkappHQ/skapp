@@ -38,6 +38,8 @@ public interface EmployeeRepository {
 
 	Page<Employee> findEmployees(EmployeeFilterDto employeeFilterDto, Pageable page);
 
+	Page<Employee> findEmployeesAmong(EmployeeFilterDto employeeFilterDto, List<Long> employeeIds, Pageable page);
+
 	List<Employee> findEmployees(List<Long> employeeIds, String searchTerm, Set<AccountStatus> accountStatuses);
 
 	List<Employee> findEmployeesIncludingGuests(List<Long> employeeIds, String searchTerm,

@@ -3,6 +3,7 @@ package com.skapp.community.leaveplanner.payload.request;
 import com.skapp.community.leaveplanner.type.AccrualFrequency;
 import com.skapp.community.leaveplanner.type.AccrualTiming;
 import com.skapp.community.leaveplanner.type.FirstAccrualType;
+import com.skapp.community.leaveplanner.type.LeaveLawType;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -27,5 +28,7 @@ public class LeavePolicyAccrualDetailDto {
 	private FirstAccrualType firstAccrual = FirstAccrualType.PRORATED;
 
 	private AccrualTiming accrualTiming = AccrualTiming.PERIOD_END;
+
+	private LeaveLawType lawType;
 
 }

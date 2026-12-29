@@ -3,6 +3,7 @@ package com.skapp.community.leaveplanner.payload.response;
 import com.skapp.community.leaveplanner.type.AccrualFrequency;
 import com.skapp.community.leaveplanner.type.AccrualTiming;
 import com.skapp.community.leaveplanner.type.FirstAccrualType;
+import com.skapp.community.leaveplanner.type.LeaveLawType;
 import com.skapp.community.leaveplanner.type.LeavePolicyStatus;
 import com.skapp.community.leaveplanner.type.PolicyType;
 import lombok.Getter;
@@ -43,6 +44,8 @@ public class LeavePolicyResponseDto {
 	private FirstAccrualType firstAccrual;
 
 	private AccrualTiming accrualTiming;
+
+	private LeaveLawType lawType;
 
 	private Long assignedEmployeeCount;
 

@@ -250,7 +250,11 @@ export const attendanceReportRestrictedRoutes = [
   ROUTES.REPORT.CLOCK_IN_OVERVIEW
 ];
 
-export const tenureReportRestrictedRoutes = [ROUTES.REPORT.TENURE];
+export const peopleReportRestrictedRoutes = [
+  ROUTES.REPORT.HEADCOUNT_SUMMARY,
+  ROUTES.REPORT.WORKFORCE_DEMOGRAPHICS,
+  ROUTES.REPORT.TENURE
+];
 
 export const userRolesRestrictedRoutes = [ROUTES.CONFIGURATIONS.USER_ROLES];
 

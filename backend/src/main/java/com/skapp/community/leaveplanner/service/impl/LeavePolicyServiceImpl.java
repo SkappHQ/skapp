@@ -11,6 +11,7 @@ import com.skapp.community.common.repository.OrganizationConfigDao;
 import com.skapp.community.common.type.NotificationType;
 import com.skapp.community.common.type.OrganizationConfigType;
 import com.skapp.community.leaveplanner.constant.LeaveMessageConstant;
+import com.skapp.community.leaveplanner.constant.LeavePolicyConstant;
 import com.skapp.community.leaveplanner.mapper.LeaveMapper;
 import com.skapp.community.leaveplanner.model.EmployeeLeavePolicy;
 import com.skapp.community.leaveplanner.model.LeaveEntitlement;
@@ -37,6 +38,7 @@ import com.skapp.community.leaveplanner.repository.LeaveRequestEntitlementDao;
 import com.skapp.community.leaveplanner.repository.PolicyLeaveRequestDao;
 import com.skapp.community.leaveplanner.repository.PolicyLeaveTypeDao;
 import com.skapp.community.leaveplanner.service.LeavePolicyService;
+import com.skapp.community.leaveplanner.type.AccrualFrequency;
 import com.skapp.community.leaveplanner.type.AccrualTiming;
 import com.skapp.community.leaveplanner.type.EmployeeLeavePolicyStatus;
 import com.skapp.community.leaveplanner.type.FirstAccrualType;
@@ -44,6 +46,7 @@ import com.skapp.community.leaveplanner.type.LeavePolicyStatus;
 import com.skapp.community.leaveplanner.type.LeaveRequestStatus;
 import com.skapp.community.leaveplanner.type.PolicyType;
 import com.skapp.community.leaveplanner.util.LeavePolicyValidationUtil;
+import com.skapp.community.leaveplanner.util.PolicyLeaveAccrualUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -107,7 +110,7 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 			throw new ModuleException(LeaveMessageConstant.LEAVE_ERROR_LEAVE_POLICY_ALREADY_EXISTS);
 		}
 
-		LeavePolicyValidationUtil.validateEntitlementSetup(leavePolicyRequestDto);
+		LeavePolicyValidationUtil.validateEntitlementSetup(leavePolicyRequestDto, leaveType);
 
 		LeavePolicy leavePolicy = buildLeavePolicy(leavePolicyRequestDto, leaveType);
 		leavePolicy = leavePolicyDao.save(leavePolicy);
@@ -443,6 +446,14 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 	}
 
 	private void applyAccrualDetail(LeavePolicy leavePolicy, LeavePolicyAccrualDetailDto accrualDto) {
+		leavePolicy.setLawType(accrualDto.getLawType());
+		leavePolicy.setFirstAccrual(
+				accrualDto.getFirstAccrual() != null ? accrualDto.getFirstAccrual() : FirstAccrualType.PRORATED);
+		if (PolicyLeaveAccrualUtil.isSriLankaLaw(leavePolicy)) {
+			applySriLankaLawAccrual(leavePolicy);
+			return;
+		}
+
 		leavePolicy.setAccrualDays(accrualDto.getAccrualDays());
 		leavePolicy.setFrequency(accrualDto.getFrequency());
 		leavePolicy.setWaitingPeriodDays(accrualDto.getWaitingPeriodDays());
@@ -453,10 +464,19 @@ public class LeavePolicyServiceImpl implements LeavePolicyService {
 		leavePolicy.setCarryoverExpiryDate(resolveCarryoverExpiryDate(carryoverEnabled, accrualDto));
 		leavePolicy.setMaxCarryoverDays(carryoverEnabled ? accrualDto.getMaxCarryoverDays() : null);
 
-		leavePolicy.setFirstAccrual(
-				accrualDto.getFirstAccrual() != null ? accrualDto.getFirstAccrual() : FirstAccrualType.PRORATED);
 		leavePolicy.setAccrualTiming(
 				accrualDto.getAccrualTiming() != null ? accrualDto.getAccrualTiming() : AccrualTiming.PERIOD_END);
+	}
+
+	private void applySriLankaLawAccrual(LeavePolicy leavePolicy) {
+		leavePolicy.setAccrualDays(LeavePolicyConstant.SRI_LANKA_ACCRUAL_DAYS);
+		leavePolicy.setFrequency(AccrualFrequency.YEARLY);
+		leavePolicy.setWaitingPeriodDays(null);
+		leavePolicy.setAccrualCapDays(null);
+		leavePolicy.setIsCarryoverEnabled(false);
+		leavePolicy.setCarryoverExpiryDate(null);
+		leavePolicy.setMaxCarryoverDays(null);
+		leavePolicy.setAccrualTiming(AccrualTiming.PERIOD_START);
 	}
 
 	private String resolveCarryoverExpiryDate(boolean carryoverEnabled, LeavePolicyAccrualDetailDto accrualDto) {

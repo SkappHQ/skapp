@@ -32,6 +32,7 @@ import {
   findSupersededAssignment,
   getEffectiveDateErrorMessage
 } from "~community/leave/utils/leavePolicy/leavePolicyAssignmentUtils";
+import { isSriLankaLaw } from "~community/leave/utils/leavePolicy/leavePolicyUtils";
 import { useGetEmployeeById } from "~community/people/api/PeopleApi";
 
 interface Props {
@@ -71,17 +72,6 @@ const AssignLeavePolicyModal: FC<Props> = ({
   const defaultEffectiveDateType = isJoinDateBlocked
     ? EffectiveDateType.SPECIFIC
     : EffectiveDateType.JOIN_DATE;
-
-  const effectiveDateType =
-    selectedEffectiveDateType ??
-    (isEmployeeLoading ? undefined : defaultEffectiveDateType);
-
-  const isJoinDateSelected = effectiveDateType === EffectiveDateType.JOIN_DATE;
-
-  const needsJoinDate =
-    isJoinDateSelected && isJoinDateMissing && canSetJoinDate;
-
-  const isJoinDateErrorVisible = isJoinDateSelected && isJoinDateBlocked;
 
   const { data: policyPages } = useGetLeavePoliciesInfinite({
     searchKeyword: "",
@@ -138,6 +128,23 @@ const AssignLeavePolicyModal: FC<Props> = ({
       ),
     [assignablePolicies, selectedPolicyId]
   );
+
+  const isJoinDateOnly = isSriLankaLaw(selectedPolicy?.lawType);
+
+  const chosenEffectiveDateType =
+    selectedEffectiveDateType ??
+    (isEmployeeLoading ? undefined : defaultEffectiveDateType);
+
+  const effectiveDateType = isJoinDateOnly
+    ? EffectiveDateType.JOIN_DATE
+    : chosenEffectiveDateType;
+
+  const isJoinDateSelected = effectiveDateType === EffectiveDateType.JOIN_DATE;
+
+  const needsJoinDate =
+    isJoinDateSelected && isJoinDateMissing && canSetJoinDate;
+
+  const isJoinDateErrorVisible = isJoinDateSelected && isJoinDateBlocked;
 
   const effectiveSelectedPolicyId = selectedPolicy ? selectedPolicyId : "";
 
@@ -300,6 +307,7 @@ const AssignLeavePolicyModal: FC<Props> = ({
             isFlexiblePolicy={isFlexiblePolicy}
             joinDateWarning={joinDateWarning}
             isJoinDateErrorVisible={isJoinDateErrorVisible}
+            isJoinDateOnly={isJoinDateOnly}
           />
         }
         buttons={{

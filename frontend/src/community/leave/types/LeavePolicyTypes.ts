@@ -84,6 +84,17 @@ export enum AccrualTiming {
   PERIOD_END = "PERIOD_END"
 }
 
+export enum LeaveLawType {
+  NONE = "NONE",
+  SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT = "SRI_LANKA_SHOP_AND_OFFICE_EMPLOYEES_ACT"
+}
+
+export interface LeaveLawOption {
+  id: string;
+  label: string;
+  value: LeaveLawType;
+}
+
 export interface LeavePolicyType {
   id: number;
   name: string;
@@ -103,6 +114,7 @@ export interface LeavePolicyType {
   maxCarryoverDays?: number | null;
   firstAccrual?: FirstAccrualType | null;
   accrualTiming?: AccrualTiming | null;
+  lawType?: LeaveLawType | null;
 }
 
 export type CalendarUnit = "day" | "week" | "month" | "quarter" | "year";
@@ -164,6 +176,7 @@ export interface LeavePolicyFormData {
   policyName: string;
   leaveType: string;
   leaveTypeName: string;
+  lawType: string;
   accrualDays: string;
   accrualFrequency: string;
   hasWaitingPeriod: boolean;
@@ -175,6 +188,7 @@ export interface LeavePolicyFormData {
   maxCarryOverDays: string;
   firstAccrual: string;
   receiveAccruedTime: string;
+  isAnnualLeaveType: boolean;
 }
 
 export interface AddLeavePolicyAccrualPayload {
@@ -187,6 +201,7 @@ export interface AddLeavePolicyAccrualPayload {
   maxCarryoverDays?: number;
   firstAccrual: string;
   accrualTiming: string;
+  lawType?: LeaveLawType;
 }
 
 export interface AddLeavePolicyPayload {
@@ -222,6 +237,7 @@ export interface LeavePolicyResponseDto {
   maxCarryoverDays: number | null;
   firstAccrual: FirstAccrualType | null;
   accrualTiming: AccrualTiming | null;
+  lawType: LeaveLawType | null;
 }
 
 export interface LeavePolicyMutationResponse {

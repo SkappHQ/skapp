@@ -45,6 +45,7 @@ interface Props {
   isFlexiblePolicy: boolean;
   joinDateWarning: string;
   isJoinDateErrorVisible: boolean;
+  isJoinDateOnly: boolean;
 }
 
 const AssignLeavePolicyForm: FC<Props> = ({
@@ -60,7 +61,8 @@ const AssignLeavePolicyForm: FC<Props> = ({
   accrualPreview,
   isFlexiblePolicy,
   joinDateWarning,
-  isJoinDateErrorVisible
+  isJoinDateErrorVisible,
+  isJoinDateOnly
 }) => {
   const translateText = useTranslator("leaveModule", "leavePolicyAssignment");
 
@@ -98,6 +100,7 @@ const AssignLeavePolicyForm: FC<Props> = ({
         placeholder={translateText(["assignModal", "policyPlaceholder"])}
         onChange={(value: string) => onPolicyChange(value)}
         width="100%"
+        className="rounded-lg"
       />
 
       <div className="flex flex-col gap-4 max-h-[50vh] overflow-y-auto pr-2">
@@ -108,62 +111,75 @@ const AssignLeavePolicyForm: FC<Props> = ({
           {joinDateWarning && (
             <InfoTipBanner status="warning" description={joinDateWarning} />
           )}
-          <div
-            role="radiogroup"
-            aria-labelledby={EFFECTIVE_DATE_LABEL_ID}
-            aria-invalid={isJoinDateErrorVisible || undefined}
-            aria-describedby={
-              isJoinDateErrorVisible ? JOIN_DATE_ERROR_ID : undefined
-            }
-            className="flex flex-col gap-2"
-          >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={effectiveDateType === EffectiveDateType.JOIN_DATE}
-              title={translateText(["assignModal", "joinDateOptionTooltip"])}
-              onClick={() =>
-                onEffectiveDateTypeChange(EffectiveDateType.JOIN_DATE)
+          {isJoinDateOnly && joinDateLabel && (
+            <InfoTipBanner
+              status="info"
+              description={translateText(["assignModal", "joinDateOnlyInfo"])}
+            />
+          )}
+          {isJoinDateOnly && isJoinDateErrorVisible && (
+            <p className="body2 text-semantic-red-text">
+              {translateText(["assignModal", "joinDateOnlyNotSetError"])}
+            </p>
+          )}
+          {!isJoinDateOnly && (
+            <div
+              role="radiogroup"
+              aria-labelledby={EFFECTIVE_DATE_LABEL_ID}
+              aria-invalid={isJoinDateErrorVisible || undefined}
+              aria-describedby={
+                isJoinDateErrorVisible ? JOIN_DATE_ERROR_ID : undefined
               }
-              className="flex w-fit cursor-pointer items-center gap-3"
+              className="flex flex-col gap-2"
             >
-              <RadioButton
-                isSelected={effectiveDateType === EffectiveDateType.JOIN_DATE}
-                variant="dot"
-              />
-              <span className="body1 flex items-center gap-1.5 text-black">
-                {translateText(["assignModal", "joinDateOption"])}
-                {joinDateLabel && (
-                  <span className="body2 text-black">({joinDateLabel})</span>
-                )}
-              </span>
-            </button>
-            {isJoinDateErrorVisible && (
-              <p
-                id={JOIN_DATE_ERROR_ID}
-                className="body2 text-semantic-red-text"
+              <button
+                type="button"
+                role="radio"
+                aria-checked={effectiveDateType === EffectiveDateType.JOIN_DATE}
+                title={translateText(["assignModal", "joinDateOptionTooltip"])}
+                onClick={() =>
+                  onEffectiveDateTypeChange(EffectiveDateType.JOIN_DATE)
+                }
+                className="flex w-fit cursor-pointer items-center gap-3"
               >
-                {translateText(["assignModal", "joinDateNotSetError"])}
-              </p>
-            )}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={effectiveDateType === EffectiveDateType.SPECIFIC}
-              onClick={() =>
-                onEffectiveDateTypeChange(EffectiveDateType.SPECIFIC)
-              }
-              className="flex w-fit cursor-pointer items-center gap-3"
-            >
-              <RadioButton
-                isSelected={effectiveDateType === EffectiveDateType.SPECIFIC}
-                variant="dot"
-              />
-              <span className="body1 text-black">
-                {translateText(["assignModal", "specificDateOption"])}
-              </span>
-            </button>
-          </div>
+                <RadioButton
+                  isSelected={effectiveDateType === EffectiveDateType.JOIN_DATE}
+                  variant="dot"
+                />
+                <span className="body1 flex items-center gap-1.5 text-black">
+                  {translateText(["assignModal", "joinDateOption"])}
+                  {joinDateLabel && (
+                    <span className="body2 text-black">({joinDateLabel})</span>
+                  )}
+                </span>
+              </button>
+              {isJoinDateErrorVisible && (
+                <p
+                  id={JOIN_DATE_ERROR_ID}
+                  className="body2 text-semantic-red-text"
+                >
+                  {translateText(["assignModal", "joinDateNotSetError"])}
+                </p>
+              )}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={effectiveDateType === EffectiveDateType.SPECIFIC}
+                onClick={() =>
+                  onEffectiveDateTypeChange(EffectiveDateType.SPECIFIC)
+                }
+                className="flex w-fit cursor-pointer items-center gap-3"
+              >
+                <RadioButton
+                  isSelected={effectiveDateType === EffectiveDateType.SPECIFIC}
+                  variant="dot"
+                />
+                <span className="body1 text-black">
+                  {translateText(["assignModal", "specificDateOption"])}
+                </span>
+              </button>
+            </div>
+          )}
           {effectiveDateType === EffectiveDateType.SPECIFIC && (
             <DatePicker
               mode="single"
