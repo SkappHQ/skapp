@@ -1,10 +1,17 @@
 import { StyleProps } from "~community/common/types/CommonTypes";
 
 const styles = (): StyleProps => ({
-  avatarChip: {
+  member: {
+    minWidth: 0
+  },
+  memberName: {
     color: "common.black",
-    p: 0,
-    fontSize: "1rem"
+    fontSize: "1rem",
+    ml: "0.75rem",
+    mr: "1.5rem",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap"
   },
   jobTitle: {
     maxWidth: "6.25rem"

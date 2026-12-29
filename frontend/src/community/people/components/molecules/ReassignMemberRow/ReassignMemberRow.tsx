@@ -7,11 +7,11 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
-import Tooltip from "~community/common/components/atoms/Tooltip/Tooltip";
-import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
+import Avatar from "~community/common/components/molecules/Avatar/Avatar";
 import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
+import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 import { EmployeeType } from "~community/people/types/EmployeeTypes";
 import { TeamNamesType } from "~community/people/types/TeamTypes";
 
@@ -69,18 +69,16 @@ const ReassignMemberRow = ({
       alignItems="center"
       aria-hidden={true}
     >
-      <Tooltip
-        title={memberName}
-        spanStyles={{ width: "auto", minWidth: 0 }}
-        tabIndex={-1}
-      >
-        <AvatarChip
+      <Stack direction="row" alignItems="center" sx={classes.member}>
+        <Avatar
           firstName={teamMember?.firstName}
           lastName={teamMember?.lastName}
-          avatarUrl={teamMember?.avatarUrl}
-          chipStyles={classes.avatarChip}
+          src={teamMember?.avatarUrl as string}
         />
-      </Tooltip>
+        <PeopleFormTableText sx={classes.memberName}>
+          {memberName}
+        </PeopleFormTableText>
+      </Stack>
       <Typography
         variant="body2"
         color={theme.palette.primary.dark}
