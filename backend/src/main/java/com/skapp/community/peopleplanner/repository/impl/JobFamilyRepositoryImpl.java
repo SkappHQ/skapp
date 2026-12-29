@@ -24,6 +24,7 @@ import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -103,27 +104,43 @@ public class JobFamilyRepositoryImpl implements JobFamilyRepository {
 		criteriaQuery.where(predicates.toArray(new Predicate[0]));
 		criteriaQuery.groupBy(jobFamilyRoot.get(JobFamily_.jobFamilyId), jobFamilyRoot.get(JobFamily_.name));
 		criteriaQuery.multiselect(jobFamilyRoot.get(JobFamily_.jobFamilyId), jobFamilyRoot.get(JobFamily_.name),
-				criteriaBuilder.count(employeeJoin));
+				criteriaBuilder.countDistinct(employeeJoin));
 
 		TypedQuery<JobFamilyOverviewDto> query = entityManager.createQuery(criteriaQuery);
 		return query.getResultList();
 	}
 
-	public List<JobTitleOverviewDto> getJobTitlesByJobFamily(Long jobFamilyId) {
+	@Override
+	public List<JobTitleOverviewDto> getJobTitlesByJobFamily(Long jobFamilyId, List<Long> teamIds) {
 		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 		CriteriaQuery<JobTitleOverviewDto> criteriaQuery = criteriaBuilder.createQuery(JobTitleOverviewDto.class);
 
 		Root<JobFamilyTitle> jobFamilyTitleRoot = criteriaQuery.from(JobFamilyTitle.class);
 		Join<JobFamilyTitle, JobTitle> jobTitleJoin = jobFamilyTitleRoot.join(JobFamilyTitle_.jobTitle);
-		Join<JobTitle, Employee> employeeJoin = jobTitleJoin.join(JobTitle_.employees, JoinType.LEFT);
 
-		criteriaQuery
-			.select(criteriaBuilder.construct(JobTitleOverviewDto.class, jobTitleJoin.get(JobTitle_.jobTitleId),
-					jobTitleJoin.get(JobTitle_.name), criteriaBuilder.count(employeeJoin)));
+		Subquery<Long> employeeCountSubquery = criteriaQuery.subquery(Long.class);
+		Root<Employee> employeeRoot = employeeCountSubquery.from(Employee.class);
+		Join<Employee, User> userJoin = employeeRoot.join(Employee_.user);
+
+		List<Predicate> employeePredicates = new ArrayList<>();
+		employeePredicates.add(criteriaBuilder.equal(employeeRoot.get(Employee_.jobTitle), jobTitleJoin));
+		employeePredicates
+			.add(criteriaBuilder.equal(employeeRoot.get(Employee_.jobFamily).get(JobFamily_.jobFamilyId), jobFamilyId));
+		employeePredicates.add(criteriaBuilder.equal(userJoin.get(User_.isActive), true));
+
+		if (teamIds != null && !teamIds.contains(-1L)) {
+			Join<Employee, EmployeeTeam> employeeTeamJoin = employeeRoot.join(Employee_.employeeTeams);
+			employeePredicates.add(employeeTeamJoin.get(EmployeeTeam_.team).get(Team_.teamId).in(teamIds));
+		}
+
+		employeeCountSubquery.select(criteriaBuilder.countDistinct(employeeRoot));
+		employeeCountSubquery.where(employeePredicates.toArray(new Predicate[0]));
+
+		criteriaQuery.select(criteriaBuilder.construct(JobTitleOverviewDto.class,
+				jobTitleJoin.get(JobTitle_.jobTitleId), jobTitleJoin.get(JobTitle_.name), employeeCountSubquery));
 
 		criteriaQuery.where(criteriaBuilder
 			.equal(jobFamilyTitleRoot.get(JobFamilyTitle_.jobFamily).get(JobFamily_.jobFamilyId), jobFamilyId));
-		criteriaQuery.groupBy(jobTitleJoin.get(JobTitle_.jobTitleId), jobTitleJoin.get(JobTitle_.name));
 
 		return entityManager.createQuery(criteriaQuery).getResultList();
 	}

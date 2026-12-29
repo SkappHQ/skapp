@@ -13,7 +13,7 @@ public interface JobFamilyRepository {
 
 	List<JobFamilyOverviewDto> getJobFamilyOverview(List<Long> teamIds);
 
-	List<JobTitleOverviewDto> getJobTitlesByJobFamily(Long jobFamilyId);
+	List<JobTitleOverviewDto> getJobTitlesByJobFamily(Long jobFamilyId, List<Long> teamIds);
 
 	JobFamily getJobFamilyById(Long jobFamilyId);
 
