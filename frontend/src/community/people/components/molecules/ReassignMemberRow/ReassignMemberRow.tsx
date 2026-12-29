@@ -10,7 +10,6 @@ import { useState } from "react";
 import AvatarChip from "~community/common/components/molecules/AvatarChip/AvatarChip";
 import RoundedSelect from "~community/common/components/molecules/RoundedSelect/RoundedSelect";
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
-import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { EmployeeType } from "~community/people/types/EmployeeTypes";
 import { TeamNamesType } from "~community/people/types/TeamTypes";
@@ -73,7 +72,6 @@ const ReassignMemberRow = ({
         avatarUrl={teamMember?.avatarUrl}
         chipStyles={classes.avatarChip}
         isTooltipOnTruncation
-        tooltipPlacement={TooltipPlacement.BOTTOM}
       />
       <Typography
         variant="body2"

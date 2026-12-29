@@ -9,8 +9,8 @@ import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 import { useMediaQuery } from "~community/common/hooks/useMediaQuery";
 import { IconName } from "~community/common/types/IconTypes";
 import { mergeSx } from "~community/common/utils/commonUtil";
-import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 
+import AvatarChipLabel from "./AvatarChipLabel";
 import styles from "./styles";
 
 interface Props {
@@ -32,7 +32,6 @@ interface Props {
   isDisabled?: boolean;
   tabIndex?: number;
   isTooltipOnTruncation?: boolean;
-  tooltipPlacement?: TooltipPlacement;
 }
 
 const AvatarChip: FC<Props> = ({
@@ -53,8 +52,7 @@ const AvatarChip: FC<Props> = ({
   isNotEllipsis = false,
   isDisabled = false,
   tabIndex,
-  isTooltipOnTruncation = false,
-  tooltipPlacement = TooltipPlacement.TOP
+  isTooltipOnTruncation = false
 }) => {
   const theme = useTheme();
   const classes = styles(theme);
@@ -117,12 +115,7 @@ const AvatarChip: FC<Props> = ({
       }
       label={
         isTooltipOnTruncation ? (
-          <PeopleFormTableText
-            sx={classes.truncatableLabel}
-            placement={tooltipPlacement}
-          >
-            {chipLabel}
-          </PeopleFormTableText>
+          <AvatarChipLabel label={chipLabel} />
         ) : (
           chipLabel
         )
@@ -148,7 +141,7 @@ const AvatarChip: FC<Props> = ({
     return (
       <Tooltip
         title={`${firstName} ${lastName}`}
-        placement={tooltipPlacement}
+        placement={TooltipPlacement.TOP}
         open={isTooltipOpen}
         ariaLabel={`${firstName} ${lastName}`}
         tabIndex={tabIndex}
