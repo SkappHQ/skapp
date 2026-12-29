@@ -66,13 +66,15 @@ const ReassignMemberRow = ({
       alignItems="center"
       aria-hidden={true}
     >
-      <AvatarChip
-        firstName={teamMember?.firstName}
-        lastName={teamMember?.lastName}
-        avatarUrl={teamMember?.avatarUrl}
-        isResponsiveLayout={true}
-        chipStyles={classes.avatarChip}
-      />
+      <div className="min-w-0">
+        <AvatarChip
+          firstName={teamMember?.firstName}
+          lastName={teamMember?.lastName}
+          avatarUrl={teamMember?.avatarUrl}
+          chipStyles={classes.avatarChip}
+          isTooltipOnTruncation
+        />
+      </div>
       <Typography
         variant="body2"
         color={theme.palette.primary.dark}
