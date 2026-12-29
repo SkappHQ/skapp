@@ -1,5 +1,6 @@
 import { Chip, type SxProps } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import { Tooltip as SkappTooltip } from "@skapp/skapp-ui";
 import { FC, MouseEvent, useState } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
@@ -116,22 +117,23 @@ const AvatarChip: FC<Props> = ({
       }
       label={
         isTooltipOnTruncation ? (
-          <Tooltip
-            title={chipLabel}
-            placement={TooltipPlacement.BOTTOM}
-            isDisabled={!isTruncated}
-            spanStyles={{ display: "block", width: "100%", cursor: "inherit" }}
+          <SkappTooltip
+            content={chipLabel}
+            position="bottom"
+            disabled={!isTruncated}
+            fullWidth
           >
             <span ref={setElement} className="block truncate">
               {chipLabel}
             </span>
-          </Tooltip>
+          </SkappTooltip>
         ) : (
           chipLabel
         )
       }
       sx={mergeSx([
         classes.chip(isNotEllipsis),
+        isTooltipOnTruncation ? classes.truncatableChip : {},
         hasStyledBadge ? classes.avatarImage : {},
         chipStyles
       ])}
