@@ -6,7 +6,7 @@ import StyledTooltip from "~community/common/components/atoms/Tooltip/StyledTool
 import { appModes } from "~community/common/constants/configs";
 import { FileTypes } from "~community/common/enums/CommonEnums";
 import { LeaveStates } from "~community/common/types/CommonTypes";
-import { mergeSx } from "~community/common/utils/commonUtil";
+import { concatStrings, mergeSx } from "~community/common/utils/commonUtil";
 import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import useS3Download from "~enterprise/common/hooks/useS3Download";
 
@@ -66,7 +66,7 @@ const AvatarGroupAvatar: FC<Props> = ({
     }
   }, [image]);
 
-  const fullName = `${firstName} ${lastName}`;
+  const fullName = concatStrings([firstName ?? "", lastName ?? ""]).trim();
 
   const avatar = (
     <Avatar

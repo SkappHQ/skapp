@@ -17,6 +17,7 @@ import RoundedSelect, {
 import { ZIndexEnums } from "~community/common/enums/CommonEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { IconName } from "~community/common/types/IconTypes";
+import { concatStrings } from "~community/common/utils/commonUtil";
 import PeopleFormTableText from "~community/people/components/molecules/PeopleFormTable/PeopleFormTableText";
 import { usePeopleStore } from "~community/people/store/store";
 import {
@@ -119,6 +120,11 @@ const TransferMembersModal: FC<Props> = ({
                 employees
               );
 
+              const memberName = concatStrings([
+                employee?.firstName ?? "",
+                employee?.lastName ?? ""
+              ]).trim();
+
               const jobTitleOptions = getJobTitlesWithJobFamilyId(
                 jobFamilyTransfer,
                 allJobFamilies,
@@ -136,7 +142,7 @@ const TransferMembersModal: FC<Props> = ({
                     />
                     <Box sx={classes.membersName} aria-hidden={true}>
                       <PeopleFormTableText sx={classes.seeMoreStyles}>
-                        {`${employee?.firstName} ${employee?.lastName}`}
+                        {memberName}
                       </PeopleFormTableText>
                     </Box>
                   </Box>
@@ -147,7 +153,7 @@ const TransferMembersModal: FC<Props> = ({
                       value={
                         member.jobFamily?.name ??
                         translateText(["jobFamilyDropDownPlaceholder"], {
-                          memberName: `${employee?.firstName} ${employee?.lastName}`
+                          memberName
                         })
                       }
                       renderValue={renderSelectedValue}
@@ -192,7 +198,7 @@ const TransferMembersModal: FC<Props> = ({
                       value={
                         member.jobTitle?.name ??
                         translateText(["jobTitleDropDownPlaceholder"], {
-                          memberName: `${employee?.firstName} ${employee?.lastName}`
+                          memberName
                         })
                       }
                       renderValue={renderSelectedValue}
