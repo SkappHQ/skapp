@@ -33,12 +33,6 @@ const styles = (theme: Theme) => ({
       maxWidth: "100%"
     }
   }),
-  truncatableChip: {
-    "& .MuiChip-label": {
-      overflow: "visible !important",
-      minWidth: 0
-    }
-  },
   avatarImage: {
     "& .MuiAvatar-img": {
       borderRadius: "50%",

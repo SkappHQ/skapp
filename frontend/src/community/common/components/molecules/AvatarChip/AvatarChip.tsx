@@ -1,12 +1,10 @@
 import { Chip, type SxProps } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { Tooltip as SkappTooltip } from "@skapp/skapp-ui";
-import { FC, MouseEvent, useState } from "react";
+import { Tooltip } from "@skapp/skapp-ui";
+import { FC, MouseEvent } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
-import Tooltip from "~community/common/components/atoms/Tooltip/Tooltip";
 import Avatar from "~community/common/components/molecules/Avatar/Avatar";
-import { TooltipPlacement } from "~community/common/enums/ComponentEnums";
 import useIsTruncated from "~community/common/hooks/useIsTruncated";
 import { useMediaQuery } from "~community/common/hooks/useMediaQuery";
 import { IconName } from "~community/common/types/IconTypes";
@@ -68,26 +66,6 @@ const AvatarChip: FC<Props> = ({
       : `${firstName} ${lastName}`;
 
   const { isTruncated, setElement } = useIsTruncated(chipLabel);
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
-
-  const handleTooltipOpen = (event: MouseEvent<HTMLElement>) => {
-    if (isTooltipEnabled) {
-      setIsTooltipOpen(true);
-    }
-    if (onMouseEnterChip) {
-      onMouseEnterChip(event);
-    }
-  };
-
-  const handleTooltipClose = () => {
-    if (isTooltipEnabled) {
-      setIsTooltipOpen(false);
-    }
-    if (onMouseLeaveChip) {
-      onMouseLeaveChip();
-    }
-  };
-
   if (isSmallScreen && isResponsiveLayout) {
     return (
       <Avatar
@@ -103,8 +81,8 @@ const AvatarChip: FC<Props> = ({
 
   const chipComponent = (
     <Chip
-      onMouseEnter={handleTooltipOpen}
-      onMouseLeave={handleTooltipClose}
+      onMouseEnter={onMouseEnterChip}
+      onMouseLeave={onMouseLeaveChip}
       avatar={
         <Avatar
           firstName={firstName}
@@ -117,23 +95,15 @@ const AvatarChip: FC<Props> = ({
       }
       label={
         isTooltipOnTruncation ? (
-          <SkappTooltip
-            content={chipLabel}
-            position="bottom"
-            disabled={!isTruncated}
-            fullWidth
-          >
-            <span ref={setElement} className="block truncate">
-              {chipLabel}
-            </span>
-          </SkappTooltip>
+          <span ref={setElement} className="block truncate">
+            {chipLabel}
+          </span>
         ) : (
           chipLabel
         )
       }
       sx={mergeSx([
         classes.chip(isNotEllipsis),
-        isTooltipOnTruncation ? classes.truncatableChip : {},
         hasStyledBadge ? classes.avatarImage : {},
         chipStyles
       ])}
@@ -149,14 +119,13 @@ const AvatarChip: FC<Props> = ({
     />
   );
 
-  if (onClickChip || isTooltipEnabled) {
+  if (isTooltipEnabled || isTooltipOnTruncation) {
     return (
       <Tooltip
-        title={`${firstName} ${lastName}`}
-        placement={TooltipPlacement.TOP}
-        open={isTooltipOpen}
-        ariaLabel={`${firstName} ${lastName}`}
-        tabIndex={tabIndex}
+        content={`${firstName} ${lastName}`}
+        position={isTooltipOnTruncation ? "bottom" : "top"}
+        disabled={!isTooltipEnabled && !isTruncated}
+        fullWidth={isTooltipOnTruncation}
       >
         {chipComponent}
       </Tooltip>
