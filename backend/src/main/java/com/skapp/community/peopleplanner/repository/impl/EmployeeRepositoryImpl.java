@@ -107,6 +107,17 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 
 	@Override
 	public Page<Employee> findEmployees(EmployeeFilterDto employeeFilterDto, Pageable page) {
+		return findFilteredEmployees(employeeFilterDto, null, page);
+	}
+
+	@Override
+	public Page<Employee> findEmployeesAmong(EmployeeFilterDto employeeFilterDto, List<Long> employeeIds,
+			Pageable page) {
+		return findFilteredEmployees(employeeFilterDto, employeeIds, page);
+	}
+
+	private Page<Employee> findFilteredEmployees(EmployeeFilterDto employeeFilterDto, List<Long> employeeIds,
+			Pageable page) {
 		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 
 		CriteriaQuery<Employee> criteriaQuery = criteriaBuilder.createQuery(Employee.class);
@@ -121,6 +132,11 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		predicates.add(criteriaBuilder.notEqual(root.get(Employee_.ACCOUNT_STATUS), AccountStatus.DELETED));
 		predicates.add(criteriaBuilder.or(roleJoin.get(EmployeeRole_.PM_ROLE).isNull(),
 				criteriaBuilder.notEqual(roleJoin.get(EmployeeRole_.PM_ROLE), Role.PM_GUEST_EMPLOYEE)));
+
+		if (employeeIds != null) {
+			predicates.add(employeeIds.isEmpty() ? criteriaBuilder.disjunction()
+					: root.get(Employee_.employeeId).in(employeeIds));
+		}
 
 		if (employeeFilterDto.getRole() != null && !employeeFilterDto.getRole().isEmpty()) {
 			predicates
