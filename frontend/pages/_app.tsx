@@ -108,7 +108,9 @@ function MyApp({
     process.env.NEXT_PUBLIC_MODE !== appModes.ENTERPRISE;
 
   return (
-    <div className={`${inter.className} ${notoColorEmoji.variable}`}>
+    <div
+      className={`${inter.className} ${inter.variable} ${notoColorEmoji.variable} app-base-font`}
+    >
       {googleTagManager.gtmId && (
         <GoogleTagManager
           gtmId={googleTagManager.gtmId}
