@@ -1,0 +1,38 @@
+# Copy to .github/workflows/pr-review.yml in SkappHQ/skapp, rootcodelabs/skapp-pm,
+# rootcodelabs/skapp-migrations and SkappHQ/skapp-ui. It only asks skapp-ep to review the
+# pull request; the reviews, labels and the `pr-review` status come from there.
+#
+# A review is requested when the PR is opened, reopened or marked ready for review, and
+# each time someone adds the `review: ready` label (after addressing and replying to the
+# review comments, and pushing). Pushing alone doesn't request one.
+#
+# Needs the secret PR_REVIEW_DISPATCH_TOKEN: a token that can send repository dispatches to
+# rootcodelabs/skapp-ep (fine-grained: Contents: write on that repository only).
+#
+# pull_request_target runs this file from develop, not from the PR branch, so a PR can't
+# change what runs with the secret. It never checks out or runs PR code.
+name: pr review
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, labeled]
+    branches: [develop]
+
+permissions: {}
+
+jobs:
+  request:
+    name: Request review
+    # Drafts wait for ready_for_review; forks aren't reviewed automatically.
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'review: ready')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send to skapp-ep
+        env:
+          GH_TOKEN: ${{ secrets.PR_REVIEW_DISPATCH_TOKEN }}
+          PULL: ${{ github.event.pull_request.html_url }}
+        run: gh api repos/rootcodelabs/skapp-ep/dispatches -f event_type=pr-review -f "client_payload[pull]=$PULL"
