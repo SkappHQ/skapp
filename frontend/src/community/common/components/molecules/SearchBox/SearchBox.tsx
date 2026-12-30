@@ -32,7 +32,7 @@ interface Props {
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   onFocus?: () => void;
   inputProps?: object;
-  allowSpecialCharacters?: boolean;
+  shouldAllowSpecialCharacters?: boolean;
 }
 
 const SearchBox: FC<Props> = ({
@@ -51,7 +51,7 @@ const SearchBox: FC<Props> = ({
   onKeyDown,
   onFocus,
   inputProps = {},
-  allowSpecialCharacters = false
+  shouldAllowSpecialCharacters = false
 }) => {
   const theme: Theme = useTheme();
   const classes = styles(theme);
@@ -63,7 +63,7 @@ const SearchBox: FC<Props> = ({
 
   useEffect(() => {
     if (value) {
-      if (allowSpecialCharacters) {
+      if (shouldAllowSpecialCharacters) {
         setSearchValue(value);
       } else if (isEnvelopeSearch) {
         setSearchValue(validateEnvelopeSearch(value));
@@ -78,7 +78,7 @@ const SearchBox: FC<Props> = ({
     name,
     allowEmailCharacters,
     isEnvelopeSearch,
-    allowSpecialCharacters
+    shouldAllowSpecialCharacters
   ]);
 
   const searchHandler = (
@@ -86,7 +86,7 @@ const SearchBox: FC<Props> = ({
   ): void => {
     const inputValue = e.target.value?.trimStart();
 
-    if (allowSpecialCharacters) {
+    if (shouldAllowSpecialCharacters) {
       setSearchValue(inputValue);
       if (setSearchTerm) {
         setSearchTerm(inputValue.trim());
