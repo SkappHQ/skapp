@@ -149,6 +149,7 @@ const EmployeeData = ({ isRemovePeople = false }: EmployeeDataProps) => {
         placeHolder={translateText(["employeeSearchPlaceholder"])}
         data-testid={peopleDirectoryTestId.searchInput}
         name="contactSearch"
+        allowSpecialCharacters
       />
       {bannerData &&
       !isRemovePeople &&

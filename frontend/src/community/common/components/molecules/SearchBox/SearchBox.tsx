@@ -32,6 +32,7 @@ interface Props {
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   onFocus?: () => void;
   inputProps?: object;
+  allowSpecialCharacters?: boolean;
 }
 
 const SearchBox: FC<Props> = ({
@@ -49,7 +50,8 @@ const SearchBox: FC<Props> = ({
   accessibility,
   onKeyDown,
   onFocus,
-  inputProps = {}
+  inputProps = {},
+  allowSpecialCharacters = false
 }) => {
   const theme: Theme = useTheme();
   const classes = styles(theme);
@@ -61,7 +63,9 @@ const SearchBox: FC<Props> = ({
 
   useEffect(() => {
     if (value) {
-      if (isEnvelopeSearch) {
+      if (allowSpecialCharacters) {
+        setSearchValue(value);
+      } else if (isEnvelopeSearch) {
         setSearchValue(validateEnvelopeSearch(value));
       } else if (allowEmailCharacters) {
         setSearchValue(removeInvalidEmailSearchCharacters(value, ""));
@@ -69,14 +73,25 @@ const SearchBox: FC<Props> = ({
         setSearchValue(removeSpecialCharacters(value, ""));
       }
     }
-  }, [value, name, allowEmailCharacters, isEnvelopeSearch]);
+  }, [
+    value,
+    name,
+    allowEmailCharacters,
+    isEnvelopeSearch,
+    allowSpecialCharacters
+  ]);
 
   const searchHandler = (
     e: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
   ): void => {
     const inputValue = e.target.value?.trimStart();
 
-    if (isEnvelopeSearch) {
+    if (allowSpecialCharacters) {
+      setSearchValue(inputValue);
+      if (setSearchTerm) {
+        setSearchTerm(inputValue.trim());
+      }
+    } else if (isEnvelopeSearch) {
       const validatedValue = validateEnvelopeSearch(inputValue);
       setSearchValue(validatedValue);
       if (setSearchTerm) {
