@@ -2,13 +2,14 @@ import { ArrowRightIcon, CloseIcon, SmallModal } from "@skapp/skapp-ui";
 import { useRouter } from "next/router";
 import { FC, useCallback, useMemo, useState } from "react";
 
+import EmployeeAvatarChip from "~community/common/components/atoms/EmployeeAvatarChip/EmployeeAvatarChip";
 import { SearchableDropdownItem } from "~community/common/components/molecules/SearchableDropdown/SearchableDropdown";
 import MultipleSkeletons from "~community/common/components/molecules/Skeletons/MultipleSkeletons";
 import ROUTES from "~community/common/constants/routes";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
-import { OptionType } from "~community/common/types/CommonTypes";
+import { EmployeeAvatarData } from "~community/common/types/CommonTypes";
 import { concatStrings } from "~community/common/utils/commonUtil";
 import {
   useGetSearchedEmployees,
@@ -30,6 +31,20 @@ interface SupervisorReassignmentModalProps {
   actionType: EmployeeRemoveAction;
   onActionSuccess: () => void;
 }
+
+const toSupervisorDropdownItem = (
+  employee: EmployeeAvatarData
+): SearchableDropdownItem => ({
+  id: String(employee.employeeId),
+  content: (
+    <EmployeeAvatarChip
+      employee={employee}
+      idPrefix="supervisor-option-avatar"
+      isAvatarHidden
+    />
+  )
+});
+
 const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
   isOpen,
   onCancel,
@@ -47,9 +62,9 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
   ]).trim();
 
   const [primarySupervisorAssignments, setPrimarySupervisorAssignments] =
-    useState<Record<number, OptionType>>({});
+    useState<Record<number, EmployeeAvatarData>>({});
   const [teamSupervisorAssignments, setTeamSupervisorAssignments] = useState<
-    Record<number, OptionType>
+    Record<number, EmployeeAvatarData>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -168,40 +183,56 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
         (supervisedEmployee) => ({
           employeeId: supervisedEmployee.employeeId,
           newPrimarySupervisorId:
-            primarySupervisorAssignments[supervisedEmployee.employeeId].id
+            primarySupervisorAssignments[supervisedEmployee.employeeId]
+              .employeeId
         })
       ),
       teamSupervisors: (supervisedTeams ?? []).map((team) => ({
         teamId: team.teamId,
-        newTeamSupervisorId: teamSupervisorAssignments[team.teamId].id
+        newTeamSupervisorId: teamSupervisorAssignments[team.teamId].employeeId
       })),
       action: actionType
     };
     reassignSupervisorsAndTerminateOrDeleteEmployee(payload);
   };
 
+  const getSupervisorOption = (
+    newSupervisorId: number
+  ): EmployeeAvatarData | null => {
+    const newSupervisor = employeeList.find(
+      (employee) => Number(employee.employeeId) === newSupervisorId
+    );
+    return newSupervisor
+      ? { ...newSupervisor, employeeId: newSupervisorId }
+      : null;
+  };
+
   const handleSelectPrimarySupervisor = (
-    newSupervisorId: number,
-    newSupervisorName: string,
-    supervisedEmployeeId: number
-  ) => {
-    setPrimarySupervisorAssignments((prev) => ({
-      ...prev,
-      [supervisedEmployeeId]: { id: newSupervisorId, name: newSupervisorName }
-    }));
+    supervisedEmployeeId: number,
+    selectedId: string
+  ): void => {
+    const supervisorOption = getSupervisorOption(Number(selectedId));
+    if (supervisorOption) {
+      setPrimarySupervisorAssignments((prev) => ({
+        ...prev,
+        [supervisedEmployeeId]: supervisorOption
+      }));
+    }
     setSearchTerm("");
     setSearchedEmployeeId(null);
   };
 
   const handleSelectTeamSupervisor = (
-    newSupervisorId: number,
-    newSupervisorName: string,
-    teamId: number
-  ) => {
-    setTeamSupervisorAssignments((prev) => ({
-      ...prev,
-      [teamId]: { id: newSupervisorId, name: newSupervisorName }
-    }));
+    teamId: number,
+    selectedId: string
+  ): void => {
+    const supervisorOption = getSupervisorOption(Number(selectedId));
+    if (supervisorOption) {
+      setTeamSupervisorAssignments((prev) => ({
+        ...prev,
+        [teamId]: supervisorOption
+      }));
+    }
     setSearchTerm("");
     setSearchedEmployeeId(null);
   };
@@ -214,13 +245,7 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
             .filter(
               (employee) => Number(employee.employeeId) !== supervisedEmployeeId
             )
-            .map((employee) => ({
-              id: String(employee.employeeId),
-              content: concatStrings([
-                employee.firstName,
-                employee.lastName
-              ]).trim()
-            })),
+            .map(toSupervisorDropdownItem),
     [employeeList, searchedEmployeeId]
   );
 
@@ -228,13 +253,7 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
     (): SearchableDropdownItem[] =>
       searchedEmployeeId !== null
         ? []
-        : employeeList.map((employee) => ({
-            id: String(employee.employeeId),
-            content: concatStrings([
-              employee.firstName,
-              employee.lastName
-            ]).trim()
-          })),
+        : employeeList.map(toSupervisorDropdownItem),
     [employeeList, searchedEmployeeId]
   );
 
@@ -278,22 +297,14 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
                 lastName: supervisedEmployee.lastName,
                 authPic: supervisedEmployee.authPic
               }))}
-              showAvatar={true}
               isTeamSection={false}
-              isLoading={isSearchLoading}
               assignments={primarySupervisorAssignments}
               getItems={getPrimarySupervisorItems}
               onSearch={(term, supervisedEmployeeId) => {
                 setSearchTerm(term);
                 setSearchedEmployeeId(supervisedEmployeeId);
               }}
-              onSelect={(supervisedEmployeeId, selectedId, selectedName) => {
-                handleSelectPrimarySupervisor(
-                  Number(selectedId),
-                  selectedName,
-                  supervisedEmployeeId
-                );
-              }}
+              onSelect={handleSelectPrimarySupervisor}
               onRemove={handleRemovePrimarySupervisor}
             />
           )}
@@ -305,22 +316,14 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
                 teamId: team.teamId,
                 teamName: team.teamName
               }))}
-              showAvatar={false}
               isTeamSection={true}
-              isLoading={isSearchLoading}
               assignments={teamSupervisorAssignments}
               getItems={getTeamSupervisorItems}
               onSearch={(term) => {
                 setSearchTerm(term);
                 setSearchedEmployeeId(null);
               }}
-              onSelect={(teamId, selectedId, selectedName) => {
-                handleSelectTeamSupervisor(
-                  Number(selectedId),
-                  selectedName,
-                  teamId
-                );
-              }}
+              onSelect={handleSelectTeamSupervisor}
               onRemove={handleRemoveTeamSupervisor}
             />
           )}
@@ -335,7 +338,7 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
       onClose={handleClose}
       modalHeader={translateText(["modalTitle"])}
       content={modalContent}
-      className="w-138.25"
+      className="w-150"
       closeButtonAriaLabel={translateText(["closeModalAriaLabel"])}
       buttons={{
         buttonLeft: {

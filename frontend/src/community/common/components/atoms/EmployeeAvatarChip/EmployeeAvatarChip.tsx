@@ -9,12 +9,16 @@ export interface EmployeeAvatarChipProps {
   employee: EmployeeAvatarData;
   className?: string;
   size?: AvatarSize;
+  idPrefix?: string;
+  isAvatarHidden?: boolean;
 }
 
 const EmployeeAvatarChip: FC<EmployeeAvatarChipProps> = ({
   employee,
   className,
-  size = "sm"
+  size = "sm",
+  idPrefix = "avatar",
+  isAvatarHidden = false
 }) => {
   const imageUrl = useGetImageUrl([employee.authPic ?? ""])[0];
   const employeeName = getEmployeeAvatarName(employee);
@@ -23,12 +27,13 @@ const EmployeeAvatarChip: FC<EmployeeAvatarChipProps> = ({
     <div className={className}>
       <AvatarChip
         avatarProps={{
-          id: `avatar-${employee.employeeId}`,
+          id: `${idPrefix}-${employee.employeeId}`,
           firstName: employee.firstName,
           lastName: employee.lastName,
           src: imageUrl ?? "",
           alt: employeeName,
-          size
+          size,
+          ariaHidden: isAvatarHidden
         }}
         label={employeeName}
       />

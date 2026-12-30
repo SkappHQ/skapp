@@ -1,53 +1,28 @@
-import { AvatarChip, CloseIcon, InputField } from "@skapp/skapp-ui";
+import { CloseIcon } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, ReactNode, useState } from "react";
 
+import EmployeeAvatarChip from "~community/common/components/atoms/EmployeeAvatarChip/EmployeeAvatarChip";
 import SearchableDropdown, {
   SearchableDropdownItem
 } from "~community/common/components/molecules/SearchableDropdown/SearchableDropdown";
-import useGetImageUrl from "~community/common/hooks/useGetImageUrl";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { OptionType } from "~community/common/types/CommonTypes";
-import { concatStrings } from "~community/common/utils/commonUtil";
+import { EmployeeAvatarData } from "~community/common/types/CommonTypes";
+import SupervisorReassignmentTeamName from "~community/people/components/molecules/SupervisorReassignmentTeamName/SupervisorReassignmentTeamName";
 import {
   AllEmployeeDataType,
   EmployeeDataTeamType
 } from "~community/people/types/PeopleTypes";
-
-const EmployeeAvatarChip: FC<{ employee: AllEmployeeDataType }> = ({
-  employee
-}) => {
-  const imageUrl = useGetImageUrl([employee.authPic ?? ""])[0];
-
-  return (
-    <AvatarChip
-      avatarProps={{
-        id: String(employee.employeeId),
-        firstName: employee.firstName,
-        lastName: employee.lastName,
-        src: imageUrl ?? "",
-        size: "sm"
-      }}
-      label={concatStrings([employee.firstName, employee.lastName]).trim()}
-    />
-  );
-};
 
 type SectionItem = AllEmployeeDataType | EmployeeDataTeamType;
 
 interface SupervisorReassignmentModalSectionProps {
   title: string;
   items: SectionItem[];
-  showAvatar: boolean;
   isTeamSection: boolean;
-  isLoading: boolean;
-  assignments: Record<number, OptionType>;
+  assignments: Record<number, EmployeeAvatarData>;
   getItems: (entityId: number) => SearchableDropdownItem[];
   onSearch: (term: string, entityId: number) => void;
-  onSelect: (
-    entityId: number,
-    selectedId: string,
-    selectedName: string
-  ) => void;
+  onSelect: (entityId: number, selectedId: string) => void;
   onRemove: (entityId: number) => void;
 }
 
@@ -56,9 +31,7 @@ const SupervisorReassignmentModalSection: FC<
 > = ({
   title,
   items,
-  showAvatar,
   isTeamSection,
-  isLoading,
   assignments,
   getItems,
   onSearch,
@@ -81,7 +54,7 @@ const SupervisorReassignmentModalSection: FC<
 
   const handleItemSelect = (entityId: number, item: SearchableDropdownItem) => {
     setSearchValues((prev) => ({ ...prev, [entityId]: "" }));
-    onSelect(entityId, item.id, String(item.content));
+    onSelect(entityId, item.id);
   };
 
   const handleDropdownClose = (entityId: number) => {
@@ -100,7 +73,9 @@ const SupervisorReassignmentModalSection: FC<
           if (isTeamSection) {
             const team = item as EmployeeDataTeamType;
             id = team.teamId;
-            nameRow = <p className="body2 truncate">{team.teamName}</p>;
+            nameRow = (
+              <SupervisorReassignmentTeamName teamName={team.teamName} />
+            );
           } else {
             const employee = item as AllEmployeeDataType;
             id = employee.employeeId;
@@ -114,16 +89,8 @@ const SupervisorReassignmentModalSection: FC<
               key={id}
               className="flex flex-row items-center justify-between gap-3 min-h-10.25"
             >
-              <div
-                className={
-                  showAvatar
-                    ? "flex-1 min-w-0 overflow-hidden"
-                    : "w-31.25 overflow-hidden shrink-0"
-                }
-              >
-                {nameRow}
-              </div>
-              <div className="w-62.5 shrink-0">
+              <div className="flex-1 min-w-0">{nameRow}</div>
+              <div className="w-76 shrink-0">
                 {!assigned ? (
                   <SearchableDropdown
                     id={`supervisor-reassignment-${id}`}
@@ -138,23 +105,22 @@ const SupervisorReassignmentModalSection: FC<
                     emptyMessage={translateText(["noEmployeesFound"])}
                   />
                 ) : (
-                  <InputField
-                    value={assigned.name}
-                    readOnly
-                    variant="sm"
-                    fullWidth
-                    className="[&_.border-primary-accent]:border-secondary-accent"
-                    rightIcon={
-                      <button
-                        type="button"
-                        onClick={() => onRemove(id)}
-                        aria-label={removeButtonAriaLabel}
-                        className="flex items-center justify-center cursor-pointer"
-                      >
-                        <CloseIcon className="w-4 h-4" />
-                      </button>
-                    }
-                  />
+                  <div className="flex h-10.25 items-center justify-between gap-2 rounded-lg bg-tertiary-background pl-1 pr-3">
+                    <EmployeeAvatarChip
+                      employee={assigned}
+                      className="min-w-0"
+                      idPrefix={`supervisor-reassignment-${id}-avatar`}
+                      isAvatarHidden
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onRemove(id)}
+                      aria-label={removeButtonAriaLabel}
+                      className="flex shrink-0 items-center justify-center cursor-pointer"
+                    >
+                      <CloseIcon className="w-4 h-4" />
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
