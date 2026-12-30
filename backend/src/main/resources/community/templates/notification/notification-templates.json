@@ -350,12 +350,7 @@
     ],
     "performance": [
       {
-        "id": "performance-module-self-review-assigned",
-        "title": "You have reviews to complete",
-        "message": "You have reviews to complete in {{cycleName}}."
-      },
-      {
-        "id": "performance-module-supervisor-review-assigned",
+        "id": "performance-module-review-assigned",
         "title": "You have reviews to complete",
         "message": "You have reviews to complete in {{cycleName}}."
       },
