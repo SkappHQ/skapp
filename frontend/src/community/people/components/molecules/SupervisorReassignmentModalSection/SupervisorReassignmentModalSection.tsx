@@ -1,4 +1,4 @@
-import { CloseIcon, InputField } from "@skapp/skapp-ui";
+import { CloseIcon } from "@skapp/skapp-ui";
 import { ChangeEvent, FC, ReactNode, useState } from "react";
 
 import EmployeeAvatarChip from "~community/common/components/atoms/EmployeeAvatarChip/EmployeeAvatarChip";
@@ -6,7 +6,7 @@ import SearchableDropdown, {
   SearchableDropdownItem
 } from "~community/common/components/molecules/SearchableDropdown/SearchableDropdown";
 import { useTranslator } from "~community/common/hooks/useTranslator";
-import { OptionType } from "~community/common/types/CommonTypes";
+import { EmployeeAvatarData } from "~community/common/types/CommonTypes";
 import SupervisorReassignmentTeamName from "~community/people/components/molecules/SupervisorReassignmentTeamName/SupervisorReassignmentTeamName";
 import {
   AllEmployeeDataType,
@@ -19,7 +19,7 @@ interface SupervisorReassignmentModalSectionProps {
   title: string;
   items: SectionItem[];
   isTeamSection: boolean;
-  assignments: Record<number, OptionType>;
+  assignments: Record<number, EmployeeAvatarData>;
   getItems: (entityId: number) => SearchableDropdownItem[];
   onSearch: (term: string, entityId: number) => void;
   onSelect: (entityId: number, selectedId: string) => void;
@@ -105,23 +105,22 @@ const SupervisorReassignmentModalSection: FC<
                     emptyMessage={translateText(["noEmployeesFound"])}
                   />
                 ) : (
-                  <InputField
-                    value={assigned.name}
-                    readOnly
-                    variant="sm"
-                    fullWidth
-                    className="[&_.border-primary-accent]:border-secondary-accent"
-                    rightIcon={
-                      <button
-                        type="button"
-                        onClick={() => onRemove(id)}
-                        aria-label={removeButtonAriaLabel}
-                        className="flex items-center justify-center cursor-pointer"
-                      >
-                        <CloseIcon className="w-4 h-4" />
-                      </button>
-                    }
-                  />
+                  <div className="flex h-10.25 items-center justify-between gap-2 rounded-lg bg-tertiary-background pl-1 pr-3">
+                    <EmployeeAvatarChip
+                      employee={assigned}
+                      className="min-w-0"
+                      idPrefix={`supervisor-reassignment-${id}-avatar`}
+                      isAvatarHidden
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onRemove(id)}
+                      aria-label={removeButtonAriaLabel}
+                      className="flex shrink-0 items-center justify-center cursor-pointer"
+                    >
+                      <CloseIcon className="w-4 h-4" />
+                    </button>
+                  </div>
                 )}
               </div>
             </div>

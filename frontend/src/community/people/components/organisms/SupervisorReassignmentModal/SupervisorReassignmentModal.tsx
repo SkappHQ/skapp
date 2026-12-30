@@ -9,14 +9,8 @@ import ROUTES from "~community/common/constants/routes";
 import { ToastType } from "~community/common/enums/ComponentEnums";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useToast } from "~community/common/providers/ToastProvider";
-import {
-  EmployeeAvatarData,
-  OptionType
-} from "~community/common/types/CommonTypes";
-import {
-  concatStrings,
-  getEmployeeAvatarName
-} from "~community/common/utils/commonUtil";
+import { EmployeeAvatarData } from "~community/common/types/CommonTypes";
+import { concatStrings } from "~community/common/utils/commonUtil";
 import {
   useGetSearchedEmployees,
   useGetSupervisedEmployeesAndTeams,
@@ -68,9 +62,9 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
   ]).trim();
 
   const [primarySupervisorAssignments, setPrimarySupervisorAssignments] =
-    useState<Record<number, OptionType>>({});
+    useState<Record<number, EmployeeAvatarData>>({});
   const [teamSupervisorAssignments, setTeamSupervisorAssignments] = useState<
-    Record<number, OptionType>
+    Record<number, EmployeeAvatarData>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -189,24 +183,27 @@ const SupervisorReassignmentModal: FC<SupervisorReassignmentModalProps> = ({
         (supervisedEmployee) => ({
           employeeId: supervisedEmployee.employeeId,
           newPrimarySupervisorId:
-            primarySupervisorAssignments[supervisedEmployee.employeeId].id
+            primarySupervisorAssignments[supervisedEmployee.employeeId]
+              .employeeId
         })
       ),
       teamSupervisors: (supervisedTeams ?? []).map((team) => ({
         teamId: team.teamId,
-        newTeamSupervisorId: teamSupervisorAssignments[team.teamId].id
+        newTeamSupervisorId: teamSupervisorAssignments[team.teamId].employeeId
       })),
       action: actionType
     };
     reassignSupervisorsAndTerminateOrDeleteEmployee(payload);
   };
 
-  const getSupervisorOption = (newSupervisorId: number): OptionType | null => {
+  const getSupervisorOption = (
+    newSupervisorId: number
+  ): EmployeeAvatarData | null => {
     const newSupervisor = employeeList.find(
       (employee) => Number(employee.employeeId) === newSupervisorId
     );
     return newSupervisor
-      ? { id: newSupervisorId, name: getEmployeeAvatarName(newSupervisor) }
+      ? { ...newSupervisor, employeeId: newSupervisorId }
       : null;
   };
 
