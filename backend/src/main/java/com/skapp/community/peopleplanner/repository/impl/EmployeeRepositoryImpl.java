@@ -7,6 +7,7 @@ import com.skapp.community.common.model.WorkLocation;
 import com.skapp.community.common.model.WorkLocation_;
 import com.skapp.community.common.type.CriteriaBuilderSqlFunction;
 import com.skapp.community.common.type.Role;
+import com.skapp.community.common.util.StringUtils;
 import com.skapp.community.leaveplanner.model.LeaveRequest;
 import com.skapp.community.leaveplanner.model.LeaveRequest_;
 import com.skapp.community.leaveplanner.payload.AdminOnLeaveDto;
@@ -166,7 +167,8 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		}
 
 		if (employeeFilterDto.getSearchKeyword() != null && !employeeFilterDto.getSearchKeyword().isEmpty()) {
-			predicates.add(findByEmailName(employeeFilterDto.getSearchKeyword(), criteriaBuilder, root, userJoin));
+			predicates.add(findByEmailName(StringUtils.escapeLikePattern(employeeFilterDto.getSearchKeyword()),
+					criteriaBuilder, root, userJoin));
 		}
 
 		if (employeeFilterDto.getPermissions() != null && !employeeFilterDto.getPermissions().isEmpty()) {
@@ -189,13 +191,12 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 
 		if (employeeFilterDto.getSearchKeyword() != null && !employeeFilterDto.getSearchKeyword().isEmpty()) {
 			List<Order> orderList = new ArrayList<>();
+			String searchPattern = PeopleUtil
+				.getSearchString(StringUtils.escapeLikePattern(employeeFilterDto.getSearchKeyword()));
 			Order sortingOrder = criteriaBuilder.asc(criteriaBuilder.selectCase()
-				.when(criteriaBuilder.like(root.get(Employee_.FIRST_NAME),
-						PeopleUtil.getSearchString(employeeFilterDto.getSearchKeyword())), 1)
-				.when(criteriaBuilder.like(root.get(Employee_.LAST_NAME),
-						PeopleUtil.getSearchString(employeeFilterDto.getSearchKeyword())), 2)
-				.when(criteriaBuilder.like(userJoin.get(User_.EMAIL),
-						PeopleUtil.getSearchString(employeeFilterDto.getSearchKeyword())), 3)
+				.when(criteriaBuilder.like(root.get(Employee_.FIRST_NAME), searchPattern, '\\'), 1)
+				.when(criteriaBuilder.like(root.get(Employee_.LAST_NAME), searchPattern, '\\'), 2)
+				.when(criteriaBuilder.like(userJoin.get(User_.EMAIL), searchPattern, '\\'), 3)
 				.otherwise(4));
 			orderList.add(sortingOrder);
 			orderList.addAll(QueryUtils.toOrders(page.getSort(), root, criteriaBuilder));
@@ -356,8 +357,8 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 
 		if (employeeExportFilterDto.getSearchKeyword() != null
 				&& !employeeExportFilterDto.getSearchKeyword().isEmpty()) {
-			predicates
-				.add(findByEmailName(employeeExportFilterDto.getSearchKeyword(), criteriaBuilder, root, userJoin));
+			predicates.add(findByEmailName(StringUtils.escapeLikePattern(employeeExportFilterDto.getSearchKeyword()),
+					criteriaBuilder, root, userJoin));
 		}
 
 		if (employeeExportFilterDto.getPermissions() != null && !employeeExportFilterDto.getPermissions().isEmpty()) {
@@ -381,13 +382,12 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		List<Order> orderList = new ArrayList<>();
 		if (employeeExportFilterDto.getSearchKeyword() != null
 				&& !employeeExportFilterDto.getSearchKeyword().isEmpty()) {
+			String searchPattern = PeopleUtil
+				.getSearchString(StringUtils.escapeLikePattern(employeeExportFilterDto.getSearchKeyword()));
 			Order sortingOrder = criteriaBuilder.asc(criteriaBuilder.selectCase()
-				.when(criteriaBuilder.like(root.get(Employee_.FIRST_NAME),
-						PeopleUtil.getSearchString(employeeExportFilterDto.getSearchKeyword())), 1)
-				.when(criteriaBuilder.like(root.get(Employee_.LAST_NAME),
-						PeopleUtil.getSearchString(employeeExportFilterDto.getSearchKeyword())), 2)
-				.when(criteriaBuilder.like(userJoin.get(User_.EMAIL),
-						PeopleUtil.getSearchString(employeeExportFilterDto.getSearchKeyword())), 3)
+				.when(criteriaBuilder.like(root.get(Employee_.FIRST_NAME), searchPattern, '\\'), 1)
+				.when(criteriaBuilder.like(root.get(Employee_.LAST_NAME), searchPattern, '\\'), 2)
+				.when(criteriaBuilder.like(userJoin.get(User_.EMAIL), searchPattern, '\\'), 3)
 				.otherwise(4));
 			orderList.add(sortingOrder);
 		}
@@ -1374,10 +1374,12 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 
 		String searchKeyword = employeeFilterDto.getSearchKeyword();
 		if (searchKeyword != null && !searchKeyword.isEmpty()) {
-			String searchPattern = PeopleUtil.getSearchString(searchKeyword);
+			String searchPattern = PeopleUtil.getSearchString(StringUtils.escapeLikePattern(searchKeyword));
 			Order sortingOrder = criteriaBuilder.asc(criteriaBuilder.selectCase()
-				.when(criteriaBuilder.like(criteriaBuilder.lower(root.get(Employee_.FIRST_NAME)), searchPattern), 1)
-				.when(criteriaBuilder.like(criteriaBuilder.lower(root.get(Employee_.LAST_NAME)), searchPattern), 2)
+				.when(criteriaBuilder.like(criteriaBuilder.lower(root.get(Employee_.FIRST_NAME)), searchPattern, '\\'),
+						1)
+				.when(criteriaBuilder.like(criteriaBuilder.lower(root.get(Employee_.LAST_NAME)), searchPattern, '\\'),
+						2)
 				.otherwise(3));
 			orderList.add(sortingOrder);
 		}
@@ -1468,7 +1470,8 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 		}
 
 		if (employeeFilterDto.getSearchKeyword() != null && !employeeFilterDto.getSearchKeyword().isEmpty()) {
-			predicates.add(findByEmailName(employeeFilterDto.getSearchKeyword(), criteriaBuilder, root, userJoin));
+			predicates.add(findByEmailName(StringUtils.escapeLikePattern(employeeFilterDto.getSearchKeyword()),
+					criteriaBuilder, root, userJoin));
 		}
 
 		if (hasPermissionsFilter) {
@@ -1542,9 +1545,9 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 				criteriaBuilder.like(criteriaBuilder
 					.lower(criteriaBuilder.concat(criteriaBuilder.concat(employee.get(Employee_.FIRST_NAME), " "),
 							employee.get(Employee_.LAST_NAME))),
-						keyword),
-				criteriaBuilder.like(criteriaBuilder.lower(userJoin.get(User_.EMAIL)), keyword),
-				criteriaBuilder.like(criteriaBuilder.lower(employee.get(Employee_.LAST_NAME)), keyword));
+						keyword, '\\'),
+				criteriaBuilder.like(criteriaBuilder.lower(userJoin.get(User_.EMAIL)), keyword, '\\'),
+				criteriaBuilder.like(criteriaBuilder.lower(employee.get(Employee_.LAST_NAME)), keyword, '\\'));
 	}
 
 	protected void buildEnterprisePredicates(CriteriaBuilder criteriaBuilder, Root<Employee> root,
