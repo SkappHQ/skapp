@@ -169,6 +169,7 @@ public class AuthServiceImpl implements AuthService {
 
 	private SignInResponseDto performSignIn(SignInRequestDto signInRequestDto, HttpServletResponse response) {
 		log.info("performSignIn: Authenticating user with email={}", signInRequestDto.getEmail());
+		assertSignInAllowed(signInRequestDto.getEmail());
 		try {
 			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(signInRequestDto.getEmail(),
 					signInRequestDto.getPassword()));
@@ -748,6 +749,9 @@ public class AuthServiceImpl implements AuthService {
 
 	protected void onSignInSuccess(String email) {
 		// No-op: overridden by enterprise for brute force protection
+	}
+
+	protected void assertSignInAllowed(String email) {
 	}
 
 	protected String getTenantId() {
