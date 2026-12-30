@@ -106,6 +106,7 @@ const EmployeesWidget = ({ team }: Props): JSX.Element => {
                   placeHolder={translateText([
                     "peoples.employeeSearchPlaceholder"
                   ])}
+                  shouldAllowSpecialCharacters
                 />
               </Box>
               <EmployeeList
