@@ -115,8 +115,7 @@ public enum EmailBodyTemplates implements EmailTemplates {
 	ESIGN_DOCUMENT_REMINDER("esign-document-reminder"), ESIGN_DOCUMENT_EXPIRED("esign-document-expired"),
 
 	// Performance Templates
-	PERFORMANCE_MODULE_SELF_REVIEW_ASSIGNED("performance-module-self-review-assigned"),
-	PERFORMANCE_MODULE_SUPERVISOR_REVIEW_ASSIGNED("performance-module-supervisor-review-assigned"),
+	PERFORMANCE_MODULE_REVIEW_ASSIGNED("performance-module-review-assigned"),
 	PERFORMANCE_MODULE_SELF_REVIEW_REMINDER("performance-module-self-review-reminder"),
 	PERFORMANCE_MODULE_SUPERVISOR_REVIEW_REMINDER("performance-module-supervisor-review-reminder"),
 	PERFORMANCE_MODULE_RESULTS_RELEASED("performance-module-results-released");

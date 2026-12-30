@@ -350,14 +350,9 @@
     ],
     "performance": [
       {
-        "id": "performance-module-self-review-assigned",
-        "title": "You have a self review to complete",
-        "message": "You have a self review to complete in {{cycleName}}."
-      },
-      {
-        "id": "performance-module-supervisor-review-assigned",
-        "title": "You have supervisor reviews to complete",
-        "message": "You have supervisor reviews to complete in {{cycleName}}."
+        "id": "performance-module-review-assigned",
+        "title": "You have reviews to complete",
+        "message": "You have reviews to complete in {{cycleName}}."
       },
       {
         "id": "performance-module-self-review-reminder",
@@ -367,7 +362,7 @@
       {
         "id": "performance-module-supervisor-review-reminder",
         "title": "Supervisor review reminder",
-        "message": "Please submit your supervisor reviews for {{cycleName}}."
+        "message": "Please submit your review of {{employeeName}} for {{cycleName}}."
       },
       {
         "id": "performance-module-results-released",
