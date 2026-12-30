@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 public enum CriteriaBuilderSqlFunction {
 
 	GROUP_CONCAT("GROUP_CONCAT"), DISTINCT("DISTINCT"), CONCAT("CONCAT"), YEAR("YEAR"), DATE_FORMAT("DATE_FORMAT"),
-	MONTH("MONTH"), DAY("DAY"),;
+	MONTH("MONTH"), DAY("DAY"), REGEXP_REPLACE("REGEXP_REPLACE"),;
 
 	private final String functionName;
 
