@@ -215,7 +215,8 @@ public class PeopleUtil {
 		}
 
 		if (BigDecimal.valueOf(billableRate).scale() > PeopleConstants.MAX_BILLABLE_RATE_DECIMAL_PLACES) {
-			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_BILLABLE_RATE_DECIMAL_PLACES);
+			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_BILLABLE_RATE_DECIMAL_PLACES,
+					new Object[] { PeopleConstants.MAX_BILLABLE_RATE_DECIMAL_PLACES });
 		}
 	}
 
