@@ -236,6 +236,10 @@ const Drawer = (): JSX.Element => {
     setSubmitRequestModalType(SubmitRequestModalEnums.SUBMIT_REQUEST);
   };
 
+  const handleReportUpgradeModalClose = () => {
+    setIsReportUpgradeModalOpen(false);
+  };
+
   if (orgLoading) return <FullScreenLoader />;
 
   return (
@@ -530,7 +534,7 @@ const Drawer = (): JSX.Element => {
       </IconButton>
       <ReportUpgradeToCoreModal
         isOpen={isReportUpgradeModalOpen}
-        onClose={() => setIsReportUpgradeModalOpen(false)}
+        onClose={handleReportUpgradeModalClose}
       />
     </StyledDrawer>
   );
