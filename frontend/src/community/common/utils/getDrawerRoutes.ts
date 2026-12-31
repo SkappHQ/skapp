@@ -243,10 +243,12 @@ const getDrawerRoutes = ({
         };
       }
 
-      if (route?.name === "Reports" || route?.name === "Performance") {
-        if (!isCoreOrProTier(tiers)) {
-          return null;
-        }
+      if (route?.name === "Reports" && !isEnterprise) {
+        return null;
+      }
+
+      if (route?.name === "Performance" && !isCoreOrProTier(tiers)) {
+        return null;
       }
 
       if (route?.name === "Invoices") {

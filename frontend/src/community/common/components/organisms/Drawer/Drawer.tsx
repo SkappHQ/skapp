@@ -34,6 +34,7 @@ import {
   useMediaQuery
 } from "~community/common/hooks/useMediaQuery";
 import { useOrganizationThemeColor } from "~community/common/hooks/useOrganizationThemeColor";
+import useSessionData from "~community/common/hooks/useSessionData";
 import { useTranslator } from "~community/common/hooks/useTranslator";
 import { useCommonStore } from "~community/common/stores/commonStore";
 import { themeSelector } from "~community/common/theme/themeSelector";
@@ -51,6 +52,7 @@ import { useGetEnvironment } from "~enterprise/common/hooks/useGetEnvironment";
 import useS3Download from "~enterprise/common/hooks/useS3Download";
 import { useCommonEnterpriseStore } from "~enterprise/common/store/commonStore";
 import { getTenantId } from "~enterprise/common/utils/tenantUtil";
+import ReportUpgradeToCoreModal from "~enterprise/report/components/molecules/ReportUpgradeToCoreModal/ReportUpgradeToCoreModal";
 
 import FullScreenLoader from "../../molecules/FullScreenLoader/FullScreenLoader";
 import { StyledDrawer } from "./StyledDrawer";
@@ -70,6 +72,8 @@ const Drawer = (): JSX.Element => {
   const router = useRouter();
 
   const { user } = useAuth();
+
+  const { isProTier } = useSessionData();
 
   const queryMatches = useMediaQuery();
   const isBelow600 = queryMatches(MediaQueries.BELOW_600);
@@ -128,6 +132,9 @@ const Drawer = (): JSX.Element => {
   );
 
   const [orgLogo, setOrgLogo] = useState<string | null>(null);
+
+  const [isReportUpgradeModalOpen, setIsReportUpgradeModalOpen] =
+    useState(false);
 
   const isEnterprise = environment === appModes.ENTERPRISE;
 
@@ -194,7 +201,10 @@ const Drawer = (): JSX.Element => {
     hasSubTree: boolean,
     url: string | null
   ) => {
-    if (!hasSubTree) {
+    if (url === ROUTES.REPORT.BASE && !isProTier) {
+      setIsReportUpgradeModalOpen(true);
+      isBelow1024 && handleDrawer();
+    } else if (!hasSubTree) {
       document.body.setAttribute("tabindex", "-1");
       document.body.focus();
       router.push(url ?? "");
@@ -518,6 +528,10 @@ const Drawer = (): JSX.Element => {
           })}
         </Box>
       </IconButton>
+      <ReportUpgradeToCoreModal
+        isOpen={isReportUpgradeModalOpen}
+        onClose={() => setIsReportUpgradeModalOpen(false)}
+      />
     </StyledDrawer>
   );
 };
