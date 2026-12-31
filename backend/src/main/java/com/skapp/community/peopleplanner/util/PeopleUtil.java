@@ -8,6 +8,7 @@ import com.skapp.community.common.type.Role;
 import com.skapp.community.common.type.RoleLevel;
 import com.skapp.community.common.util.AuthUtil;
 import com.skapp.community.common.util.DateTimeUtils;
+import com.skapp.community.peopleplanner.constant.PeopleConstants;
 import com.skapp.community.peopleplanner.constant.PeopleMessageConstant;
 import com.skapp.community.peopleplanner.model.Employee;
 import com.skapp.community.peopleplanner.model.EmployeeEmergency;
@@ -27,6 +28,7 @@ import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import org.apache.commons.lang3.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Arrays;
@@ -204,8 +206,16 @@ public class PeopleUtil {
 	}
 
 	public static void validateBillableRate(Double billableRate) {
-		if (billableRate != null && billableRate <= 0) {
+		if (billableRate == null) {
+			return;
+		}
+
+		if (billableRate <= 0) {
 			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BILLABLE_RATE);
+		}
+
+		if (BigDecimal.valueOf(billableRate).scale() > PeopleConstants.MAX_BILLABLE_RATE_DECIMAL_PLACES) {
+			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_BILLABLE_RATE_DECIMAL_PLACES);
 		}
 	}
 
