@@ -243,8 +243,21 @@ const getDrawerRoutes = ({
         };
       }
 
-      if (route?.name === "Reports" && !isEnterprise) {
-        return null;
+      if (route?.name === "Reports") {
+        if (!isEnterprise) {
+          return null;
+        }
+
+        if (tiers.includes(TierEnum.FREE) && !isCoreOrProTier(tiers)) {
+          return {
+            id: route?.id,
+            name: route?.name,
+            url: route?.url,
+            icon: route?.icon,
+            hasSubTree: false,
+            featureBadge: (route as RouteWithBadge)?.badge
+          };
+        }
       }
 
       if (route?.name === "Performance" && !isCoreOrProTier(tiers)) {
