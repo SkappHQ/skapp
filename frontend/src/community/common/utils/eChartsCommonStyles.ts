@@ -15,8 +15,7 @@ export const getCommonEChartOptions = (theme: Theme) => ({
   legend: {
     show: false,
     textStyle: {
-      color: theme.palette.text.primary,
-      fontFamily: inter.style.fontFamily
+      color: theme.palette.text.primary
     }
   },
   xAxis: {
@@ -26,8 +25,7 @@ export const getCommonEChartOptions = (theme: Theme) => ({
     axisTick: { alignWithLabel: true, interval: 0 },
     axisLabel: {
       color: theme.palette.common.black,
-      fontSize: 12,
-      fontFamily: inter.style.fontFamily
+      fontSize: 12
     }
   },
   yAxis: {
@@ -41,8 +39,7 @@ export const getCommonEChartOptions = (theme: Theme) => ({
     },
     axisLabel: {
       color: theme.palette.common.black,
-      fontSize: 13,
-      fontFamily: inter.style.fontFamily
+      fontSize: 13
     },
     scale: true
   },

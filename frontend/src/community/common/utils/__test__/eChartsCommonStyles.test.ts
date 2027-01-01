@@ -1,7 +1,5 @@
 import { Theme } from "@mui/material/styles";
 
-import { inter } from "~community/common/theme/fonts";
-
 import { getCommonEChartOptions } from "../eChartsCommonStyles";
 
 describe("getCommonEChartOptions", () => {
@@ -29,8 +27,7 @@ describe("getCommonEChartOptions", () => {
     expect(options.legend).toEqual({
       show: false,
       textStyle: {
-        color: mockTheme.palette.text.primary,
-        fontFamily: inter.style.fontFamily
+        color: mockTheme.palette.text.primary
       }
     });
   });
@@ -44,8 +41,7 @@ describe("getCommonEChartOptions", () => {
       axisTick: { alignWithLabel: true, interval: 0 },
       axisLabel: {
         color: mockTheme.palette.common.black,
-        fontSize: 12,
-        fontFamily: inter.style.fontFamily
+        fontSize: 12
       }
     });
   });
@@ -63,8 +59,7 @@ describe("getCommonEChartOptions", () => {
       },
       axisLabel: {
         color: mockTheme.palette.common.black,
-        fontSize: 13,
-        fontFamily: inter.style.fontFamily
+        fontSize: 13
       },
       scale: true
     });
