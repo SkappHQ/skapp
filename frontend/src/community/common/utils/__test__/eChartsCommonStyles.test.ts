@@ -1,5 +1,7 @@
 import { Theme } from "@mui/material/styles";
 
+import { inter } from "~community/common/theme/fonts";
+
 import { getCommonEChartOptions } from "../eChartsCommonStyles";
 
 describe("getCommonEChartOptions", () => {
@@ -28,7 +30,7 @@ describe("getCommonEChartOptions", () => {
       show: false,
       textStyle: {
         color: mockTheme.palette.text.primary,
-        fontFamily: mockTheme.typography.fontFamily
+        fontFamily: inter.style.fontFamily
       }
     });
   });
@@ -43,7 +45,7 @@ describe("getCommonEChartOptions", () => {
       axisLabel: {
         color: mockTheme.palette.common.black,
         fontSize: 12,
-        fontFamily: mockTheme.typography.fontFamily
+        fontFamily: inter.style.fontFamily
       }
     });
   });
@@ -62,7 +64,7 @@ describe("getCommonEChartOptions", () => {
       axisLabel: {
         color: mockTheme.palette.common.black,
         fontSize: 13,
-        fontFamily: mockTheme.typography.fontFamily
+        fontFamily: inter.style.fontFamily
       },
       scale: true
     });

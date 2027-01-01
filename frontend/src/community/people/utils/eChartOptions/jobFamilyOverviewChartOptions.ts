@@ -4,6 +4,7 @@ import {
   MediaQueries,
   useMediaQuery
 } from "~community/common/hooks/useMediaQuery";
+import { inter } from "~community/common/theme/fonts";
 import { SingleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import { getCommonEChartOptions } from "~community/common/utils/eChartsCommonStyles";
 import {
@@ -73,8 +74,7 @@ const getChartLayout = ({ width, height }: ChartSize): JobFamilyChartLayout => {
 
 export const useJobFamilyOverviewChartOptions = (
   data: JobFamilyBreakdownType[],
-  chartSize: ChartSize,
-  legendFontFamily: string
+  chartSize: ChartSize
 ) => {
   const theme: Theme = useTheme();
   const commonOptions = getCommonEChartOptions(theme);
@@ -120,12 +120,12 @@ export const useJobFamilyOverviewChartOptions = (
       pageTextStyle: {
         color: theme.palette.text.primary,
         fontSize: 14,
-        fontFamily: legendFontFamily
+        fontFamily: inter.style.fontFamily
       },
       textStyle: {
         color: theme.palette.text.primary,
         fontSize: 12,
-        fontFamily: legendFontFamily,
+        fontFamily: inter.style.fontFamily,
         ...chartLayout.legendTextStyle
       }
     },

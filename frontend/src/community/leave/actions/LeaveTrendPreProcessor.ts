@@ -1,3 +1,4 @@
+import { inter } from "~community/common/theme/fonts";
 import { theme } from "~community/common/theme/theme";
 
 import {
@@ -71,7 +72,7 @@ export const preProcessTotalValueWithLabel = (
           show: true,
           position: "inside",
           formatter: "Total",
-          fontFamily: theme.typography.fontFamily,
+          fontFamily: inter.style.fontFamily,
           backgroundColor: theme.palette.common.white,
           borderRadius: 64,
           padding: [4, 8],

@@ -33,20 +33,14 @@ const JobFamilyOverviewGraph = ({
     width: 0,
     height: 0
   });
-  const [legendFontFamily, setLegendFontFamily] = useState<string>("");
 
-  const graphData = useJobFamilyOverviewChartOptions(
-    chartData,
-    chartSize,
-    legendFontFamily
-  );
+  const graphData = useJobFamilyOverviewChartOptions(chartData, chartSize);
 
   const isChartVisible = !error && !isDataLoading && chartData.length > 0;
 
-  const updateChartMetrics = useCallback((node: HTMLElement) => {
+  const updateChartSize = useCallback((node: HTMLElement) => {
     const width = node.clientWidth;
     const height = node.clientHeight;
-    setLegendFontFamily(getComputedStyle(node).fontFamily);
     setChartSize((previous) =>
       previous.width === width && previous.height === height
         ? previous
@@ -58,12 +52,12 @@ const JobFamilyOverviewGraph = ({
     const node = chartContainerRef.current;
     if (!node) return;
 
-    updateChartMetrics(node);
+    updateChartSize(node);
 
-    const observer = new ResizeObserver(() => updateChartMetrics(node));
+    const observer = new ResizeObserver(() => updateChartSize(node));
     observer.observe(node);
     return () => observer.disconnect();
-  }, [isChartVisible, updateChartMetrics]);
+  }, [isChartVisible, updateChartSize]);
 
   return (
     <>

@@ -1,5 +1,6 @@
 import { type Theme, useTheme } from "@mui/material/styles";
 
+import { inter } from "~community/common/theme/fonts";
 import { SingleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import { getCommonEChartOptions } from "~community/common/utils/eChartsCommonStyles";
 import { GenderDistributionType } from "~community/people/types/PeopleDashboardTypes";
@@ -36,7 +37,7 @@ export const useGenderDistributionChartOptions = (
       textStyle: {
         color: theme.palette.text.primary,
         fontSize: 12,
-        fontFamily: theme.typography.fontFamily
+        fontFamily: inter.style.fontFamily
       }
     },
     series: [

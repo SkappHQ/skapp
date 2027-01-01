@@ -1,5 +1,6 @@
 import { type Theme, useTheme } from "@mui/material/styles";
 
+import { inter } from "~community/common/theme/fonts";
 import { MultipleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import { LeaveTypeBreakDownReturnTypes } from "~community/leave/types/LeaveUtilizationTypes";
 
@@ -66,7 +67,7 @@ export const useLeaveUtilizationChartOptions = ({
       axisLabel: {
         color: theme.palette.common.black,
         fontSize: 13,
-        fontFamily: theme.typography.fontFamily
+        fontFamily: inter.style.fontFamily
       }
     },
     yAxis: {
@@ -92,7 +93,7 @@ export const useLeaveUtilizationChartOptions = ({
         margin: -40,
         color: theme.palette.common.black,
         fontSize: 12,
-        fontFamily: theme.typography.fontFamily
+        fontFamily: inter.style.fontFamily
       }
     },
     series: datasets?.data

@@ -13,7 +13,7 @@ describe("useJobFamilyOverviewChartOptions", () => {
     ];
 
     const { result } = renderHook(() =>
-      useJobFamilyOverviewChartOptions(data, { width: 0, height: 0 }, "Inter")
+      useJobFamilyOverviewChartOptions(data, { width: 0, height: 0 })
     );
 
     expect(result.current).toHaveProperty("tooltip");

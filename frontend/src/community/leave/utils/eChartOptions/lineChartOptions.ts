@@ -1,5 +1,6 @@
 import type * as echarts from "echarts";
 
+import { inter } from "~community/common/theme/fonts";
 import { theme } from "~community/common/theme/theme";
 import { MultipleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import {
@@ -56,7 +57,7 @@ export const LeaveTrendForYearLineChartOptions = (
       max: maxMonth,
       axisLabel: {
         margin: 15,
-        fontFamily: theme.typography.fontFamily,
+        fontFamily: inter.style.fontFamily,
         fontSize: 10
       }
     },

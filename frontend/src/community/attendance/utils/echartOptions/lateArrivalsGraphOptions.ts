@@ -1,5 +1,6 @@
 import { type Theme, useTheme } from "@mui/material/styles";
 
+import { inter } from "~community/common/theme/fonts";
 import { XIndexTypes } from "~community/common/types/CommonTypes";
 import { SingleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import { getCommonEChartOptions } from "~community/common/utils/eChartsCommonStyles";
@@ -31,7 +32,7 @@ export const useLateArrivalsGraphOptions = (
         fontSize: "10px",
         interval: 0,
         color: "black",
-        fontFamily: theme.typography.fontFamily
+        fontFamily: inter.style.fontFamily
       }
     },
     series: [
