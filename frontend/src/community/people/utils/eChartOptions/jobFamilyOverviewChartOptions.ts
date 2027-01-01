@@ -63,7 +63,7 @@ const getChartLayout = ({ width, height }: ChartSize): JobFamilyChartLayout => {
     legendPosition: { left: Math.round(legendLeft) },
     legendTextStyle: {
       width: Math.max(Math.floor(textWidth), 0),
-      overflow: "truncate"
+      overflow: "break"
     }
   };
 };
@@ -84,6 +84,8 @@ export const useJobFamilyOverviewChartOptions = (
     tooltip: {
       trigger: "item",
       borderColor: "white",
+      confine: true,
+      extraCssText: "white-space: normal;",
       formatter: (params: SingleTooltipFormatterParams) =>
         JobFamilyOverviewGraphTooltip(
           params.value as number,
@@ -121,9 +123,6 @@ export const useJobFamilyOverviewChartOptions = (
         fontSize: 12,
         fontFamily: theme.typography.fontFamily,
         ...chartLayout.legendTextStyle
-      },
-      tooltip: {
-        show: true
       }
     },
     series: [

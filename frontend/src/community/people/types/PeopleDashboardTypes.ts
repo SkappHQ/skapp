@@ -70,7 +70,7 @@ export type JobFamilyLegendPosition = {
 
 export type JobFamilyLegendTextStyle = {
   width?: number;
-  overflow?: "truncate";
+  overflow?: "break";
 };
 
 export type JobFamilyChartLayout = {
