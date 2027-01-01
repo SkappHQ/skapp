@@ -35,8 +35,7 @@ export const useGenderDistributionChartOptions = (
       itemGap: 90,
       textStyle: {
         color: theme.palette.text.primary,
-        fontSize: 12,
-        fontFamily: theme.typography.fontFamily
+        fontSize: 12
       }
     },
     series: [

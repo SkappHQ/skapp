@@ -1,3 +1,4 @@
+import { inter } from "~community/common/theme/fonts";
 import { SingleTooltipFormatterParams } from "~community/common/types/EchartTypes";
 import {
   EMPLOYMENT_BREAKDOWN_EXTRA_LARGE_ORG_AXIS_INTERVAL,
@@ -28,6 +29,9 @@ export const useEmploymentBreakdownChartOptions = (
     (Math.floor(Math.max(...data.values) / axisInterval) + 1) * axisInterval;
 
   return {
+    textStyle: {
+      fontFamily: inter.style.fontFamily
+    },
     tooltip: {
       trigger: "axis",
       axisPointer: {

@@ -1,6 +1,11 @@
 import { Theme } from "@mui/material/styles";
 
+import { inter } from "~community/common/theme/fonts";
+
 export const getCommonEChartOptions = (theme: Theme) => ({
+  textStyle: {
+    fontFamily: inter.style.fontFamily
+  },
   grid: {
     top: "15%",
     bottom: "15%",
@@ -10,8 +15,7 @@ export const getCommonEChartOptions = (theme: Theme) => ({
   legend: {
     show: false,
     textStyle: {
-      color: theme.palette.text.primary,
-      fontFamily: theme.typography.fontFamily
+      color: theme.palette.text.primary
     }
   },
   xAxis: {
@@ -21,8 +25,7 @@ export const getCommonEChartOptions = (theme: Theme) => ({
     axisTick: { alignWithLabel: true, interval: 0 },
     axisLabel: {
       color: theme.palette.common.black,
-      fontSize: 12,
-      fontFamily: theme.typography.fontFamily
+      fontSize: 12
     }
   },
   yAxis: {
@@ -36,8 +39,7 @@ export const getCommonEChartOptions = (theme: Theme) => ({
     },
     axisLabel: {
       color: theme.palette.common.black,
-      fontSize: 13,
-      fontFamily: theme.typography.fontFamily
+      fontSize: 13
     },
     scale: true
   },

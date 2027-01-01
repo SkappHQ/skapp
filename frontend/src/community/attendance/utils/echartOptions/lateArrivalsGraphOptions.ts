@@ -30,8 +30,7 @@ export const useLateArrivalsGraphOptions = (
       axisLabel: {
         fontSize: "10px",
         interval: 0,
-        color: "black",
-        fontFamily: theme.typography.fontFamily
+        color: "black"
       }
     },
     series: [

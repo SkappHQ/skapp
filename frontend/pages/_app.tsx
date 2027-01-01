@@ -3,7 +3,7 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { onValue, ref } from "firebase/database";
 import App, { AppContext } from "next/app";
-import { Inter, Noto_Color_Emoji } from "next/font/google";
+import { Noto_Color_Emoji } from "next/font/google";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import "react-day-picker/dist/style.css";
@@ -17,6 +17,7 @@ import ROUTES from "~community/common/constants/routes";
 import TanStackProvider from "~community/common/providers/TanStackProvider";
 import { ToastProvider } from "~community/common/providers/ToastProvider";
 import { WebSocketProvider } from "~community/common/providers/WebSocketProvider";
+import { inter } from "~community/common/theme/fonts";
 import { theme } from "~community/common/theme/theme";
 import { themeSelector } from "~community/common/theme/themeSelector";
 import { MyAppPropsType } from "~community/common/types/CommonTypes";
@@ -35,13 +36,6 @@ import i18n from "~i18n";
 
 import "../styles/global.css";
 import Error from "./_error";
-
-// Initialize the font
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter"
-});
 
 const notoColorEmoji = Noto_Color_Emoji({
   weight: "400",

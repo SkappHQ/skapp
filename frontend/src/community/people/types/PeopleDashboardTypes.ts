@@ -70,7 +70,7 @@ export type JobFamilyLegendPosition = {
 
 export type JobFamilyLegendTextStyle = {
   width?: number;
-  overflow?: "truncate";
+  overflow?: "break";
 };
 
 export type JobFamilyChartLayout = {
@@ -78,6 +78,7 @@ export type JobFamilyChartLayout = {
   pieCenterX: number | string;
   legendPosition: JobFamilyLegendPosition;
   legendTextStyle: JobFamilyLegendTextStyle;
+  tooltipMaxWidth: string;
 };
 
 export type JobFamilyBreakdownType = {
