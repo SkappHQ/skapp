@@ -268,7 +268,7 @@ public enum PeopleMessageConstant implements MessageConstant {
 	PEOPLE_ERROR_INVALID_BULK_PROBATION_START_DATE("api.error.people.bulk.invalid-probation-start-date"),
 	PEOPLE_ERROR_INVALID_BULK_PROBATION_END_DATE("api.error.people.bulk.invalid-probation-end-date"),
 	PEOPLE_ERROR_INVALID_BULK_EMPLOYMENT_ALLOCATION("api.error.people.bulk.invalid-employment-allocation"),
-	PEOPLE_ERROR_BILLABLE_RATE_DECIMAL_PLACES("api.error.people.billable-rate-decimal-places");
+	PEOPLE_ERROR_INVALID_BILLABLE_RATE_DECIMAL_PLACES("api.error.people.invalid-billable-rate-decimal-places");
 
 	private final String messageKey;
 

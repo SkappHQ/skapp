@@ -210,12 +210,12 @@ public class PeopleUtil {
 			return;
 		}
 
-		if (billableRate <= 0) {
+		if (!Double.isFinite(billableRate) || billableRate <= 0) {
 			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BILLABLE_RATE);
 		}
 
 		if (BigDecimal.valueOf(billableRate).scale() > PeopleConstants.MAX_BILLABLE_RATE_DECIMAL_PLACES) {
-			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_BILLABLE_RATE_DECIMAL_PLACES,
+			throw new ModuleException(PeopleMessageConstant.PEOPLE_ERROR_INVALID_BILLABLE_RATE_DECIMAL_PLACES,
 					new Object[] { PeopleConstants.MAX_BILLABLE_RATE_DECIMAL_PLACES });
 		}
 	}
