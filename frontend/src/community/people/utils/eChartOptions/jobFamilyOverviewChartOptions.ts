@@ -16,7 +16,8 @@ import {
   JOB_FAMILY_CHART_PIE_CENTER_X_RATIO,
   JOB_FAMILY_CHART_PIE_MIN_RADIUS_PX,
   JOB_FAMILY_CHART_PIE_RADIUS_RATIO,
-  JOB_FAMILY_CHART_PIE_TO_LEGEND_GAP_PX
+  JOB_FAMILY_CHART_PIE_TO_LEGEND_GAP_PX,
+  JOB_FAMILY_CHART_TOOLTIP_MAX_WIDTH_FLOOR_PX
 } from "~community/people/constants/peopleDashboardConstants";
 import {
   ChartSize,
@@ -66,7 +67,7 @@ const getChartLayout = ({ width, height }: ChartSize): JobFamilyChartLayout => {
       width: Math.max(Math.floor(textWidth), 0),
       overflow: "break"
     },
-    tooltipMaxWidth: `${Math.floor(width - legendLeft)}px`
+    tooltipMaxWidth: `${Math.max(Math.floor(width - legendLeft), JOB_FAMILY_CHART_TOOLTIP_MAX_WIDTH_FLOOR_PX)}px`
   };
 };
 
