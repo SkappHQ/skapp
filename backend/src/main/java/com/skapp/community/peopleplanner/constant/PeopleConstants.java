@@ -61,4 +61,6 @@ public class PeopleConstants {
 
 	public static final int MAX_TIN_LENGTH = 50;
 
+	public static final int MAX_BILLABLE_RATE_DECIMAL_PLACES = 2;
+
 }
