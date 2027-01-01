@@ -4,7 +4,13 @@ import { useJobFamilyOverviewChartOptions } from "./jobFamilyOverviewChartOption
 
 describe("useJobFamilyOverviewChartOptions", () => {
   it("should return chart options with the correct structure", () => {
-    const data = [{ name: "Engineering", value: 50, jobTitles: ["Engineer"] }];
+    const data = [
+      {
+        name: "Engineering",
+        value: 50,
+        jobTitles: [{ name: "Engineer", value: 50 }]
+      }
+    ];
 
     const { result } = renderHook(() =>
       useJobFamilyOverviewChartOptions(data, { width: 0, height: 0 }, "Inter")
