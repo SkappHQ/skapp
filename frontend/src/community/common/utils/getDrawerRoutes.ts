@@ -36,6 +36,7 @@ interface Props {
   isLeavePoliciesEnabled?: boolean;
   isLeavePoliciesConfigError?: boolean;
   canViewLeavePolicies: boolean;
+  isFreeTier: boolean;
 }
 
 const getDrawerRoutes = ({
@@ -51,7 +52,8 @@ const getDrawerRoutes = ({
   notificationSignCount = 0,
   isLeavePoliciesEnabled = false,
   isLeavePoliciesConfigError = false,
-  canViewLeavePolicies
+  canViewLeavePolicies,
+  isFreeTier
 }: Props) => {
   const allRoutes = isEnterprise
     ? getEnterpriseDrawerRoutes({
@@ -243,10 +245,25 @@ const getDrawerRoutes = ({
         };
       }
 
-      if (route?.name === "Reports" || route?.name === "Performance") {
-        if (!isCoreOrProTier(tiers)) {
+      if (route?.name === "Reports") {
+        if (!isEnterprise) {
           return null;
         }
+
+        if (isFreeTier) {
+          return {
+            id: route?.id,
+            name: route?.name,
+            url: route?.url,
+            icon: route?.icon,
+            hasSubTree: false,
+            featureBadge: (route as RouteWithBadge)?.badge
+          };
+        }
+      }
+
+      if (route?.name === "Performance" && !isCoreOrProTier(tiers)) {
+        return null;
       }
 
       if (route?.name === "Invoices") {
