@@ -16,7 +16,8 @@ import {
   JOB_FAMILY_CHART_PIE_CENTER_X_RATIO,
   JOB_FAMILY_CHART_PIE_MIN_RADIUS_PX,
   JOB_FAMILY_CHART_PIE_RADIUS_RATIO,
-  JOB_FAMILY_CHART_PIE_TO_LEGEND_GAP_PX
+  JOB_FAMILY_CHART_PIE_TO_LEGEND_GAP_PX,
+  JOB_FAMILY_CHART_TOOLTIP_MIN_SPACE_PX
 } from "~community/people/constants/peopleDashboardConstants";
 import {
   ChartSize,
@@ -32,7 +33,8 @@ const getChartLayout = ({ width, height }: ChartSize): JobFamilyChartLayout => {
       pieRadius: `${JOB_FAMILY_CHART_PIE_RADIUS_RATIO * 100}%`,
       pieCenterX: `${JOB_FAMILY_CHART_PIE_CENTER_X_RATIO * 100}%`,
       legendPosition: { right: JOB_FAMILY_CHART_LEGEND_RIGHT_PX },
-      legendTextStyle: {}
+      legendTextStyle: {},
+      tooltipMaxWidth: "100%"
     };
   }
 
@@ -64,13 +66,15 @@ const getChartLayout = ({ width, height }: ChartSize): JobFamilyChartLayout => {
     legendTextStyle: {
       width: Math.max(Math.floor(textWidth), 0),
       overflow: "break"
-    }
+    },
+    tooltipMaxWidth: `${Math.max(Math.floor(width - legendLeft), JOB_FAMILY_CHART_TOOLTIP_MIN_SPACE_PX)}px`
   };
 };
 
 export const useJobFamilyOverviewChartOptions = (
   data: JobFamilyBreakdownType[],
-  chartSize: ChartSize
+  chartSize: ChartSize,
+  legendFontFamily: string
 ) => {
   const theme: Theme = useTheme();
   const commonOptions = getCommonEChartOptions(theme);
@@ -84,8 +88,8 @@ export const useJobFamilyOverviewChartOptions = (
     tooltip: {
       trigger: "item",
       borderColor: "white",
-      confine: true,
-      extraCssText: "white-space: normal;",
+      position: { top: 0, right: 0 },
+      extraCssText: `white-space: normal; max-width: ${chartLayout.tooltipMaxWidth};`,
       formatter: (params: SingleTooltipFormatterParams) =>
         JobFamilyOverviewGraphTooltip(
           params.value as number,
@@ -121,7 +125,7 @@ export const useJobFamilyOverviewChartOptions = (
       textStyle: {
         color: theme.palette.text.primary,
         fontSize: 12,
-        fontFamily: theme.typography.fontFamily,
+        fontFamily: legendFontFamily,
         ...chartLayout.legendTextStyle
       }
     },

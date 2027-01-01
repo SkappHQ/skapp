@@ -78,6 +78,7 @@ export type JobFamilyChartLayout = {
   pieCenterX: number | string;
   legendPosition: JobFamilyLegendPosition;
   legendTextStyle: JobFamilyLegendTextStyle;
+  tooltipMaxWidth: string;
 };
 
 export type JobFamilyBreakdownType = {

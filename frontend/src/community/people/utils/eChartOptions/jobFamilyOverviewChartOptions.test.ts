@@ -7,7 +7,7 @@ describe("useJobFamilyOverviewChartOptions", () => {
     const data = [{ name: "Engineering", value: 50, jobTitles: ["Engineer"] }];
 
     const { result } = renderHook(() =>
-      useJobFamilyOverviewChartOptions(data, { width: 0, height: 0 })
+      useJobFamilyOverviewChartOptions(data, { width: 0, height: 0 }, "Inter")
     );
 
     expect(result.current).toHaveProperty("tooltip");
