@@ -73,7 +73,7 @@ const Drawer = (): JSX.Element => {
 
   const { user } = useAuth();
 
-  const { isProTier } = useSessionData();
+  const { isFreeTier } = useSessionData();
 
   const queryMatches = useMediaQuery();
   const isBelow600 = queryMatches(MediaQueries.BELOW_600);
@@ -160,7 +160,8 @@ const Drawer = (): JSX.Element => {
         notificationSignCount,
         isLeavePoliciesEnabled,
         isLeavePoliciesConfigError,
-        canViewLeavePolicies
+        canViewLeavePolicies,
+        isFreeTier
       }),
     [
       user,
@@ -172,7 +173,8 @@ const Drawer = (): JSX.Element => {
       notificationSignCount,
       isLeavePoliciesEnabled,
       isLeavePoliciesConfigError,
-      canViewLeavePolicies
+      canViewLeavePolicies,
+      isFreeTier
     ]
   );
 
@@ -201,7 +203,7 @@ const Drawer = (): JSX.Element => {
     hasSubTree: boolean,
     url: string | null
   ) => {
-    if (url === ROUTES.REPORT.BASE && !isProTier) {
+    if (url === ROUTES.REPORT.BASE && isFreeTier) {
       setIsReportUpgradeModalOpen(true);
       isBelow1024 && handleDrawer();
     } else if (!hasSubTree) {

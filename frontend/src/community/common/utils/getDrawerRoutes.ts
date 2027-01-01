@@ -36,6 +36,7 @@ interface Props {
   isLeavePoliciesEnabled?: boolean;
   isLeavePoliciesConfigError?: boolean;
   canViewLeavePolicies: boolean;
+  isFreeTier: boolean;
 }
 
 const getDrawerRoutes = ({
@@ -51,7 +52,8 @@ const getDrawerRoutes = ({
   notificationSignCount = 0,
   isLeavePoliciesEnabled = false,
   isLeavePoliciesConfigError = false,
-  canViewLeavePolicies
+  canViewLeavePolicies,
+  isFreeTier
 }: Props) => {
   const allRoutes = isEnterprise
     ? getEnterpriseDrawerRoutes({
@@ -248,7 +250,7 @@ const getDrawerRoutes = ({
           return null;
         }
 
-        if (tiers.includes(TierEnum.FREE) && !isCoreOrProTier(tiers)) {
+        if (isFreeTier) {
           return {
             id: route?.id,
             name: route?.name,
